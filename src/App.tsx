@@ -3,15 +3,16 @@ import { useEffect, useState } from 'react'
 import { Home } from './pages/Home'
 import { Demo } from './pages/Demo'
 import { LegalPage } from './pages/LegalPage'
-import { privacyContent, termsContent } from './content/legal'
+import { modelPolicyContent, privacyContent, termsContent } from './content/legal'
 
-type Route = 'home' | 'demo' | 'privacidad' | 'terminos'
+type Route = 'home' | 'demo' | 'privacidad' | 'terminos' | 'politica-modelo'
 
 function resolveRoute(pathname: string): Route {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/demo') return 'demo'
   if (path === '/privacidad') return 'privacidad'
   if (path === '/terminos') return 'terminos'
+  if (path === '/politica-modelo') return 'politica-modelo'
   return 'home'
 }
 
@@ -29,6 +30,7 @@ function App() {
   if (route === 'demo') return <Demo />
   if (route === 'privacidad') return <LegalPage title="Política de Privacidad" content={privacyContent} />
   if (route === 'terminos') return <LegalPage title="Términos de Servicio" content={termsContent} />
+  if (route === 'politica-modelo') return <LegalPage title="Política de tratamiento de datos: modelo para empresas" content={modelPolicyContent} />
 
   return <Home />
 }

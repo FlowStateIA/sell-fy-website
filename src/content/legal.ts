@@ -103,6 +103,24 @@ A.7 Conservación. Mientras la Organización mantenga su cuenta en SellNode; tra
 
 A.8 Derechos. La persona puede ejercer los derechos de la sección 9 ante la Organización Responsable o escribiendo a privacidad@sell-fy.app. En ese caso, SellNode traslada la solicitud a la Organización y, por cuenta de ella, la atiende en los plazos de la sección 9.
 
+ANEXO B. CALENFY: DATOS DE LAS PERSONAS QUE AGENDAN UNA LLAMADA CON UNA ORGANIZACIÓN
+
+Este anexo se agrega a la Política y no modifica ninguna de sus secciones ni el Anexo A. Explica qué pasa con los datos de las personas que agendan una llamada en una página de agenda de SellNode (Calenfy) publicada por una Organización cliente.
+
+B.1 Responsable. Una Organización que usa SellNode puede publicar una página para que sus prospectos («leads») agenden una llamada con su equipo. Respecto de esos datos, la Organización es la Responsable del tratamiento y SellNode actúa como Encargado, como dice la sección 5: los trata por cuenta de la Organización y según sus instrucciones. La página muestra el nombre de la Organización en la casilla de autorización y enlaza a la política de tratamiento de datos de la Organización, que es la que rige. Quien no sepa cómo contactar a la Organización puede escribir a privacidad@sell-fy.app: SellNode le indicará cómo hacerlo y le trasladará su solicitud.
+
+B.2 Datos que se recogen. (a) Los que la persona escribe: nombre, correo electrónico, número de WhatsApp y las respuestas a las preguntas que configura la Organización. (b) La fecha y hora elegidas y la zona horaria. (c) La constancia de la autorización: fecha, hora y texto exacto aceptado. (d) Si la persona llegó por un enlace con seguimiento, el origen de ese enlace (parámetros UTM o el código de la persona del equipo que lo compartió). (e) Los cambios y cancelaciones que haga la persona con el enlace de gestión que recibe, y el motivo, si lo escribe. (f) Una huella de la conexión, descrita en B.3.
+
+B.3 Dirección IP. La base de datos de SellNode no guarda la dirección IP de la persona. Guarda una huella calculada a partir de ella, que cambia cada día y sirve para limitar los intentos repetidos; del mismo modo, para limitar las reservas repetidas guarda huellas del correo y del teléfono, no los datos en claro. Esas huellas son datos seudónimos, no anónimos, y se borran en las limpiezas automáticas, normalmente a los pocos días. Aparte de los datos de la llamada, que se conservan como dice B.6, los registros técnicos de acceso de nuestros proveedores anotan, en cada solicitud a la página, la dirección IP, la ubicación aproximada que se deduce de ella y el navegador. Esos registros sirven para la seguridad y el diagnóstico de fallas, y se borran solos a los 90 días.
+
+B.4 Finalidades. Agendar la llamada; enviarle a la persona la confirmación, los recordatorios y los avisos de cambios por WhatsApp y por correo electrónico; enviarle la invitación de calendario con el enlace de la videollamada; darle un enlace para cambiar o cancelar su llamada; y avisarle a la persona del equipo de la Organización que la atenderá. SellNode no usa estos datos para publicidad ni los vende.
+
+B.5 Proveedores que intervienen. Supabase Inc. (base de datos y funciones del servidor, en Amazon Web Services, Estados Unidos, como dice la sección 8) y Vercel Inc. (entrega de la página de agenda), como encargados bajo nuestras instrucciones. Google (Calendar y Meet): el evento y la videollamada se crean en la cuenta de Google de la persona del equipo que atiende, como dice la sección 7, y Google le envía la invitación a la persona que agendó. Resend envía los correos electrónicos. Los mensajes de WhatsApp llegan por WhatsApp, que trata los datos según sus propias condiciones. Cloudflare, Inc. (Turnstile) verifica que quien agenda es una persona y no un programa automático, y para eso analiza datos técnicos del navegador y de la conexión; las solicitudes al servidor de Supabase también pasan por la red de Cloudflare.
+
+B.6 Conservación. Mientras la Organización mantenga su cuenta en SellNode; tras la terminación, los datos se eliminan en máximo 30 días calendario, como dice la sección 8. La Organización puede pedir antes la supresión de los datos de una persona. La página de agenda no pone cookies propias ni guarda los datos de la persona en su navegador.
+
+B.7 Derechos. La persona puede ejercer los derechos de la sección 9 ante la Organización Responsable o escribiendo a privacidad@sell-fy.app. En ese caso, SellNode traslada la solicitud a la Organización y, por cuenta de ella, la atiende en los plazos de la sección 9. Para cambiar o cancelar su llamada, la persona puede usar el enlace que recibió en la confirmación.
+
 Flow State IA SAS
 NIT: 901470221-5
 SellNode — sell-node.com — privacidad@sell-fy.app
@@ -179,6 +197,79 @@ Leyes de la República de Colombia. Las controversias se resolverán mediante ne
 
 Cláusulas inválidas no afectan las demás. La falta de ejercicio de un derecho no implica renuncia. Estos Términos constituyen el acuerdo completo entre las partes.
 
+13. TRATAMIENTO DE DATOS PERSONALES POR CUENTA DEL CLIENTE
+
+Esta sección se agrega a los Términos y no modifica las anteriores.
+
+13.1 Roles. Respecto de los datos personales que el Cliente o sus usuarios ingresan a la Plataforma, y de los que terceros dejan en las páginas que el Cliente publica con SellNode (por ejemplo, los prospectos que llenan un formulario de captación o agendan una llamada), el Cliente es el Responsable del tratamiento y Flow State IA SAS (SellNode) es el Encargado. Esta sección es el contrato de transmisión de datos personales entre las partes en los términos de los artículos 24 y 25 del Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015), y aplica también a la transmisión a servidores ubicados fuera de Colombia que describe la sección 8 de la Política de Privacidad.
+
+13.2 Obligaciones del Cliente. El Cliente cuenta con una política de tratamiento de datos vigente, y el enlace que carga en la Plataforma apunta a ella; si no tiene una, puede partir del modelo publicado en sell-node.com/politica-modelo. El Cliente obtiene la autorización de los titulares cuando la ley la exige y es responsable del texto de autorización si lo modifica. El Cliente atiende las consultas y reclamos de los titulares, con la ayuda de SellNode descrita en 13.3.
+
+13.3 Obligaciones de SellNode como Encargado. SellNode trata los datos solo para prestar el servicio y según las instrucciones del Cliente, que son las que el Cliente configura en la Plataforma; no los usa para fines propios ni los vende. Guarda confidencialidad sobre ellos y aplica las medidas de seguridad de la sección 10 de la Política de Privacidad. Permite al Cliente consultar y corregir los datos desde la Plataforma, elimina los datos de un titular cuando el Cliente se lo pide por escrito, y lo ayuda a responder las solicitudes de los titulares dentro de los plazos de ley. Avisa al Cliente de los incidentes de seguridad que afecten sus datos como dice la sección 4, con la información disponible para que el Cliente cumpla su deber de reportarlos a la Superintendencia de Industria y Comercio. Cumple los demás deberes del Encargado del artículo 18 de la Ley 1581 de 2012.
+
+13.4 Subencargados. El Cliente autoriza a SellNode a apoyarse en los proveedores que figuran en la Política de Privacidad (secciones 7 y 8 y sus anexos), algunos ubicados en Estados Unidos. SellNode les exige medidas de seguridad adecuadas y publicará en la Política cualquier cambio en esa lista.
+
+13.5 Duración y devolución. Esta sección rige mientras el Cliente use la Plataforma. Al terminar, el Cliente puede exportar sus datos como dice la sección 10, y SellNode los elimina en máximo 30 días calendario, salvo que una ley exija conservarlos.
+
 Flow State IA SAS
 SellNode — sell-node.com — privacidad@sell-fy.app
 Calle 42 D Sur, Medellín, Colombia`
+
+export const modelPolicyContent = `Este es un modelo de política de tratamiento de datos personales para las empresas que usan SellNode y aún no tienen una propia. Cópialo, reemplaza todo lo que está entre corchetes con los datos de tu empresa, ajusta lo que no aplique y publícalo donde quieras (tu sitio web, un documento público). Después, carga su enlace en SellNode. Tu empresa es la Responsable de los datos de sus prospectos y clientes; SellNode es su Encargado. Este modelo no reemplaza la revisión de un abogado de tu empresa.
+
+————————————————————————
+
+POLÍTICA DE TRATAMIENTO DE DATOS PERSONALES DE [NOMBRE DE LA EMPRESA]
+Última actualización: [FECHA]
+
+1. QUIÉN ES EL RESPONSABLE
+
+[NOMBRE DE LA EMPRESA] ([RAZÓN SOCIAL], NIT [NIT]), con domicilio en [DIRECCIÓN, CIUDAD, PAÍS], es la responsable del tratamiento de los datos personales que recoge al agendar llamadas y al recibir solicitudes de sus prospectos y clientes.
+Correo para temas de datos personales: [CORREO]
+Teléfono: [TELÉFONO]
+
+2. QUÉ DATOS RECOGEMOS
+
+Tu nombre, tu correo electrónico y tu número de WhatsApp. Las respuestas que des a las preguntas de nuestros formularios. La fecha y hora que elegiste para tu llamada y tu zona horaria. Si llegaste por un enlace con seguimiento, el origen de ese enlace (por ejemplo, la campaña o la persona de nuestro equipo que te lo compartió). La fecha, la hora y el texto exacto de la autorización que nos diste.
+
+No te pedimos datos sensibles (salud, origen étnico, orientación política o religiosa, datos biométricos). Si alguna pregunta tocara un dato sensible, responderla es opcional. No recogemos a sabiendas datos de menores de 18 años.
+
+3. PARA QUÉ LOS USAMOS
+
+Agendar, confirmar, recordar, cambiar o cancelar tu llamada. Escribirte sobre esa llamada por WhatsApp y por correo (confirmación, recordatorios y avisos de cambios). Enviarte la invitación de calendario con el enlace de la videollamada. Que la persona de nuestro equipo que te atiende conozca tus respuestas antes de la llamada. Hacer seguimiento comercial de la conversación que iniciaste con nosotros.
+[OTRAS FINALIDADES PROPIAS DE LA EMPRESA, SI LAS HAY. Si vas a enviar publicidad o novedades, dilo aquí y pídelo en la autorización: la autorización para agendar no cubre publicidad.]
+
+4. QUIÉN MÁS TRATA TUS DATOS
+
+Usamos SellNode (Flow State IA SAS) como plataforma para recibir tus datos, agendar y gestionar las llamadas. SellNode trata tus datos por nuestra cuenta y siguiendo nuestras instrucciones, como encargado del tratamiento, y no los usa para fines propios. A su vez, SellNode se apoya en proveedores de infraestructura (servidores, correo, calendario y verificación anti-robots), algunos ubicados en Estados Unidos; puedes ver la lista en sell-node.com/privacidad. La invitación de calendario y la videollamada se crean en la cuenta de Google de la persona que te atiende.
+
+5. CUÁNTO TIEMPO LOS GUARDAMOS
+
+Mientras mantengamos una relación comercial contigo o haya una finalidad de las descritas en el punto 3, y después durante el tiempo que exijan nuestras obligaciones legales o contables. Si dejamos de usar SellNode, la plataforma elimina los datos a más tardar 30 días después.
+
+6. TUS DERECHOS
+
+Como titular de los datos puedes, en cualquier momento y sin costo: conocer, actualizar y corregir tus datos; pedir prueba de la autorización que nos diste; saber cómo hemos usado tus datos; revocar la autorización o pedir que borremos tus datos, cuando no haya un deber legal o contractual de conservarlos; y presentar quejas ante la Superintendencia de Industria y Comercio (SIC) por infracciones a la ley, después de haber hecho la consulta o el reclamo con nosotros.
+
+7. CÓMO EJERCERLOS
+
+Escríbenos a [CORREO] con tu nombre, tu correo o WhatsApp registrado y lo que pides.
+Consultas (saber qué datos tenemos y cómo los usamos): te respondemos en máximo 10 días hábiles. Si no alcanzamos, te avisamos el motivo y te respondemos en máximo 5 días hábiles más.
+Reclamos (corregir, actualizar, borrar o revocar): te respondemos en máximo 15 días hábiles. Si no alcanzamos, te avisamos el motivo y te respondemos en máximo 8 días hábiles más. Si al reclamo le falta información, te la pedimos dentro de los 5 días siguientes; si pasan 2 meses sin que la envíes, entendemos que desististe.
+Para cambiar o cancelar tu llamada también puedes usar el enlace que te llegó en la confirmación.
+
+8. SEGURIDAD
+
+Tomamos medidas técnicas y administrativas razonables para proteger tus datos. SellNode guarda la información cifrada, separada por empresa y con acceso solo para las personas autorizadas de nuestro equipo.
+
+9. CAMBIOS A ESTA POLÍTICA
+
+Si cambiamos esta política de forma importante, lo publicaremos aquí con la nueva fecha. Si el cambio afecta para qué usamos tus datos, te pediremos de nuevo la autorización.
+
+10. VIGENCIA
+
+Esta política rige desde el [FECHA] y mientras [NOMBRE DE LA EMPRESA] trate datos personales.
+
+————————————————————————
+
+Nota para la empresa (no se publica): si tu empresa tiene activos totales superiores a 100.000 UVT, debes registrar tus bases de datos en el Registro Nacional de Bases de Datos (RNBD) de la SIC.`
