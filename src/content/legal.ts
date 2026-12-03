@@ -129,6 +129,23 @@ B.6 Conservación. Mientras la Organización mantenga su cuenta en SellNode; tra
 
 B.7 Derechos. La persona puede ejercer los derechos de la sección 9 ante la Organización Responsable o escribiendo a privacidad@sell-fy.app. En ese caso, SellNode traslada la solicitud a la Organización y, por cuenta de ella, la atiende en los plazos de la sección 9. Para cambiar o cancelar su llamada, la persona puede usar el enlace que recibió en la confirmación.
 
+
+ANEXO C. ZOOM: DATOS DE LAS PERSONAS QUE ASISTEN A LAS CLASES DE UNA ORGANIZACIÓN
+
+Este anexo se agrega a la Política y no modifica ninguna de sus secciones ni los Anexos A y B. Explica qué pasa con los datos de las personas que asisten a una clase en vivo que una Organización cliente transmite por Zoom, cuando la Organización conecta su cuenta de Zoom a SellNode.
+
+C.1 Responsable. Un administrador de la cuenta de Zoom de la Organización autoriza la app de SellNode para Zoom, que solo lee información y nunca crea, cambia ni borra nada en Zoom. Respecto de los datos de los asistentes, la Organización es la Responsable del tratamiento y SellNode actúa como Encargado, como dice la sección 5. SellNode solo lee las reuniones o los webinars de Zoom que la Organización vincula a una clase en SellNode, y solo después de que terminan.
+
+C.2 Datos que se recogen. Del informe de participantes que entrega Zoom Video Communications, Inc.: el nombre con el que la persona entró a la reunión, su correo electrónico cuando Zoom lo entrega (por ejemplo, si la reunión pide registro) y las horas en que entró y salió. De la cuenta de Zoom de la Organización, solo su identificador de cuenta, para reconocerla si desinstala la app. SellNode no accede a grabaciones, al chat ni a los datos de otros usuarios de Zoom.
+
+C.3 Finalidades. Calcular la asistencia de cada clase: cuántas personas asistieron, cuántas estuvieron conectadas a la vez y cuántas seguían conectadas cuando empezó la oferta. Si el correo coincide con el de una persona que llenó un formulario de la Organización (Anexo A), SellNode marca que asistió, para que la Organización le haga seguimiento y sepa qué página o anuncio trae personas que de verdad asisten. SellNode no usa estos datos para publicidad ni los envía a otras plataformas.
+
+C.4 Proveedores y seguridad. Supabase Inc. (base de datos y funciones del servidor, en Amazon Web Services, Estados Unidos, como dice la sección 8) y Vercel Inc. (entrega de la Plataforma), como encargados bajo nuestras instrucciones. Los permisos de acceso que entrega Zoom se guardan cifrados y solo los usa el servidor de SellNode; nunca llegan al navegador. Los datos de cada asistente se guardan cifrados en reposo, y la Plataforma les muestra a los usuarios de la Organización las cifras de cada clase, no la lista de personas.
+
+C.5 Conservación y borrado. Mientras la Organización mantenga conectada su cuenta de Zoom. Si la Organización desconecta Zoom desde SellNode, o un administrador desinstala la app desde Zoom, SellNode borra en ese momento los permisos de acceso y el nombre, el correo y las horas de todas las personas que trajo de Zoom; solo se quedan las cifras de cada clase, que no identifican a nadie. Tras la terminación de la cuenta, los datos se eliminan en máximo 30 días calendario, como dice la sección 8.
+
+C.6 Derechos. La persona puede ejercer los derechos de la sección 9 ante la Organización Responsable o escribiendo a privacidad@sell-fy.app. En ese caso, SellNode traslada la solicitud a la Organización y, por cuenta de ella, la atiende en los plazos de la sección 9.
+
 Flow State IA SAS
 NIT: 901470221-5
 SellNode — sell-node.com — privacidad@sell-fy.app
