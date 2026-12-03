@@ -12,6 +12,7 @@ const links = [
   { label: nav.entrar, href: APP_URL },
   { label: 'Política de Privacidad', href: '/privacidad' },
   { label: 'Términos de Servicio', href: '/terminos' },
+  { label: 'Soporte', href: '/soporte' },
 ]
 
 export function Footer() {
