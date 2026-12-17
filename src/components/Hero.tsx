@@ -1,10 +1,9 @@
 import { motion } from 'framer-motion'
 
-import { CTA_LABEL, hero } from '../content/home'
-import { DEMO_URL } from '../content/site'
+import { hero } from '../content/home'
 import { motion as mo, onDark, space, tok, type } from '../lib/theme'
 import { HeroModules } from './HeroModules'
-import { Button, Pill } from './ui'
+import { Pill } from './ui'
 
 /**
  * Hero. Marfil, centrado y con el titular a dos tonos: la pregunta entera se
@@ -90,15 +89,17 @@ export function Hero() {
           transition={{ duration: mo.base, delay: 0.08, ease: mo.ease }}
           style={{
             ...type.display,
+            fontSize: 'clamp(33px, 5.2vw, 62px)',
             marginTop: 28,
-            maxWidth: 940,
+            maxWidth: 1120,
             color: onDark.secondary,
             textWrap: 'balance',
           }}
         >
           {before}
-          <span style={{ color: onDark.primary }}>{hero.headlineEmphasis}</span>
-          {after}
+          {/* En escritorio, dos renglones: uno por tono. En pantallas angostas fluye. */}
+          <span className="lg:whitespace-nowrap" style={{ color: onDark.primary }}>{hero.headlineEmphasis}</span>
+          <span className="lg:block">{after}</span>
         </motion.h1>
 
         <motion.p
@@ -110,20 +111,16 @@ export function Hero() {
           {hero.subheadline}
         </motion.p>
 
-        <motion.div
+        {/* Sin botón acá (decisión del dueño, 2026-12-17): «Agendar demo» ya está
+            en la barra, que no se va de la pantalla. Queda la línea de respaldo. */}
+        <motion.p
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: mo.base, delay: 0.24, ease: mo.ease }}
-          className="flex flex-col items-center"
-          style={{ marginTop: 'clamp(24px, 5vw, 34px)', gap: 14 }}
+          style={{ marginTop: 14, fontSize: 13, color: onDark.tertiary, maxWidth: 440 }}
         >
-          <Button href={DEMO_URL} size="lg">
-            {CTA_LABEL}
-          </Button>
-          <span style={{ fontSize: 13, color: onDark.tertiary, maxWidth: 440 }}>
-            {hero.ctaSub}
-          </span>
-        </motion.div>
+          {hero.ctaSub}
+        </motion.p>
 
         {/* El producto: un módulo por pestaña, cada uno con su escena animada. */}
         <motion.div

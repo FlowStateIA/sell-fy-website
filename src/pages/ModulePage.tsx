@@ -10,11 +10,10 @@ import { JarvisDemo } from '../components/JarvisDemo'
 import { SaleJourney } from '../components/SaleJourney'
 import { FinalCta } from '../components/FinalCta'
 import { Footer } from '../components/Footer'
-import { Button, Pill } from '../components/ui'
+import { Pill } from '../components/ui'
 
-import { CTA_LABEL, jarvisChapter, mechanism, moduleDetails } from '../content/home'
+import { jarvisChapter, mechanism, moduleDetails } from '../content/home'
 import { modulePageCopy, modulePages, type ModulePage as Page } from '../content/modulePages'
-import { DEMO_URL } from '../content/site'
 import { MODULE_PAGE_ICONS } from '../lib/modulePageIcons'
 import { motion as mo, onDark, radius, shade, space, tok, type } from '../lib/theme'
 import type { Tone } from '../lib/tone'
@@ -23,7 +22,7 @@ import type { Tone } from '../lib/tone'
  * Página de un área del producto (ventas high ticket, webinars, atribución,
  * finanzas). Todas salen de esta plantilla y de content/modulePages.ts:
  *
- *   hero con la vista de la app → el detalle de sus módulos → (una pieza de la
+ *   hero (sin botón: «Agendar demo» ya está en la barra) con la vista de la app → el detalle de sus módulos → (una pieza de la
  *   home, si aplica) → las otras tres páginas → cierre.
  *
  * Los tonos alternan como en la home y se asignan desde el final: la última
@@ -93,18 +92,20 @@ function PageHero({ page }: { page: Page }) {
           transition={{ duration: mo.base, delay: 0.08, ease: mo.ease }}
           style={{
             ...type.display,
-            fontSize: 'clamp(31px, 4.7vw, 58px)',
+            fontSize: 'clamp(30px, 4.3vw, 54px)',
             marginTop: 26,
-            maxWidth: 860,
+            maxWidth: 1120,
             color: onDark.secondary,
             textWrap: 'balance',
           }}
         >
           {before}
-          <span style={{ color: onDark.primary }}>{page.headlineEmphasis}</span>
-          {/* Desde tableta, el titular parte donde cambia de tono; en teléfono fluye. */}
-          {comma}
-          <span className="sm:block">{rest}</span>
+          {/* Desde tableta va en dos renglones, uno por tono; en teléfono fluye. */}
+          <span className="md:whitespace-nowrap" style={{ color: onDark.primary }}>
+            {page.headlineEmphasis}
+            {comma}
+          </span>
+          <span className="md:block">{rest}</span>
         </motion.h1>
 
         <motion.p
@@ -122,17 +123,6 @@ function PageHero({ page }: { page: Page }) {
         >
           {page.subheadline}
         </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: mo.base, delay: 0.24, ease: mo.ease }}
-          style={{ marginTop: 'clamp(22px, 4.4vw, 30px)' }}
-        >
-          <Button href={DEMO_URL} size="lg">
-            {CTA_LABEL}
-          </Button>
-        </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 28 }}
