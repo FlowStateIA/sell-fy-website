@@ -24,7 +24,7 @@ import { FinalCta } from '../components/FinalCta'
 import { Footer } from '../components/Footer'
 
 import { captureSections, featureSections, integrationsLabel, productChapter } from '../content/home'
-import { color, onDark, shade, space } from '../lib/theme'
+import { lightShade, onDark, shade, space, tok } from '../lib/theme'
 
 /**
  * Paneles dibujados de los módulos de captación que todavía no tienen captura,
@@ -39,10 +39,15 @@ const CAPTURE_PANELS: Record<string, ReactNode> = {
 }
 
 /**
- * Home. Primero muestra qué hace la herramienta y después por qué importa:
- * producto vivo → con qué se conecta → todos los módulos → una venta paso a
- * paso, del anuncio al cobro → dónde se pierde la respuesta → por qué un CRM no
- * alcanza → captación (anuncios, webinars, formularios, Calend-Fy) → venta y
+ * Home. Es marfil, con secciones en tinta como contrapunto (decisión del dueño,
+ * 2026-12-17): el hero, los módulos y la mayoría de los capítulos son claros; el
+ * recorrido de una venta, la captación, Jarvis, las objeciones, el precio y el
+ * cierre son oscuros. Cada sección declara su tono con `data-tone` y los
+ * componentes toman sus colores de ahí (ver lib/theme.ts).
+ *
+ * Orden: producto vivo → con qué se conecta → todos los módulos → una venta paso
+ * a paso, del anuncio al cobro → dónde se pierde la respuesta → por qué un CRM
+ * no alcanza → captación (anuncios, webinars, formularios, Calend-Fy) → venta y
  * cobro → Jarvis → cómo trabajamos → lo que dejas de pagar → lo que ya
  * probaste → si encaja o no → precio → lo que te ahorras → cierre.
  *
@@ -50,11 +55,11 @@ const CAPTURE_PANELS: Record<string, ReactNode> = {
  */
 export function Home() {
   return (
-    <div className="min-h-screen" style={{ backgroundColor: color.bg, color: onDark.primary }}>
+    <div className="min-h-screen" data-tone="light" style={{ backgroundColor: tok.page, color: onDark.primary }}>
       <Navbar />
       <Hero />
 
-      <div style={{ padding: 'clamp(36px, 5vw, 56px) 0 clamp(44px, 6vw, 72px)' }}>
+      <div style={{ padding: 'clamp(36px, 5vw, 56px) 0 clamp(44px, 6vw, 72px)', backgroundColor: lightShade[0] }}>
         <IntegrationsMarquee label={integrationsLabel} />
       </div>
 
@@ -64,8 +69,9 @@ export function Home() {
       <Problem />
       <WhyNotCrm />
 
-      {/* 05 — Captación. El encabezado abre el capítulo y las secciones son su cuerpo. */}
-      <div style={{ backgroundColor: shade[0] }}>
+      {/* 05 — Captación, en tinta: la ventana blanca de la app resalta sobre oscuro.
+          El encabezado abre el capítulo y las secciones son su cuerpo. */}
+      <div data-tone="dark" style={{ backgroundColor: shade[0], color: onDark.primary }}>
         <CaptureIntro />
         {captureSections.map((section, i) => (
           <FeatureSection
@@ -78,7 +84,7 @@ export function Home() {
       </div>
 
       {/* 06 — Venta y cobro. El rótulo abre el capítulo y las cuatro secciones son su cuerpo. */}
-      <div id="producto" style={{ scrollMarginTop: 80, backgroundColor: shade[1] }}>
+      <div id="producto" data-tone="light" style={{ scrollMarginTop: 80, backgroundColor: lightShade[0] }}>
         <div className="mx-auto px-6" style={{ maxWidth: space.maxWidth, paddingTop: 'clamp(60px, 8vw, 96px)' }}>
           <Label>{productChapter.eyebrow}</Label>
         </div>
@@ -94,8 +100,12 @@ export function Home() {
       <Fit />
       <Pricing />
       <SavingsTable />
-      <FinalCta />
-      <Footer />
+
+      {/* Cierre, en tinta: abre y cierra la página con el mismo resplandor. */}
+      <div data-tone="dark" style={{ backgroundColor: shade[0], color: onDark.primary }}>
+        <FinalCta />
+        <Footer />
+      </div>
     </div>
   )
 }

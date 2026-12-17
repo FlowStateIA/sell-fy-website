@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { Pause, Play, type LucideIcon } from 'lucide-react'
 
-import { color, motion as mo, onDark, radius, type } from '../lib/theme'
+import { color, motion as mo, onDark, radius, tok, type } from '../lib/theme'
 import { toneColor, type DemoTone } from '../lib/demoStyle'
 import { Label } from './ui'
 
@@ -30,7 +30,7 @@ export function Bar({
       style={{
         height,
         borderRadius: radius.pill,
-        backgroundColor: 'rgba(246,245,240,0.07)',
+        backgroundColor: tok.tint2,
         overflow: 'hidden',
       }}
     >
@@ -41,7 +41,7 @@ export function Bar({
         style={{
           height: '100%',
           borderRadius: radius.pill,
-          backgroundColor: tone === 'neutral' ? 'rgba(246,245,240,0.55)' : toneColor(tone),
+          backgroundColor: tone === 'neutral' ? tok.bar : toneColor(tone),
         }}
       />
     </div>
@@ -65,7 +65,7 @@ export function WindowChrome({
         padding: '0 16px',
         height: 42,
         borderBottom: `1px solid ${onDark.lineSoft}`,
-        backgroundColor: color.surfaceRaised,
+        backgroundColor: tok.surfaceRaised,
       }}
     >
       <span className="flex items-center gap-1.5">
@@ -76,7 +76,7 @@ export function WindowChrome({
               width: 9,
               height: 9,
               borderRadius: '50%',
-              backgroundColor: 'rgba(246,245,240,0.13)',
+              backgroundColor: tok.tint3,
             }}
           />
         ))}
@@ -226,16 +226,9 @@ export function DemoTabBar<Id extends string>({
               {selected && (
                 <motion.span
                   layoutId={layoutId}
-                  className="absolute inset-0"
+                  className="absolute inset-0 demo-tab-on"
                   transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                  style={{
-                    borderRadius: 12,
-                    border: '1px solid rgba(246,245,240,0.12)',
-                    backgroundImage:
-                      'linear-gradient(180deg, rgba(246,245,240,0.14), rgba(246,245,240,0.05))',
-                    boxShadow:
-                      'inset 0 1px 0 rgba(255,255,255,0.14), 0 6px 14px -8px rgba(0,0,0,0.8)',
-                  }}
+                  style={{ borderRadius: 12 }}
                 />
               )}
               <Icon
@@ -298,8 +291,12 @@ export function ShotWindow({
 }) {
   return (
     <div className="bezel" style={{ borderRadius: radius.xl }}>
+      {/* La ventana es siempre del tono de la app que muestra. Las capturas que
+          hay hoy son de la app oscura, así que la ventana es oscura aunque la
+          sección sea marfil. Cuando lleguen las capturas en blanco: data-tone="light". */}
       <div
         className="relative overflow-hidden text-left"
+        data-tone="dark"
         style={{ borderRadius: 16, backgroundColor: color.surface }}
       >
         <WindowChrome url={url} badge={badge} />

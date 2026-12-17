@@ -12,7 +12,7 @@ import {
 
 import { CONNECT_LOGOS } from './brandLogoMaps'
 import { connectsWith, insteadOfLabel, replaceRows, type ReplaceIcon } from '../content/shared'
-import { color, depth, onDark, radius, type } from '../lib/theme'
+import { color, onDark, radius, tok, type } from '../lib/theme'
 
 /**
  * El bloque «en lugar de»: cada módulo de SellNode contra la herramienta que
@@ -65,8 +65,6 @@ export function ReplaceGrid() {
             className="glass flex items-start gap-3 sm:gap-3.5 md:gap-4 p-4 sm:p-5"
             style={{
               borderRadius: radius.md,
-              backgroundColor: color.surface,
-              boxShadow: depth.card,
             }}
           >
             <ReplaceIconChip name={row.icon} />
@@ -135,7 +133,7 @@ export function ReplaceGrid() {
                   padding: '9px 16px',
                   borderRadius: radius.pill,
                   border: `1px solid ${onDark.line}`,
-                  backgroundColor: 'rgba(246,245,240,0.03)',
+                  backgroundColor: tok.tint1,
                   fontSize: 13,
                   color: onDark.secondary,
                 }}

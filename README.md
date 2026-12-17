@@ -14,10 +14,10 @@ Sitio web de marketing para Sell-Fy, construido con React, TypeScript y Vite.
 
 ## 🎨 Design System
 
-- **Primary Color**: Red `#dc2626`
-- **Background**: Dark theme (`gray-900`, `gray-950`)
-- **Effects**: Glassmorphism, subtle glow gradients
-- **Inspiration**: Linear.app style (dark theme, smooth animations)
+- **Paleta (manual de marca)**: Tinta `#121415`, Rojo nodo `#EC3C32`, Marfil `#F6F5F0`, Niebla `#CDCFC9`, Pizarra `#51595B`
+- **Tipografía**: DejaVu Sans y DejaVu Sans Mono
+- **Tonos**: la home es marfil con secciones en tinta como contrapunto. Cada sección declara `data-tone="light" | "dark"` y los colores salen de variables CSS (`src/index.css`, `src/lib/theme.ts`)
+- **Efectos**: liquid glass en la barra, el hero y los avisos (`.liquid`); papel sobre marfil, vidrio sobre tinta
 - **Language**: Spanish
 
 ## 📦 Installation

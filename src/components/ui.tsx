@@ -1,13 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react'
 
-import { color, onDark, onLight, radius, type } from '../lib/theme'
+import { onDark, onLight, radius, tok, type } from '../lib/theme'
+import { color } from '../lib/theme'
 
 /**
  * Primitivas de interfaz. Todo lo que se repetía a mano en cada componente
  * —botones, rótulos, cápsulas, titulares a dos tonos— vive acá.
  */
 
-/** Rótulo monoespaciado en versalitas. Sobre oscuro va en rojo nodo; sobre marfil, en pizarra. */
+/** Rótulo monoespaciado en versalitas. `accent` es el rojo nodo (más oscuro sobre marfil, por contraste); `muted` es el texto terciario de la sección. */
 export function Label({
   children,
   tone = 'accent',
@@ -17,7 +18,7 @@ export function Label({
   tone?: 'accent' | 'muted' | 'light'
   style?: CSSProperties
 }) {
-  const colors = { accent: color.red, muted: onDark.tertiary, light: onLight.secondary }
+  const colors = { accent: tok.accentText, muted: onDark.tertiary, light: onLight.secondary }
   return (
     <div style={{ ...(type.label as CSSProperties), color: colors[tone], ...style }}>
       {children}
@@ -25,11 +26,11 @@ export function Label({
   )
 }
 
-/** Cápsula del rótulo del hero: un punto rojo encendido y el rótulo, sobre vidrio. */
+/** Cápsula del rótulo del hero: un punto rojo encendido y el rótulo, en cristal líquido. */
 export function Pill({ children }: { children: ReactNode }) {
   return (
     <span
-      className="inline-flex items-center gap-2.5 sm:glass"
+      className="inline-flex items-center gap-2.5 liquid"
       style={{ padding: '8px 15px 8px 13px', borderRadius: radius.pill }}
     >
       <span

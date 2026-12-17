@@ -53,7 +53,7 @@ export function Problem() {
 /** 03 — por qué un CRM genérico no alcanza. */
 export function WhyNotCrm() {
   return (
-    <Chapter eyebrow={whyNotCrm.eyebrow} title={whyNotCrm.title} body={whyNotCrm.body}>
+    <Chapter tone="light" shadeIndex={1} eyebrow={whyNotCrm.eyebrow} title={whyNotCrm.title} body={whyNotCrm.body}>
       <ChapterGrid items={whyNotCrm.items} cols={4} />
     </Chapter>
   )
@@ -101,7 +101,7 @@ export function Method() {
 /** 07 — lo que deja de pagar. La grilla sale de shared.ts, igual que en /demo. */
 export function Replace() {
   return (
-    <Chapter shadeIndex={1} eyebrow={replace.eyebrow} title={replace.title} body={replace.subtitle}>
+    <Chapter tone="light" shadeIndex={1} eyebrow={replace.eyebrow} title={replace.title} body={replace.subtitle}>
       <ReplaceGrid />
     </Chapter>
   )

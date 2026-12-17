@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-import { color, onDark, type } from './theme'
+import { onDark, tok, type } from './theme'
 
 /**
  * Estilos de las pantallas recreadas (la demo del hero y las del capítulo 04).
@@ -13,7 +13,7 @@ import { color, onDark, type } from './theme'
 export type DemoTone = 'good' | 'bad' | 'neutral'
 
 export const toneColor = (tone: DemoTone) =>
-  tone === 'good' ? color.sage : tone === 'bad' ? color.red : onDark.primary
+  tone === 'good' ? tok.good : tone === 'bad' ? tok.bad : onDark.primary
 
 /** Cifra destacada: monoespaciada, de ancho fijo y en negrita. */
 export const fig: CSSProperties = { ...type.figure, fontWeight: 700 }

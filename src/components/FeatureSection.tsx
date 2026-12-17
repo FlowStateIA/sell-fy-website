@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 
-import { color, motion as mo, onDark, radius, space, type } from '../lib/theme'
+import { motion as mo, onDark, radius, space, tok, type } from '../lib/theme'
 import { demoMeta } from '../content/productDemo'
 import { ShotWindow } from './demoKit'
 import { Label, TwoTone } from './ui'
@@ -179,7 +179,7 @@ export function FeatureSection({
             style={{
               width: 540,
               maxWidth: '92vw',
-              backgroundColor: color.surface,
+              backgroundColor: tok.surface,
               borderLeft: `1px solid ${onDark.line}`,
               padding: '48px 40px',
             }}

@@ -10,6 +10,13 @@
  *
  * El rojo es «la acción principal» y ocupa cerca del 8 % de una pieza: va en el
  * CTA primario, en los rótulos de capítulo y en el nodo. En ningún otro lado.
+ *
+ * TONOS. La home es marfil con secciones en tinta como contrapunto (decisión del
+ * dueño, 2026-12-17). Cada sección declara su tono con `data-tone` y los
+ * colores que dependen del fondo salen de variables CSS (index.css). Por eso
+ * `onDark` ya no son colores fijos sino `var(--fg-*)`: el nombre quedó por
+ * historia y vale para «el texto de esta sección», sea clara u oscura. Sin
+ * `data-tone` manda el oscuro, que es como se ven /demo y las páginas legales.
  */
 
 export const color = {
@@ -37,14 +44,38 @@ export const color = {
  */
 export const shade = ['#0B0C0D', '#0F1112', '#131516'] as const
 
-/** Texto sobre fondo oscuro. Opacidades de marfil, para que todo venga de la paleta. */
+/**
+ * Fondos de las secciones claras: marfil, y dos tonos vecinos para que dos
+ * seguidas no se fundan. El primero es el Marfil del manual.
+ */
+export const lightShade = ['#F6F5F0', '#F1F0EA', '#ECEBE4'] as const
+
+/**
+ * Texto de la sección en la que está. Variables, no colores: sobre tinta son
+ * opacidades de marfil y sobre marfil son tinta y pizarra (ver index.css).
+ */
 export const onDark = {
-  primary: color.ivory,
-  secondary: 'rgba(246,245,240,0.64)',
-  tertiary: 'rgba(246,245,240,0.44)',
-  faint: 'rgba(246,245,240,0.30)',
-  line: 'rgba(246,245,240,0.09)',
-  lineSoft: 'rgba(246,245,240,0.055)',
+  primary: 'var(--fg-1)',
+  secondary: 'var(--fg-2)',
+  tertiary: 'var(--fg-3)',
+  faint: 'var(--fg-4)',
+  line: 'var(--line)',
+  lineSoft: 'var(--line-soft)',
+} as const
+
+/** El resto de lo que cambia con el tono: superficies, rellenos suaves y estados. */
+export const tok = {
+  page: 'var(--page)',
+  surface: 'var(--surface)',
+  surfaceRaised: 'var(--surface-raised)',
+  tint1: 'var(--tint-1)',
+  tint2: 'var(--tint-2)',
+  tint3: 'var(--tint-3)',
+  bar: 'var(--bar)',
+  good: 'var(--good)',
+  bad: 'var(--bad)',
+  /** El rojo cuando es texto: sobre marfil se oscurece un punto para dar contraste. */
+  accentText: 'var(--accent-text)',
 } as const
 
 /** Texto sobre marfil. */

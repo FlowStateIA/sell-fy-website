@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 
 import { CALENDLY_URL } from '../content/site'
 import { CTA_LABEL } from '../content/home'
-import { color, motion as mo, onDark, radius, shade, space, type } from '../lib/theme'
+import { color, lightShade, motion as mo, onDark, radius, shade, space, type } from '../lib/theme'
 import { ToneContext, palette, useTone, type Tone } from '../lib/tone'
 import { Button, Label, TwoTone } from './ui'
 
@@ -41,10 +41,11 @@ export function Chapter({
     <ToneContext.Provider value={tone}>
       <section
         id={id}
+        data-tone={tone}
         className="relative"
         style={{
           padding: `${space.section} 0`,
-          backgroundColor: light ? color.ivory : shade[shadeIndex],
+          backgroundColor: light ? lightShade[shadeIndex] : shade[shadeIndex],
           color: c.primary,
           scrollMarginTop: 80,
         }}
@@ -56,7 +57,7 @@ export function Chapter({
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: mo.base, ease: mo.ease }}
           >
-            <Label tone={light ? 'light' : 'accent'}>{eyebrow}</Label>
+            <Label tone="accent">{eyebrow}</Label>
             <div
               className={body ? 'grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-6 md:gap-16' : ''}
               style={{ marginTop: 20 }}

@@ -2,17 +2,19 @@ import { motion } from 'framer-motion'
 
 import { CTA_LABEL, hero } from '../content/home'
 import { CALENDLY_URL } from '../content/site'
-import { motion as mo, onDark, space, type } from '../lib/theme'
+import { motion as mo, onDark, space, tok, type } from '../lib/theme'
 import { HeroShots } from './HeroShots'
 import { Button, Pill } from './ui'
 
 /**
- * Hero. Centrado y con el titular a dos tonos: la pregunta entera se lee, pero
- * la parte que importa —lo que el dueño no puede contestar hoy— queda en
- * marfil pleno y el resto un tono abajo.
+ * Hero. Marfil, centrado y con el titular a dos tonos: la pregunta entera se
+ * lee, pero la parte que importa —lo que el dueño no puede contestar hoy— queda
+ * en tinta plena y el resto un tono abajo.
  *
- * El fondo lleva retícula, resplandor del rojo de marca y grano. Las tres capas
- * juntas son lo que le da profundidad; antes era un plano negro.
+ * Detrás hay manchas de rojo de marca, niebla y blanco, además de la retícula y
+ * el grano. Las manchas no son decoración suelta: son lo que el cristal líquido
+ * de la barra, la cápsula y las pestañas refracta. Sin ellas, el cristal sobre
+ * marfil liso no se vería.
  */
 export function Hero() {
   const [before, after] = hero.headline.split(hero.headlineEmphasis)
@@ -20,15 +22,48 @@ export function Hero() {
   return (
     <section
       className="relative grain"
-      style={{ paddingTop: 'clamp(112px, 15vw, 148px)', paddingBottom: 28, overflow: 'hidden' }}
+      data-tone="light"
+      style={{
+        paddingTop: 'clamp(112px, 15vw, 148px)',
+        paddingBottom: 28,
+        overflow: 'hidden',
+        backgroundColor: tok.page,
+      }}
     >
-      {/* El resplandor del rojo de marca queda detrás de la ventana de producto,
-          no arriba: es la ventana la que tiene que parecer encendida. */}
+      {/* Manchas de color: lo que refracta el cristal. El rojo queda detrás de la
+          ventana de producto, que es lo que tiene que parecer encendido. */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="blob"
         style={{
-          background:
-            'radial-gradient(52% 44% at 50% 66%, rgba(236,60,50,0.26), rgba(236,60,50,0.07) 45%, transparent 72%)',
+          width: 'min(760px, 90vw)',
+          height: 'min(560px, 70vw)',
+          left: '50%',
+          top: '58%',
+          marginLeft: 'min(-380px, -45vw)',
+          background: 'radial-gradient(closest-side, rgba(236,60,50,0.30), rgba(236,60,50,0.08) 60%, transparent)',
+        }}
+      />
+      <div
+        className="blob"
+        style={{
+          width: 'min(620px, 80vw)',
+          height: 'min(620px, 80vw)',
+          left: '-8%',
+          top: '-6%',
+          background: 'radial-gradient(closest-side, rgba(236,60,50,0.13), rgba(236,60,50,0) 72%)',
+          animationDuration: '32s',
+        }}
+      />
+      <div
+        className="blob"
+        style={{
+          width: 'min(540px, 70vw)',
+          height: 'min(540px, 70vw)',
+          right: '-6%',
+          top: '4%',
+          background: 'radial-gradient(closest-side, rgba(255,255,255,1), rgba(255,255,255,0) 70%)',
+          animationDuration: '29s',
+          animationDelay: '-9s',
         }}
       />
       {/* Retícula */}

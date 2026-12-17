@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, useInView, useReducedMotion } from 'framer-motion'
-import { ClipboardCheck, CreditCard, LayoutDashboard, Phone, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
+import { ClipboardCheck, CreditCard, LayoutDashboard, Megaphone, Phone, type LucideIcon } from 'lucide-react'
 
 import { heroShots, type HeroShotId } from '../content/home'
-import { onDark } from '../lib/theme'
+import { adsPanel } from '../content/modulePanels'
+import { money } from '../content/productDemo'
+import { onDark, radius, tok, type } from '../lib/theme'
 import { DemoTabBar, SaleToast, ShotWindow } from './demoKit'
 
 /**
@@ -26,6 +28,37 @@ const ICONS: Record<HeroShotId, LucideIcon> = {
 
 /** Cada cuánto cambia de pestaña cuando nadie la toca. */
 const AUTOPLAY_MS = 6500
+
+/**
+ * Dos piezas de cristal que flotan sobre la ventana y cuentan lo nuevo: de qué
+ * anuncio vino el dinero. Son las cifras de la fila «Escalar sin caos» de la
+ * sección de Anuncios, para que la página diga lo mismo arriba y abajo. Solo en
+ * pantallas anchas: en teléfono taparían la captura.
+ */
+function GlassChip({
+  className,
+  style,
+  delay,
+  children,
+}: {
+  className: string
+  style: CSSProperties
+  delay: number
+  children: ReactNode
+}) {
+  const reduceMotion = useReducedMotion()
+  return (
+    <motion.div
+      aria-hidden="true"
+      className={`liquid liquid-solid absolute z-10 hidden lg:block ${className}`}
+      style={{ borderRadius: radius.lg, padding: '12px 15px 13px', textAlign: 'left', ...style }}
+      animate={reduceMotion ? undefined : { y: [0, -9, 0] }}
+      transition={{ duration: 7, delay, repeat: Infinity, ease: 'easeInOut' }}
+    >
+      {children}
+    </motion.div>
+  )
+}
 
 export function HeroShots() {
   const reduceMotion = useReducedMotion()
@@ -60,8 +93,28 @@ export function HeroShots() {
     }
   }, [active, reduceMotion])
 
+  const ad = adsPanel.rows[0]
+
   return (
-    <div ref={marco}>
+    <div ref={marco} className="relative">
+      <GlassChip className="" style={{ left: -34, top: 112 }} delay={0}>
+        <div className="flex items-center" style={{ gap: 8 }}>
+          <Megaphone size={14} strokeWidth={2} color={tok.accentText} />
+          <span style={{ ...type.label, fontSize: 9.5, color: onDark.tertiary }}>Anuncio</span>
+        </div>
+        <div style={{ fontSize: 15, letterSpacing: '-0.03em', color: onDark.primary, marginTop: 8 }}>{ad.name}</div>
+        <div style={{ ...type.figure, fontSize: 11.5, color: onDark.secondary, marginTop: 3 }}>
+          {ad.leads} registros · CPL ${(ad.spend / ad.leads).toFixed(2)}
+        </div>
+      </GlassChip>
+      <GlassChip className="" style={{ right: -34, bottom: 96 }} delay={1.6}>
+        <span style={{ ...type.label, fontSize: 9.5, color: onDark.tertiary }}>Cobrado de ese anuncio</span>
+        <div style={{ ...type.figure, fontSize: 24, fontWeight: 700, color: tok.good, marginTop: 6 }}>
+          {money(ad.collected)}
+        </div>
+        <div style={{ fontSize: 11.5, color: onDark.secondary, marginTop: 2 }}>{ad.sales} ventas</div>
+      </GlassChip>
+
       <DemoTabBar
         tabs={heroShots.tabs}
         icons={ICONS}

@@ -5,7 +5,7 @@ import { Check } from 'lucide-react'
 import { adsPanel, calendarPanel, formPanel, periodLabel, webinarPanel } from '../content/modulePanels'
 import { demoMeta, money } from '../content/productDemo'
 import { cell, fig } from '../lib/demoStyle'
-import { color, motion as mo, onDark, radius, type } from '../lib/theme'
+import { motion as mo, onDark, radius, tok, type } from '../lib/theme'
 import { Bar, WindowChrome } from './demoKit'
 import { Label } from './ui'
 
@@ -18,16 +18,21 @@ import { Label } from './ui'
  * lo demás en marfil. Sin amarillo.
  */
 
-/** La ventana: el mismo bisel y la misma barra de navegador que las capturas. */
+/**
+ * La ventana: el mismo bisel y la misma barra de navegador que las capturas. El
+ * contenido es siempre de la app clara (data-tone="light"), sea cual sea el tono
+ * de la sección donde esté: es como la usa el dueño y como van las capturas.
+ */
 function PanelWindow({ url, children }: { url: string; children: ReactNode }) {
   return (
     <div className="bezel" style={{ borderRadius: radius.xl }}>
       <div
         className="relative overflow-hidden text-left"
-        style={{ borderRadius: 16, backgroundColor: color.surface }}
+        data-tone="light"
+        style={{ borderRadius: 16, backgroundColor: tok.surface, color: onDark.primary }}
       >
         <WindowChrome url={url} badge={demoMeta.badge} />
-        <div style={{ backgroundColor: '#0B0C0D', padding: 'clamp(16px, 2.4vw, 26px)' }}>{children}</div>
+        <div style={{ backgroundColor: tok.surface, padding: 'clamp(16px, 2.4vw, 26px)' }}>{children}</div>
       </div>
     </div>
   )
@@ -58,7 +63,7 @@ function Segmented({ options, active }: { options: readonly string[]; active: st
             fontSize: 11.5,
             fontWeight: o === active ? 700 : 400,
             color: o === active ? onDark.primary : onDark.tertiary,
-            backgroundColor: o === active ? 'rgba(246,245,240,0.09)' : 'transparent',
+            backgroundColor: o === active ? tok.tint2 : 'transparent',
           }}
         >
           {o}
@@ -126,7 +131,7 @@ export function AdsPanel() {
                 <td style={{ ...td, ...cell }}>{usd(r.spend / r.leads)}</td>
                 <td className={desk(4)} style={{ ...td, ...cell }}>{r.qualified}</td>
                 <td className={desk(5)} style={{ ...td, ...cell }}>{r.sales}</td>
-                <td style={{ ...td, ...cell, color: r.collected > 0 ? color.sage : color.red, fontWeight: 700 }}>
+                <td style={{ ...td, ...cell, color: r.collected > 0 ? tok.good : tok.bad, fontWeight: 700 }}>
                   {money(r.collected)}
                 </td>
               </motion.tr>
@@ -179,7 +184,7 @@ export function WebinarPanel() {
           <div key={k.label} className="glass" style={{ borderRadius: radius.sm, padding: '12px 12px 11px' }}>
             <div style={small}>{k.label}</div>
             <div style={{ ...fig, fontSize: 19, color: onDark.primary, marginTop: 6 }}>{k.value}</div>
-            <div style={{ fontSize: 11, marginTop: 3, color: 'good' in k && k.good ? color.sage : onDark.tertiary }}>{k.note}</div>
+            <div style={{ fontSize: 11, marginTop: 3, color: 'good' in k && k.good ? tok.good : onDark.tertiary }}>{k.note}</div>
           </div>
         ))}
       </div>
@@ -215,7 +220,7 @@ export function WebinarPanel() {
                 style={{ gap: 10, padding: '11px 0', borderTop: i ? `1px solid ${onDark.lineSoft}` : undefined }}
               >
                 <span style={{ fontSize: 12, color: onDark.secondary }}>{s.label}</span>
-                <span style={{ ...fig, fontSize: 14, color: i === 1 ? color.sage : onDark.primary }}>{s.value}</span>
+                <span style={{ ...fig, fontSize: 14, color: i === 1 ? tok.good : onDark.primary }}>{s.value}</span>
               </div>
             ))}
           </div>
@@ -243,7 +248,7 @@ export function FormPanel() {
             borderRadius: radius.pill,
             fontSize: 11.5,
             fontWeight: 700,
-            color: color.sage,
+            color: tok.good,
             border: '1px solid rgba(132,169,140,0.32)',
             backgroundColor: 'rgba(132,169,140,0.1)',
           }}
@@ -260,7 +265,7 @@ export function FormPanel() {
               padding: '10px 12px',
               borderRadius: radius.sm,
               border: `1px solid ${i === 0 ? 'rgba(236,60,50,0.34)' : onDark.line}`,
-              backgroundColor: i === 0 ? 'rgba(236,60,50,0.08)' : 'rgba(246,245,240,0.03)',
+              backgroundColor: i === 0 ? 'rgba(236,60,50,0.08)' : tok.tint1,
             }}
           >
             <div style={small}>{o.label}</div>
@@ -285,7 +290,7 @@ export function FormPanel() {
               className="flex items-center"
               style={{ gap: 9, padding: '7px 0', fontSize: 12.5, color: onDark.secondary }}
             >
-              <Check size={14} strokeWidth={2.4} color={color.sage} />
+              <Check size={14} strokeWidth={2.4} color={tok.good} />
               {s.label}
             </motion.div>
           ))}
@@ -302,7 +307,7 @@ export function FormPanel() {
                   fontSize: 11.5,
                   color: onDark.secondary,
                   border: `1px solid ${onDark.line}`,
-                  backgroundColor: 'rgba(246,245,240,0.03)',
+                  backgroundColor: tok.tint1,
                 }}
               >
                 {e}

@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 
 import { savings } from '../content/home'
 import { PLAN } from '../content/site'
-import { color, motion as mo, onDark, radius, space, type } from '../lib/theme'
+import { color, motion as mo, onDark, radius, space, tok, type } from '../lib/theme'
 import { Chapter } from './ChapterKit'
 import { Label } from './ui'
 
@@ -41,7 +41,7 @@ export function SavingsTable() {
   const cellBorder = `1px solid ${onDark.lineSoft}`
 
   return (
-    <Chapter shadeIndex={1} eyebrow={savings.eyebrow} title={title} body={savings.body}>
+    <Chapter tone="light" eyebrow={savings.eyebrow} title={title} body={savings.body}>
       <motion.div
         initial={{ opacity: 0, y: 22 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -79,7 +79,7 @@ export function SavingsTable() {
                     height: 34,
                     borderRadius: radius.sm,
                     border: `1px solid ${onDark.line}`,
-                    backgroundColor: 'rgba(246,245,240,0.05)',
+                    backgroundColor: tok.tint1,
                     fontSize: 14,
                     fontWeight: 700,
                     color: onDark.secondary,
