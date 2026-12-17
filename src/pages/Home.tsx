@@ -1,7 +1,8 @@
 import { Navbar } from '../components/Navbar'
 import { Hero } from '../components/Hero'
 import { IntegrationsMarquee } from '../components/IntegrationsMarquee'
-import { AskJarvis, HowItConnects, Method, Objections, Problem } from '../components/Chapters'
+import { AskJarvis, HowItConnects, Method, Problem } from '../components/Chapters'
+import { OneTool } from '../components/OneTool'
 import { ModulesOverview } from '../components/ModulesOverview'
 import { Fit } from '../components/Fit'
 import { Pricing } from '../components/Pricing'
@@ -20,8 +21,8 @@ import { lightShade, onDark, shade, tok } from '../lib/theme'
  * Cada sección declara su tono con `data-tone` y los componentes toman sus
  * colores de ahí (ver lib/theme.ts). Alternan así:
  *   hero (marfil) → módulos (marfil) → recorrido de una venta (tinta) →
- *   problema (marfil) → Jarvis (tinta) → método (marfil) → objeciones (tinta) →
- *   si encaja (marfil) → precio (tinta) → lo que te ahorras (marfil) → cierre (tinta).
+ *   problema (marfil) → Jarvis (tinta) → método (marfil) → una sola herramienta (tinta) →
+ *   para quién es (marfil) → precio (tinta) → lo que te ahorras (marfil) → cierre (tinta).
  *
  * Un solo CTA en toda la página: agendar demo.
  */
@@ -40,7 +41,7 @@ export function Home() {
       <Problem />
       <AskJarvis />
       <Method />
-      <Objections />
+      <OneTool />
       <Fit />
       <Pricing />
       <SavingsTable />

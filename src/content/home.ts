@@ -327,7 +327,7 @@ export type ModuleIcon =
 
 export const modulesOverview = {
   eyebrow: '01 — Qué incluye',
-  title: 'Once módulos.\nUna sola base de datos.',
+  title: '11 módulos.\nUn solo negocio conectado.',
   body:
     'Cada módulo escribe en la misma base, así una cifra de un lado se puede seguir hasta su origen en el otro. Toca un módulo para ver qué hace por dentro.',
   newLabel: 'Nuevo',
@@ -381,8 +381,6 @@ export const modulesOverview = {
 export const mechanism = {
   eyebrow: '02 — Cómo se conecta',
   title: 'Conecta el origen, la llamada\ny el cobro de cada venta.',
-  body:
-    'Es la idea del nodo de nuestro logo: tres entradas que suelen vivir separadas y se reúnen en un punto. Se lee de izquierda a derecha, del origen al resultado.',
 }
 
 /** Capítulo 03 — el dolor como cadena causal, no como lista de quejas. */
@@ -417,9 +415,7 @@ export const jarvisChapter = {
 /** Capítulo 05 — la metodología. Mantener siempre el orden: comprender, implementar, acompañar. */
 export const method = {
   eyebrow: '05 — Cómo trabajamos',
-  title: 'Instalar el software no es el trabajo.\nEs trabajar contigo hasta que tu operación esté adentro.',
-  subtitle:
-    'Control Comercial 360: comprende tu operación, organiza tus datos y acompaña a tu equipo para gestionar con mayor claridad.',
+  title: 'Control Comercial 360: comprende tu operación, organiza tus datos y acompaña a tu equipo para gestionar con mayor claridad.',
   pillars: [
     {
       tag: '01',
@@ -440,64 +436,61 @@ export const method = {
 }
 
 /**
- * Capítulo 06 — las objeciones reales del cliente, con la respuesta que la guía
- * pide: mostrar, no prometer. No nombramos al competidor: la pelea es contra
- * las alternativas que el cliente ya usa.
+ * Capítulo 06 — todo en una sola herramienta. Reemplaza al capítulo de
+ * objeciones (decisión del dueño, 2026-12-17: las frases entre comillas
+ * «Ya usamos GoHighLevel» sonaban a discusión). En vez de rebatir, se muestra:
+ * las herramientas que hoy se cruzan a mano se juntan en SellNode (animación en
+ * components/OneTool.tsx).
+ *
+ * ⚠️ Meta no se reemplaza: SellNode se conecta con ella y le devuelve los
+ * eventos. Las demás sí las cubre un módulo propio. Los logos son marcas de
+ * terceros y se citan solo para comparar.
  */
-export const objections = {
-  eyebrow: '06 — Lo que ya probaste',
-  title: 'El problema no es que esas herramientas sean malas.',
-  subtitle:
-    'Es que terminas pagando con tiempo y mantenimiento el trabajo de adaptarlas a tu operación.',
-  items: [
-    {
-      title: '«Meta ya me dice el CPL.»',
-      body: 'Te dice cuánto cuesta un registro, no cuántos calificaron, asistieron, compraron y terminaron de pagar.',
-    },
-    {
-      title: '«Ya usamos GoHighLevel.»',
-      body: 'Sirve para contactos y automatizaciones. La atribución por embudo y las comisiones de una operación de setters y closers las terminas armando aparte.',
-    },
-    {
-      title: '«Tenemos todo en Airtable.»',
-      body: 'Funciona mientras alguien lo mantenga. Con más embudos y vendedores, las fórmulas se vuelven el trabajo.',
-    },
-    {
-      title: '«Lo construimos con IA.»',
-      body: 'Un prototipo no es un sistema con permisos, volumen y métricas bien calculadas, y lo paga tu equipo con su tiempo.',
-    },
-    {
-      title: '«Mi director hace los reportes.»',
-      body: 'Entonces dedica la semana a recopilar en vez de analizar. Conviene comparar el costo de esas horas.',
-    },
-    {
-      title: '«Mi equipo no va a registrar.»',
-      body: 'Es la objeción más razonable. Por eso capacitamos por rol y acompañamos el primer mes.',
-    },
-  ],
+export const oneTool = {
+  eyebrow: '06 — Todo en una sola herramienta',
+  title: 'Lo que hoy cruzas entre seis herramientas,\nen una sola.',
+  /** Pie de la animación: antes y después de juntarlas. */
+  before: '6 herramientas, 6 lugares donde buscar',
+  after: '1 herramienta, 1 sola fuente de datos',
+  /** Cada herramienta con el módulo de SellNode que la cubre. */
+  tools: [
+    { id: 'meta', name: 'Meta', module: 'Anuncios y tracking', keeps: true },
+    { id: 'ghl', name: 'GoHighLevel', module: 'CRM de llamadas', keeps: false },
+    { id: 'airtable', name: 'Airtable', module: 'Analítica', keeps: false },
+    { id: 'notion', name: 'Notion', module: 'Entrega de servicio', keeps: false },
+    { id: 'excel', name: 'Excel', module: 'Finanzas y comisiones', keeps: false },
+    { id: 'calendly', name: 'Calendly', module: 'Calend-Fy', keeps: false },
+  ] as { id: 'meta' | 'ghl' | 'airtable' | 'notion' | 'excel' | 'calendly'; name: string; module: string; keeps: boolean }[],
+  /** Rótulos de las dos etiquetas que acompañan a cada herramienta. */
+  keepsLabel: 'Se conecta',
+  replacesLabel: 'Lo cubre',
+  note: 'Los logos son marcas de sus dueños y se citan solo para comparar.',
 }
 
-/** Capítulo 07 — cualificación. Decir para quién no es también vende. */
+/**
+ * Capítulo 07 — para quién es. Decir para quién todavía no es también vende, pero
+ * en positivo (decisión del dueño, 2026-12-17): «es para ti si», no «encaja». La
+ * columna de «todavía no» es corta a propósito: solo lo que de verdad hoy no se
+ * puede cubrir, sin juzgar a nadie.
+ */
 export const fit = {
-  eyebrow: '07 — Si encaja o no',
-  title: 'No es para todos,\ny conviene saberlo antes de la llamada.',
+  eyebrow: '07 — Para quién es',
+  title: '¿Esto es para ti?\nConviene saberlo antes de la llamada.',
   yes: {
-    title: 'Encaja si',
+    title: 'Es para ti si',
     items: [
       'Vendes programas, mentorías o cursos online de alto valor',
       'Captas con anuncios en Meta, webinars o lanzamientos',
       'Vendes por llamada con setters y closers, o directo con Stripe, Whop o Hotmart',
-      'Necesitas saber qué anuncio trae dinero cobrado, no solo registros',
-      'Tu equipo está dispuesto a registrar en un mismo sitio',
+      'Quieres saber qué anuncio trae dinero cobrado, no solo registros',
     ],
   },
   no: {
-    title: 'No encaja si',
+    title: 'Todavía no es para ti si',
     items: [
-      'Estás empezando y todavía no vendes de forma constante',
+      'Estás empezando y aún no vendes de forma constante',
+      'Tu pauta está en Google o TikTok: por ahora, los anuncios se conectan con Meta',
       'Buscas un CRM básico para unos pocos contactos',
-      'Tu pauta está en Google o TikTok: por ahora, la conexión de anuncios es con Meta',
-      'Esperas que el software ordene la operación sin que nadie cambie cómo registra',
     ],
   },
 }

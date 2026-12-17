@@ -1,4 +1,4 @@
-import { jarvisChapter, mechanism, method, objections, problem } from '../content/home'
+import { jarvisChapter, mechanism, method, problem } from '../content/home'
 import { Chapter, ChapterGrid } from './ChapterKit'
 import { JarvisDemo } from './JarvisDemo'
 import { SaleJourney } from './SaleJourney'
@@ -14,7 +14,7 @@ import { SaleJourney } from './SaleJourney'
 /** 02 — qué hace: una venta, del anuncio al tablero. En tinta. */
 export function HowItConnects() {
   return (
-    <Chapter id="recorrido" shadeIndex={1} eyebrow={mechanism.eyebrow} title={mechanism.title} body={mechanism.body}>
+    <Chapter id="recorrido" shadeIndex={1} eyebrow={mechanism.eyebrow} title={mechanism.title}>
       <SaleJourney />
     </Chapter>
   )
@@ -41,22 +41,8 @@ export function AskJarvis() {
 /** 05 — Control Comercial 360. Mantener el orden: comprender, implementar, acompañar. */
 export function Method() {
   return (
-    <Chapter tone="light" eyebrow={method.eyebrow} title={method.title} body={method.subtitle}>
+    <Chapter tone="light" eyebrow={method.eyebrow} title={method.title}>
       <ChapterGrid items={method.pillars} cols={3} />
-    </Chapter>
-  )
-}
-
-/** 06 — las objeciones reales, contestadas mostrando y no prometiendo. En tinta. */
-export function Objections() {
-  return (
-    <Chapter
-      shadeIndex={2}
-      eyebrow={objections.eyebrow}
-      title={objections.title}
-      body={objections.subtitle}
-    >
-      <ChapterGrid items={objections.items} cols={3} />
     </Chapter>
   )
 }

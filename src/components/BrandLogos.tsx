@@ -106,3 +106,48 @@ export function StripeLogo({ size = 22 }: LogoProps) {
     </svg>
   )
 }
+/** Glifo oficial de Airtable (Simple Icons) con el azul de marca. */
+export function AirtableLogo({ size = 22 }: LogoProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <path
+        fill="#18BFFF"
+        d="M11.992 1.966c-.434 0-.87.086-1.28.257L1.779 5.917c-.503.208-.49.908.012 1.116l8.982 3.558a3.266 3.266 0 0 0 2.454 0l8.982-3.558c.503-.196.503-.908.012-1.116l-8.957-3.694a3.255 3.255 0 0 0-1.272-.257zM23.4 8.056a.589.589 0 0 0-.222.045l-10.012 3.877a.612.612 0 0 0-.38.564v8.896a.6.6 0 0 0 .821.552L23.62 18.1a.583.583 0 0 0 .38-.551V8.653a.6.6 0 0 0-.6-.596zM.676 8.095a.644.644 0 0 0-.48.19C.086 8.396 0 8.53 0 8.69v8.355c0 .442.515.737.908.54l6.27-3.006.307-.147 2.969-1.436c.466-.22.43-.908-.061-1.092L.883 8.138a.57.57 0 0 0-.207-.044z"
+      />
+    </svg>
+  )
+}
+/** Glifo oficial de Notion (Simple Icons), en tinta, sobre fondo blanco redondeado para que se lea sobre oscuro. */
+export function NotionLogo({ size = 22 }: LogoProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <rect width="24" height="24" rx="5" fill="#ffffff" />
+      <g transform="translate(3 3) scale(0.75)">
+        <path
+          fill="#000000"
+          d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"
+        />
+      </g>
+    </svg>
+  )
+}
+/** Excel: hoja verde con una X. Microsoft no publica su glifo en Simple Icons, así que es una versión simple y reconocible. */
+export function ExcelLogo({ size = 22 }: LogoProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <rect width="24" height="24" rx="5" fill="#1D6F42" />
+      <path d="M7.2 6.8h2.3l2.5 3.7 2.5-3.7h2.3l-3.7 5.2 3.9 5.2h-2.4L12 13.4l-2.6 3.8H7l3.9-5.2z" fill="#ffffff" />
+    </svg>
+  )
+}
+/** GoHighLevel: sin glifo en Simple Icons; una insignia con la inicial, como en la tabla de ahorro. */
+export function GoHighLevelLogo({ size = 22 }: LogoProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <rect width="24" height="24" rx="5" fill="#1F2A44" />
+      <text x="12" y="16.5" textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight="700" fontSize="13" fill="#ffffff">
+        G
+      </text>
+    </svg>
+  )
+}
