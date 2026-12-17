@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, useInView, useReducedMotion } from 'framer-motion'
-import { CalendarDays, Kanban, Megaphone, MonitorPlay, MousePointerClick, Play, Wallet, type LucideIcon } from 'lucide-react'
+import { AudioLines, CalendarDays, Kanban, Megaphone, MonitorPlay, MousePointerClick, PhoneCall, Play, Users, Wallet, type LucideIcon } from 'lucide-react'
 
 import { heroModules, type HeroModuleId } from '../content/home'
 import { onDark, radius, tok } from '../lib/theme'
@@ -31,6 +31,9 @@ const ICONS: Record<HeroModuleId, LucideIcon> = {
   webinars: MonitorPlay,
   anuncios: Megaphone,
   finanzas: Wallet,
+  llamadas: PhoneCall,
+  auditorias: AudioLines,
+  equipo: Users,
 }
 
 /** Cada cuánto cambia de pestaña cuando nadie la toca: lo que tarda la escena en armarse, más un respiro. */
@@ -38,7 +41,9 @@ const AUTOPLAY_MS = 9000
 /** Cuánto se queda el aviso en pantalla. */
 const TOAST_MS = 3400
 
-type Tab = (typeof heroModules.tabs)[number]
+type Tab = (typeof heroModules.tabs)[number] | (typeof heroModules.pageTabs)[number]
+/** Todas las vistas que existen: las del hero de la home y las que solo salen en una página. */
+const ALL_TABS: readonly Tab[] = [...heroModules.tabs, ...heroModules.pageTabs]
 
 export function HeroModules({
   ids,
@@ -55,7 +60,7 @@ export function HeroModules({
   const marco = useRef<HTMLDivElement>(null)
   const visible = useInView(marco, { amount: 0.4 })
   const tabs: readonly Tab[] = ids
-    ? ids.map(id => heroModules.tabs.find(t => t.id === id)).filter((t): t is Tab => Boolean(t))
+    ? ids.map(id => ALL_TABS.find(t => t.id === id)).filter((t): t is Tab => Boolean(t))
     : heroModules.tabs
   const [active, setActive] = useState<HeroModuleId>(tabs[0].id)
   const [playing, setPlaying] = useState(!reduceMotion)
@@ -69,6 +74,7 @@ export function HeroModules({
   const nextId = tabs[(index + 1) % count].id
   const interactive = 'interactive' in tab && tab.interactive
   const navigating = interactive && !guided
+  const anyInteractive = tabs.some(t => 'interactive' in t && t.interactive)
   // Navegando, el aviso estorba: tapa la esquina de lo que se está mirando.
   const avisoVisible = !navigating && (reduceMotion || toastVisible)
 
@@ -113,8 +119,8 @@ export function HeroModules({
       <ModuleWindow
         url={tab.url}
         badge={heroModules.badge}
-        // Sola en su página no hay otras pestañas con las que igualar el alto.
-        tall={interactive && count === 1}
+        // En su página la ventana es más alta en todas las pestañas: caben mejor las tablas.
+        tall={Boolean(ids) && anyInteractive}
         overlay={
           <AnimatePresence>
             {avisoVisible && (
@@ -139,8 +145,10 @@ export function HeroModules({
         />
       </ModuleWindow>
 
-      {interactive && (
-        <div className="flex justify-center" style={{ marginTop: 14 }}>
+      {/* Si alguna vista del grupo es navegable, el interruptor ocupa su lugar en
+          todas (invisible en las que no lo son): así la página no salta al cambiar de pestaña. */}
+      {anyInteractive && (
+        <div className="flex justify-center" style={{ marginTop: 14, visibility: interactive ? 'visible' : 'hidden' }} aria-hidden={!interactive}>
           <div className="well inline-flex" role="group" aria-label="Cómo ver esta vista" style={{ padding: 4, gap: 3, borderRadius: radius.md }}>
             {(
               [
@@ -176,7 +184,7 @@ export function HeroModules({
         </div>
       )}
 
-      <p style={{ marginTop: interactive ? 12 : 18, fontSize: 14, color: onDark.secondary, textAlign: 'center' }}>
+      <p style={{ marginTop: anyInteractive ? 12 : 18, fontSize: 14, color: onDark.secondary, textAlign: 'center' }}>
         {navigating ? heroModules.modes.freeHint : tab.blurb}
       </p>
       <p style={{ marginTop: 6, fontSize: 12.5, color: onDark.faint, textAlign: 'center' }}>{caption}</p>

@@ -55,17 +55,18 @@ export const modulePages: ModulePage[] = [
   {
     id: 'ventas',
     path: '/ventas-high-ticket',
-    navLabel: 'Ventas high ticket',
-    navBlurb: 'Agenda propia, CRM de llamadas, auditorías y Jarvis.',
+    // «HT» y no «high ticket» (decisión del dueño, 2026-12-17). La ruta y el título para buscadores sí lo dicen completo.
+    navLabel: 'Ventas HT',
+    navBlurb: 'Agenda propia, llamadas con su resultado, auditorías y métricas del equipo.',
     metaTitle: 'Ventas high ticket: agenda, CRM de llamadas y auditorías — SellNode',
     metaDescription:
-      'Calend-Fy reparte las llamadas entre tus closers, el CRM guarda cada agenda con su embudo y su setter, y Jarvis evalúa cada llamada en siete fases.',
-    eyebrow: 'Ventas high ticket',
+      'Calend-Fy reparte las llamadas entre tus closers, cada llamada queda con su resultado y Jarvis la evalúa en siete fases. Arriba ves al equipo entero; abajo, cada conversación.',
+    eyebrow: 'Ventas HT',
     headline: 'Cada llamada, de la agenda al cierre',
     headlineEmphasis: 'Cada llamada',
     subheadline:
-      'Calend-Fy reparte las llamadas entre tus closers, el CRM guarda cada agenda con su embudo y su setter, y Jarvis evalúa cada llamada en siete fases.',
-    scenes: ['agendas', 'crm'],
+      'Calend-Fy reparte las llamadas entre tus closers, cada llamada queda con su resultado y Jarvis la evalúa en siete fases. Arriba ves al equipo entero; abajo, cada conversación.',
+    scenes: ['agendas', 'llamadas', 'auditorias', 'equipo'],
     groups: [
       {
         id: 'agenda',

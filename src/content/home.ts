@@ -62,7 +62,7 @@ export const hero = {
  *
  * Las direcciones son rutas reales de la app.
  */
-export type HeroModuleId = 'agendas' | 'crm' | 'webinars' | 'anuncios' | 'finanzas'
+export type HeroModuleId = 'agendas' | 'crm' | 'webinars' | 'anuncios' | 'finanzas' | 'llamadas' | 'auditorias' | 'equipo'
 
 export const heroModules = {
   badge: 'Demo',
@@ -83,6 +83,7 @@ export const heroModules = {
       url: 'app.sell-node.com/calenfy/reparto',
       blurb: 'Calend-Fy: tu agenda propia, con reparto automático entre closers.',
       toast: { title: 'Llamada agendada', body: 'Carla P. con Laura M.', at: 2400 },
+      interactive: true,
     },
     {
       id: 'crm' as HeroModuleId,
@@ -113,6 +114,37 @@ export const heroModules = {
       url: 'app.sell-node.com/finanzas',
       blurb: 'Entradas, salidas, nómina y proyección de caja del período.',
       toast: { title: 'Pago registrado', body: 'Stripe · Mentoría', amount: '+$800', at: 1900 },
+    },
+  ],
+  /**
+   * Vistas que no están en el hero de la home, solo en su página por área
+   * (content/modulePages.ts las pide por `id`). Mismas reglas que `tabs`.
+   */
+  pageTabs: [
+    {
+      id: 'llamadas' as HeroModuleId,
+      label: 'Llamadas',
+      url: 'app.sell-node.com/llamadas',
+      blurb: 'Cada llamada queda con su resultado: venta, seguimiento o venta perdida.',
+      // El aviso entra cuando el recorrido guiado termina de registrar la venta.
+      toast: { title: 'Venta registrada', body: 'Carla P. · Mentoría', amount: '+$4,000', at: 6200 },
+      interactive: true,
+    },
+    {
+      id: 'auditorias' as HeroModuleId,
+      label: 'Auditorías',
+      url: 'app.sell-node.com/auditorias',
+      blurb: 'Jarvis evalúa cada llamada en siete fases y dice qué conviene revisar.',
+      toast: { title: 'Auditoría lista', body: 'Carla P. · score 78', at: 1300 },
+      interactive: true,
+    },
+    {
+      id: 'equipo' as HeroModuleId,
+      label: 'Equipo',
+      url: 'app.sell-node.com/equipo',
+      blurb: 'Show up, cierre, ingresos y cobrado de cada closer y de cada setter.',
+      toast: { title: 'Venta cerrada', body: 'Laura M. lleva 12 este mes', at: 1600 },
+      interactive: true,
     },
   ],
 } as const
