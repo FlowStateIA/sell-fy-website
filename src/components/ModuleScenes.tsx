@@ -27,7 +27,6 @@ import {
   Reveal,
   RowName,
   Segmented,
-  SelectFace,
   StepBars,
   UnderlineTabs,
 } from './SceneKit'
@@ -83,23 +82,33 @@ function ProcessorLogo({ id }: { id: 'whop' | 'skool' | 'hotmart' | 'stripe' | '
   )
 }
 
-function CommandScene() {
-  const d = commandScene
+function CommandScene({ guided = false, onInteract }: SceneProps) {
+  const [period, setPeriod] = useState(0)
+  // El recorrido guiado muestra siempre «Este mes»; el otro período es para quien navega.
+  const current = guided ? 0 : period
+  const d = current === 0 ? commandScene : { ...commandScene, ...commandScene.previous }
   const cum = cumulative(d.daily)
   return (
-    <>
+    <div className="flex flex-col h-full">
       <AppHeader
         title={d.title}
         sub={d.org}
         right={
-          <div className="hidden md:flex items-center" style={{ gap: 4 }}>
-            <SelectFace icon={CalendarDays}>{d.period}</SelectFace>
-            <OutlineButton icon={CalendarPlus}>{d.actions[0]}</OutlineButton>
-            <OutlineButton icon={Users}>{d.actions[1]}</OutlineButton>
+          <div className="flex items-center" style={{ gap: 4 }}>
+            <Segmented
+              options={d.periods}
+              active={d.periods[current]}
+              onSelect={o => {
+                onInteract?.()
+                setPeriod(d.periods.indexOf(o))
+              }}
+            />
+            <span className="hidden lg:inline-flex"><OutlineButton icon={CalendarPlus}>{d.actions[0]}</OutlineButton></span>
+            <span className="hidden lg:inline-flex"><OutlineButton icon={Users}>{d.actions[1]}</OutlineButton></span>
           </div>
         }
       />
-      <div className="grid grid-cols-1 md:grid-cols-[1.75fr_1fr]" style={{ gap: 14 }}>
+      <div key={current} className="flex-1 min-h-0 scene-scroll grid grid-cols-1 md:grid-cols-[1.75fr_1fr]" style={{ gap: 14, alignContent: 'start', overflowY: guided ? 'hidden' : 'auto', paddingBottom: 8 }}>
         {/* El período: cifras, caja acumulada y cuotas por cobrar */}
         <div className="glass" style={{ borderRadius: 14, overflow: 'hidden' }}>
           <div className="grid grid-cols-2 sm:grid-cols-4">
@@ -205,7 +214,8 @@ function CommandScene() {
               <span style={{ ...strong, fontSize: 13 }}>{d.rankingTitle}</span>
               <span style={{ ...small, fontSize: 10.5 }}>{d.rankingNote}</span>
             </div>
-            {d.ranking.slice(0, 1).map((r, i) => (
+            {/* En el recorrido guiado cabe el primero; navegando se ve el ranking entero. */}
+            {d.ranking.slice(0, guided ? 1 : d.ranking.length).map((r, i) => (
               <Reveal key={r.name} delay={1.0 + i * 0.1} className="flex items-center" style={{ gap: 10, padding: '7px 14px 11px', borderTop: `1px solid ${onDark.lineSoft}` }}>
                 <span style={{ ...small, width: 10 }}>{i + 1}</span>
                 <span
@@ -227,7 +237,7 @@ function CommandScene() {
           </div>
         </div>
       </div>
-    </>
+    </div>
   )
 }
 

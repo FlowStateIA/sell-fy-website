@@ -91,6 +91,7 @@ export const heroModules = {
       url: 'app.sell-node.com/ventas/cobros',
       blurb: 'Llamadas, ventas y cobros: lo acordado y lo que entró, en dos números.',
       toast: { title: 'Cuota cobrada', body: 'Carla P. pagó Mentoría', amount: '+$800', at: 1900 },
+      interactive: true,
     },
     {
       id: 'webinars' as HeroModuleId,

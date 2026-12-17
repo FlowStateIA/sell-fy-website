@@ -67,10 +67,49 @@ export const commandScene = {
   totalCollected: { label: 'Total cobrado', value: 52300 },
   rankingTitle: 'Ranking de closers',
   rankingNote: 'cobrado de sus ventas del periodo',
+  /** Los mismos closers y cifras que la vista Equipo (salesPanels.ts): cobrado 27,100 + 16,700 + 8,500 = 52,300. */
   ranking: [
-    { initials: 'LM', name: 'Laura M.', sub: 'Cierre 28%', value: 19800, of: 31500 },
-    { initials: 'AR', name: 'Andrés R.', sub: 'Cierre 25%', value: 14600, of: 24500 },
+    { initials: 'LM', name: 'Laura M.', sub: 'Cierre 29%', value: 27100, of: 43000 },
+    { initials: 'AR', name: 'Andrés R.', sub: 'Cierre 24%', value: 16700, of: 27500 },
+    { initials: 'ST', name: 'Sofía T.', sub: 'Cierre 18%', value: 8500, of: 14000 },
   ],
+  /** El selector de período, que se puede tocar. */
+  periods: ['Este mes', 'Mes anterior'],
+  /**
+   * El período anterior: lo que cambia respecto de arriba. Sale de las
+   * variaciones que muestra «Este mes» (ventas +14 %, vendido +18 %, caja +16 %).
+   *   · Cobrado por día: suma 45,100. Procesadores: 2,900 + 0 + 6,100 + 24,800 + 11,300 = 45,100.
+   *   · Ranking: cobrado 23,400 + 14,200 + 7,500 = 45,100; vendido 36,800 + 23,300 + 11,500 = 71,600.
+   */
+  previous: {
+    stats: [
+      { label: 'Ventas', value: 21, delta: '+6%' },
+      { label: 'Vendido', value: 71600, money: true, delta: '+9%' },
+      { label: 'Ticket promedio', value: 3410, money: true, delta: '+2%' },
+      { label: 'Tasa de cierre', value: 23, pct: true, delta: '+1 pt' },
+    ],
+    cashLabel: 'Cash collected · 1 oct – 14 oct 2026',
+    cash: 45100,
+    cashDelta: '+8%',
+    daily: [1000, 2000, 0, 2700, 5000, 3600, 5300, 2200, 4100, 6200, 4700, 3400, 3100, 1800],
+    xLabels: ['2 oct', '4 oct', '6 oct', '8 oct', '10 oct', '12 oct', '14 oct'],
+    receivable: 26500,
+    collectedPct: 63,
+    processors: [
+      { id: 'whop', name: 'Whop', sub: '2 pagos en el periodo', value: 2900 },
+      { id: 'skool', name: 'Skool', sub: 'Sin pagos en el periodo', value: 0 },
+      { id: 'hotmart', name: 'Hotmart', sub: '3 pagos en el periodo', value: 6100 },
+      { id: 'stripe', name: 'Stripe', sub: '15 pagos en el periodo', value: 24800 },
+      { id: 'otros', name: 'Otros métodos', sub: 'Transferencia bancaria', value: 11300 },
+    ] as { id: 'whop' | 'skool' | 'hotmart' | 'stripe' | 'otros'; name: string; sub: string; value: number }[],
+    byProcessors: { label: 'Por procesadores', value: 33800 },
+    totalCollected: { label: 'Total cobrado', value: 45100 },
+    ranking: [
+      { initials: 'LM', name: 'Laura M.', sub: 'Cierre 27%', value: 23400, of: 36800 },
+      { initials: 'AR', name: 'Andrés R.', sub: 'Cierre 23%', value: 14200, of: 23300 },
+      { initials: 'ST', name: 'Sofía T.', sub: 'Cierre 17%', value: 7500, of: 11500 },
+    ],
+  },
 }
 
 /**
