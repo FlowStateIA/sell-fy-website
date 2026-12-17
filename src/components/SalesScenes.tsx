@@ -36,7 +36,7 @@ function ResultPill({ kind, label }: { kind: CallResult; label: string }) {
 }
 
 /** Opción que se elige tocándola. */
-function Chip({ on, onClick, children, note }: { on: boolean; onClick: () => void; children: ReactNode; note?: string }) {
+export function Chip({ on, onClick, children, note }: { on: boolean; onClick: () => void; children: ReactNode; note?: string }) {
   return (
     <button
       type="button"
@@ -59,7 +59,7 @@ function Chip({ on, onClick, children, note }: { on: boolean; onClick: () => voi
   )
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div style={{ marginTop: 11 }}>
       <div style={{ ...small, fontSize: 11, marginBottom: 5 }}>{label}</div>
@@ -69,7 +69,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** La cara de un campo de texto o de un selector, ya con su valor. */
-function InputFace({ children, select = false, muted = false }: { children: ReactNode; select?: boolean; muted?: boolean }) {
+export function InputFace({ children, select = false, muted = false }: { children: ReactNode; select?: boolean; muted?: boolean }) {
   return (
     <div
       className="flex items-center justify-between"
@@ -83,7 +83,7 @@ function InputFace({ children, select = false, muted = false }: { children: Reac
 
 const btn: CSSProperties = { padding: '8px 14px', borderRadius: radius.sm, fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap' }
 
-function PrimaryButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+export function PrimaryButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" onClick={onClick} className="cursor-pointer" style={{ ...btn, border: 'none', color: color.surface, backgroundColor: color.red }}>
       {children}

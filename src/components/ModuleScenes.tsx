@@ -4,11 +4,12 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { CalendarDays, CalendarPlus, Check, Link2, Timer, UserRound, Users } from 'lucide-react'
 
 import type { HeroModuleId } from '../content/home'
-import { agendaScene, commandScene, financeScene, webinarScene } from '../content/modulePanels'
+import { agendaScene, commandScene, webinarScene } from '../content/modulePanels'
 import { color, onDark, radius, tok, type } from '../lib/theme'
 import { StripeLogo } from './BrandLogos'
 import { BRAND_IMAGES } from './brandLogoMaps'
 import { AnunciosScene } from './AdsScenes'
+import { CobrosScene, ComisionesScene, FinanceScene } from './FinanceScenes'
 import { WindowChrome } from './demoKit'
 import { AgendaFormTab, AgendaNoticesTab, AgendaShareTab, AgendaTeamTab, AuditoriasScene, EquipoScene, LlamadasScene } from './SalesScenes'
 import { FORMATS, cumulative, fmtInt, fmtMoney, fmtPct, fmtTimes, fmtUsd2, small, strong, useGuide, usePhase, type SceneProps } from './sceneBase'
@@ -42,7 +43,7 @@ import {
  *   CRM alto ticket → Command Center
  *   Webinars → la ficha del lanzamiento, navegable: Tablero (por secciones) y Seguimiento
  *   Anuncios → Atribución, navegable: Anuncios, Creativos y Resultados (AdsScenes.tsx)
- *   Finanzas → Resumen (Entradas y, después, Salidas)
+ *   Finanzas → la pantalla Finanzas, navegable; Cobros y Comisiones (FinanceScenes.tsx)
  *
  * La ventana es siempre de la app clara (data-tone="light"), sobre el marfil de
  * la app con tarjetas blancas. Al entrar, las cifras suben, las curvas se
@@ -534,71 +535,6 @@ function WebinarSeguimiento() {
   )
 }
 
-/* ─────────────────────────── Finanzas · Resumen ─────────────────────────── */
-
-function FinanceScene() {
-  const d = financeScene
-  const phase = usePhase(3300)
-  const series = phase === 0 ? 'Entradas' : 'Salidas'
-  const values = phase === 0 ? d.entradas : d.salidas
-  const total = values.reduce((s, v) => s + v, 0)
-  const stroke = phase === 0 ? tok.good : tok.bad
-  const barColor = { good: tok.good, out: '#B5604E', red: color.red, ref: onDark.faint }
-  return (
-    <>
-      <AppHeader title={d.title} sub={<span className="hidden sm:inline">{d.subtitle}</span>} right={<SelectFace>{d.period}</SelectFace>} />
-      <UnderlineTabs tabs={d.tabs} active={d.activeTab} />
-
-      <div className="glass" style={{ borderRadius: 14, padding: '12px 14px 6px', backgroundColor: tok.tint1 }}>
-        <div className="flex flex-wrap items-start justify-between" style={{ gap: 10 }}>
-          <div>
-            <div style={small}>
-              {d.flowLabel} · {series}
-            </div>
-            <div key={phase} style={{ ...strong, fontSize: 30, lineHeight: '34px', marginTop: 2 }}>
-              <Count to={total} format={fmtMoney} delay={0.2} duration={1.2} />
-            </div>
-            <div className="hidden sm:block" style={{ ...small, fontSize: 10.5, marginTop: 1 }}>{d.flowCaption}</div>
-          </div>
-          <Segmented options={d.series} active={series} dark />
-        </div>
-        <div key={`g${phase}`} style={{ marginTop: 4 }}>
-          <AreaChart
-            values={values}
-            yMax={phase === 0 ? 8000 : 4000}
-            yTicks={phase === 0 ? [0, 2000, 4000, 6000, 8000] : [0, 1000, 2000, 3000, 4000]}
-            fmtTick={n => (n === 0 ? '$0' : `$${n / 1000}K`)}
-            xLabels={d.xLabels}
-            stroke={stroke}
-            gradientId="fin-flow"
-            delay={0.25}
-            height={104}
-            width={1040}
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-4" style={{ gap: 8, marginTop: 10 }}>
-        {d.tiles.map((t, i) => (
-          <Reveal
-            key={t.label}
-            delay={0.15 + i * 0.07}
-            className="glass relative"
-            style={{ borderRadius: 12, padding: '9px 12px 9px 15px', overflow: 'hidden' }}
-          >
-            <span className="absolute left-0 top-2 bottom-2" style={{ width: 3, borderRadius: 3, backgroundColor: barColor[t.bar] }} />
-            <div style={{ ...small, fontSize: 10.5 }}>{t.label}</div>
-            <div style={{ ...strong, fontSize: 18, margin: '1px 0' }}>
-              <Count to={t.value} format={fmtMoney} delay={0.3 + i * 0.07} duration={0.9} />
-            </div>
-            <div className="hidden sm:block truncate" style={{ ...small, fontSize: 9.5 }}>{t.note}</div>
-          </Reveal>
-        ))}
-      </div>
-    </>
-  )
-}
-
 /* ─────────────────────────── Agendas · Calend-Fy ─────────────────────────── */
 
 /** La pestaña «General» del editor: la disponibilidad y «Así lo ve tu lead». */
@@ -838,6 +774,8 @@ const SCENES: Record<HeroModuleId, (props: SceneProps) => ReactNode> = {
   llamadas: LlamadasScene,
   auditorias: AuditoriasScene,
   equipo: EquipoScene,
+  cobros: CobrosScene,
+  comisiones: ComisionesScene,
 }
 
 /** La escena de un módulo. Se vuelve a armar cada vez que se monta con otra `id`. */

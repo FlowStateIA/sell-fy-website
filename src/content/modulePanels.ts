@@ -256,7 +256,7 @@ export const financeScene = {
   xLabels: ['1', '3', '5', '7', '9', '11', '14'],
   tiles: [
     { label: 'Entradas · caja real', value: 52300, note: 'Igual a la cifra del Dashboard', bar: 'good' },
-    { label: 'Salidas', value: 18900, note: 'Nómina $9,800 · ADS $5,000 · Comisiones $4,100', bar: 'out' },
+    { label: 'Salidas', value: 18900, note: 'Nómina $9,800 · ADS $5,000 · Comisiones $3,400 · Gastos $700', bar: 'out' },
     { label: 'Utilidad neta', value: 33400, note: 'Margen 64% sobre lo que entró', bar: 'red' },
     { label: 'Vendido · referencia', value: 84500, note: '24 ventas cerradas · no es caja', bar: 'ref' },
   ] as { label: string; value: number; note: string; bar: 'good' | 'out' | 'red' | 'ref' }[],

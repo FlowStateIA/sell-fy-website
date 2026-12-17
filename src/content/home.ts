@@ -62,7 +62,7 @@ export const hero = {
  *
  * Las direcciones son rutas reales de la app.
  */
-export type HeroModuleId = 'agendas' | 'crm' | 'webinars' | 'anuncios' | 'finanzas' | 'llamadas' | 'auditorias' | 'equipo'
+export type HeroModuleId = 'agendas' | 'crm' | 'webinars' | 'anuncios' | 'finanzas' | 'llamadas' | 'auditorias' | 'equipo' | 'cobros' | 'comisiones'
 
 export const heroModules = {
   badge: 'Demo',
@@ -115,6 +115,7 @@ export const heroModules = {
       url: 'app.sell-node.com/finanzas',
       blurb: 'Entradas, salidas, nómina y proyección de caja del período.',
       toast: { title: 'Pago registrado', body: 'Stripe · Mentoría', amount: '+$800', at: 1900 },
+      interactive: true,
     },
   ],
   /**
@@ -145,6 +146,23 @@ export const heroModules = {
       url: 'app.sell-node.com/equipo',
       blurb: 'Show up, cierre, ingresos y cobrado de cada closer y de cada setter.',
       toast: { title: 'Venta cerrada', body: 'Laura M. lleva 12 este mes', at: 1600 },
+      interactive: true,
+    },
+    {
+      id: 'cobros' as HeroModuleId,
+      label: 'Cobros',
+      url: 'app.sell-node.com/ventas/cobros',
+      blurb: 'Cartera, cuotas y mora: qué falta por entrar, de quién y desde cuándo.',
+      // El aviso entra cuando el recorrido guiado termina de registrar el pago.
+      toast: { title: 'Cuota cobrada', body: 'Diego F. · cuota 2 de 3', amount: '+$1,500', at: 6000 },
+      interactive: true,
+    },
+    {
+      id: 'comisiones' as HeroModuleId,
+      label: 'Comisiones',
+      url: 'app.sell-node.com/ventas/comisiones',
+      blurb: 'Lo ganado, lo liquidado y lo bloqueado de cada closer y de cada setter.',
+      toast: { title: 'Comisión liberada', body: 'Laura M. · por la cuota de Diego F.', at: 1800 },
       interactive: true,
     },
   ],

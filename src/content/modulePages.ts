@@ -149,7 +149,7 @@ export const modulePages: ModulePage[] = [
     headlineEmphasis: 'Lo vendido y lo cobrado',
     subheadline:
       'Los pagos de Stripe, Whop y Hotmart entran solos, las comisiones se calculan con cada venta y la caja del período se ve en una pantalla.',
-    scenes: ['finanzas', 'crm'],
+    scenes: ['finanzas', 'cobros', 'comisiones'],
     groups: [
       {
         id: 'cobros',

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, useInView, useReducedMotion } from 'framer-motion'
-import { AudioLines, CalendarDays, Kanban, Megaphone, MonitorPlay, MousePointerClick, PhoneCall, Play, Users, Wallet, type LucideIcon } from 'lucide-react'
+import { AudioLines, CalendarDays, Kanban, Megaphone, MonitorPlay, MousePointerClick, Percent, PhoneCall, Play, Receipt, Users, Wallet, type LucideIcon } from 'lucide-react'
 
 import { heroModules, type HeroModuleId } from '../content/home'
 import { onDark, radius, tok } from '../lib/theme'
@@ -34,6 +34,8 @@ const ICONS: Record<HeroModuleId, LucideIcon> = {
   llamadas: PhoneCall,
   auditorias: AudioLines,
   equipo: Users,
+  cobros: Receipt,
+  comisiones: Percent,
 }
 
 /** Cada cuánto cambia de pestaña cuando nadie la toca: lo que tarda la escena en armarse, más un respiro. */
