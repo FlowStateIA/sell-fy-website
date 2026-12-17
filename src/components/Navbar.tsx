@@ -13,7 +13,6 @@ export function Navbar() {
   const links = [
     { label: nav.modulos, href: '/#modulos' },
     { label: nav.como, href: '/#recorrido' },
-    { label: nav.precios, href: '/#precios' },
   ]
 
   return (

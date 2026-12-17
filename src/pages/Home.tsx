@@ -5,8 +5,6 @@ import { AskJarvis, HowItConnects, Method, Problem } from '../components/Chapter
 import { OneTool } from '../components/OneTool'
 import { ModulesOverview } from '../components/ModulesOverview'
 import { Fit } from '../components/Fit'
-import { Pricing } from '../components/Pricing'
-import { SavingsTable } from '../components/SavingsTable'
 import { FinalCta } from '../components/FinalCta'
 import { Footer } from '../components/Footer'
 
@@ -22,7 +20,10 @@ import { lightShade, onDark, shade, tok } from '../lib/theme'
  * colores de ahí (ver lib/theme.ts). Alternan así:
  *   hero (marfil) → módulos (marfil) → recorrido de una venta (tinta) →
  *   problema (marfil) → Jarvis (tinta) → método (marfil) → una sola herramienta (tinta) →
- *   para quién es (marfil) → precio (tinta) → lo que te ahorras (marfil) → cierre (tinta).
+ *   para quién es (marfil) → cierre (tinta).
+ *
+ * La home no menciona precios (decisión del dueño, 2026-12-17): el precio se
+ * habla en la llamada. La landing /demo sí lo muestra.
  *
  * Un solo CTA en toda la página: agendar demo.
  */
@@ -43,8 +44,6 @@ export function Home() {
       <Method />
       <OneTool />
       <Fit />
-      <Pricing />
-      <SavingsTable />
 
       {/* Cierre, en tinta: abre y cierra la página con el mismo resplandor. */}
       <div data-tone="dark" style={{ backgroundColor: shade[0], color: onDark.primary }}>

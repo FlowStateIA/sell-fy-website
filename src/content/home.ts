@@ -37,7 +37,6 @@ export const integrationsLabel = 'Se conecta con lo que ya usas'
 export const nav = {
   modulos: 'Módulos',
   como: 'Cómo funciona',
-  precios: 'Precios',
   entrar: 'Entrar',
 }
 
@@ -46,12 +45,12 @@ export const nav = {
  * parte en tinta plena es lo que lo distingue; el resto queda un tono abajo.
  */
 export const hero = {
-  eyebrow: 'Del anuncio al cobro',
+  eyebrow: 'Del anuncio al pago, todo atribuido',
   headline: 'Todo tu negocio de infoproductos en un solo lugar',
   /** La parte del titular que va en tinta plena; el resto queda un tono abajo. */
   headlineEmphasis: 'Todo tu negocio de infoproductos',
   subheadline:
-    'Anuncios, formularios, webinars, agenda, llamadas, cobros y comisiones, en la misma base. Cada venta queda conectada con el anuncio que la trajo y con el dinero que entró.',
+    'Anuncios, formularios, webinars, agenda, llamadas, cobros y comisiones, en la misma base. Cada venta queda atribuida al anuncio que la trajo y al pago que entró.',
   ctaSub: 'Implementación acompañada. Tu equipo registrando su operación en menos de 8 días.',
 }
 
@@ -328,8 +327,6 @@ export type ModuleIcon =
 export const modulesOverview = {
   eyebrow: '01 — Qué incluye',
   title: '11 módulos.\nUn solo negocio conectado.',
-  body:
-    'Cada módulo escribe en la misma base, así una cifra de un lado se puede seguir hasta su origen en el otro. Toca un módulo para ver qué hace por dentro.',
   newLabel: 'Nuevo',
   detailLabel: 'Ver detalle',
   stages: [
@@ -451,7 +448,7 @@ export const oneTool = {
   title: 'Lo que hoy cruzas entre seis herramientas,\nen una sola.',
   /** Pie de la animación: antes y después de juntarlas. */
   before: '6 herramientas, 6 lugares donde buscar',
-  after: '1 herramienta, 1 sola fuente de datos',
+  after: '1 herramienta. Del anuncio al pago, todo atribuido.',
   /** Cada herramienta con el módulo de SellNode que la cubre. */
   tools: [
     { id: 'meta', name: 'Meta', module: 'Anuncios y tracking', keeps: true },
@@ -495,45 +492,11 @@ export const fit = {
   },
 }
 
-/** Capítulo 08 — precio. Las cifras salen de site.ts; acá sólo va el copy. */
-export const pricingCopy = {
-  eyebrow: '08 — Precio',
-  title: 'No es una licencia.\nEs la implementación y el acompañamiento.',
-  body:
-    'El pago inicial cubre el diagnóstico, la configuración y la capacitación de tu equipo. La mensualidad es la plataforma, el acompañamiento y el soporte.',
-  /** Rótulo y nota de la tarjeta de precio. Hay un solo plan. */
-  planLabel: 'Un solo plan',
-  planNote: 'Todos los módulos, para todo tu equipo. Usuarios ilimitados.',
-  includes: [
-    {
-      title: 'Todos los módulos',
-      desc: 'Anuncios, formularios, páginas, email, webinars, Calend-Fy, CRM, auditorías, cobros, comisiones, finanzas y entrega. Email y Jarvis tienen cupo mensual.',
-    },
-    {
-      title: 'Diagnóstico y configuración',
-      desc: 'Revisamos tu pauta, tus embudos y tu equipo, conectamos Meta y tus pagos, y armamos roles, ofertas y formularios.',
-    },
-    {
-      title: 'Capacitación por rol',
-      desc: 'Entrenamos al closer, al setter y al director, cada uno con lo suyo.',
-    },
-    {
-      title: 'Acompañamiento cada quince días',
-      desc: 'Resolvemos dudas y te enseñamos lo que no usas.',
-    },
-    {
-      title: 'Soporte por WhatsApp',
-      desc: 'Con gente que conoce tu industria y en tu idioma. Sin tiquetes.',
-    },
-    {
-      title: 'Actualizaciones incluidas',
-      desc: 'Las funciones nuevas entran sin costo adicional.',
-    },
-  ],
-}
-
 /**
  * Lo que te ahorras: lo que cuesta armar lo mismo con herramientas sueltas.
+ *
+ * ⚠️ Ya NO está en la home (decisión del dueño, 2026-12-17: la home no menciona
+ * precios). Lo sigue usando la landing /demo.
  *
  * ⚠️ Cada precio se consultó en la página del propio proveedor el día que dice
  * `checkedOn`. Si se actualiza una fila, se actualiza esa fecha. Es una
@@ -617,6 +580,6 @@ export const savings = {
 export const finalCta = {
   title: 'Sigue cada venta hasta el cobro.',
   subtitle:
-    'En la demo vemos tu propio negocio: tu pauta, tus embudos y tu equipo. Si no encaja, es mejor saberlo en esa llamada.',
+    'Por infoproductores, para infoproductores. En la demo vemos tu propio negocio: tu pauta, tus embudos y tu equipo. Si no encaja, es mejor saberlo en esa llamada.',
   ctaSub: ctaDiagnostic,
 }

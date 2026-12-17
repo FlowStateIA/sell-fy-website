@@ -141,7 +141,7 @@ export function ModulesOverview() {
   const [open, setOpen] = useState<Open | null>(null)
 
   return (
-    <Chapter id="modulos" tone="light" shadeIndex={1} eyebrow={d.eyebrow} title={d.title} body={d.body}>
+    <Chapter id="modulos" tone="light" shadeIndex={1} eyebrow={d.eyebrow} title={d.title}>
       <div className="grid grid-cols-1 lg:grid-cols-3" style={{ gap: 12, marginTop: space.chapterBlock }}>
         {d.stages.map((stage, si) => (
           <motion.div

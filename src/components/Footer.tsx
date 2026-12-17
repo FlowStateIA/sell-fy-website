@@ -25,7 +25,7 @@ export function Footer() {
         <div>
           <img src={logoImg} alt="SellNode" style={{ height: 27 }} />
           <div style={{ ...type.body, fontSize: 13.5, color: onDark.tertiary, marginTop: 14 }}>
-            Todo tu negocio de infoproductos, en un solo lugar.
+            Por infoproductores, para infoproductores.
           </div>
           <div style={{ fontSize: 12, color: onDark.faint, marginTop: 10 }}>{COPYRIGHT}</div>
         </div>
