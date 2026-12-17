@@ -73,41 +73,168 @@ export const commandScene = {
   ],
 }
 
-/** Webinars → Tablero: la ficha del lanzamiento. Dos momentos: Captación y Ventas. */
+/**
+ * Webinars → la ficha de un lanzamiento, NAVEGABLE (piloto del 2026-12-17): las
+ * pestañas «Tablero» y «Seguimiento» y las secciones del tablero responden al
+ * clic, con los mismos rótulos y el mismo orden que la app.
+ *
+ * De dónde salen las cifras: la forma es la de un lanzamiento real medido en la
+ * plataforma (cómo se reparte el gasto y los registros día a día, y qué cuenta
+ * cada bloque), pero los totales, los nombres y las fechas son inventados. No
+ * hay acá ningún dato de un cliente.
+ *
+ * Cuadra con las otras escenas: $5,000 de inversión, 1,042 registros (37 sin
+ * anuncio identificado), 11 ventas, $33,000 vendidos y $24,900 cobrados; los
+ * ángulos son las páginas de los creativos de `creativosScene`; a la Clase 1
+ * entran 388 personas, que es lo que dice el aviso del hero.
+ *   · Gasto por día: 102+304+356+430+688+1,832+1,288 = 5,000.
+ *   · Registros por día: 25+65+73+119+138+345+246+22+8+1 = 1,042 (1,011 en captación).
+ *   · Ángulos: 412+298+241+54+37 = 1,042; calificados 138+92+74+8+4 = 316.
+ *   · Ventas: 6+5 = 11; vendido 18,000+15,000; cobrado 13,400+11,500.
+ */
 export const webinarScene = {
   title: 'Lanzamiento | Noviembre',
   status: 'En evento',
-  date: '1–14 nov 2026 · 19:00',
+  date: '10–13 nov 2026 · 19:00',
   cancel: 'Cancelar webinar',
   tabs: ['Resumen', 'Tablero', 'Plan', 'Seguimiento', 'Resultados', 'Informe', 'Configuración'],
-  activeTab: 'Tablero',
+  /** Las pestañas que no están en la vista de ejemplo dicen qué tienen y remiten a la demo. */
+  tabNotes: {
+    Resumen: 'El estado del lanzamiento de un vistazo.',
+    Plan: 'El presupuesto por etapa y el CPL objetivo.',
+    Resultados: 'Ventas, compradores y asistencia por clase.',
+    Informe: 'El cierre del lanzamiento, para comparar con el siguiente.',
+    Configuración: 'Los datos del lanzamiento: fechas, formulario y campañas.',
+  } as Record<string, string>,
+  tabNoteFoot: 'Esta pestaña no está en la vista de ejemplo. La vemos con tus datos en la demo.',
   subtitle: 'El lanzamiento, de principio a fin',
-  source: 'Formulario «Lanzamiento noviembre — registro» · todos sus registros',
+  source: 'Formulario «Lanzamiento noviembre — registro» · la captación va del 1 al 7 de nov',
   scope: ['Todo el formulario', 'Solo captación'],
-  sections: ['Captación', 'Ángulos', 'Encuesta', 'WhatsApp', 'Correo', 'Email', 'Clases', 'Ventas', 'Enlaces'],
+  sections: ['Captación', 'Ángulos', 'Encuesta', 'WhatsApp', 'Correo', 'Clases', 'Ventas'],
+  /** Presupuesto del plan y CPL objetivo: de acá salen «% presupuesto» y «% de la meta». */
+  budget: 6000,
+  leadGoal: 1200,
   captacion: {
     title: 'Captación',
     sub: 'Lo invertido en traer gente y lo que trajo.',
+    /** Una lista por cada opción de `scope`. */
     cells: [
-      { label: 'Inversión en captación', value: 5000, fmt: 'usd', note: '16 anuncios' },
-      { label: 'Presupuesto usado', value: 83, fmt: 'pct', note: '$5,000 de $6,000 del plan' },
-      { label: 'Registros', value: 1042, fmt: 'int', note: 'de 1,019 personas · 31 hoy · 58 ayer' },
-      { label: 'Costo por registro (CPL)', value: 4.8, fmt: 'usd2', note: '4% por debajo del objetivo de $5', good: true },
-      { label: 'Calificados', value: 316, fmt: 'int', extra: '30 %', note: '512 por madurar · 142 descartados' },
-      { label: 'Costo por calificado', value: 15.82, fmt: 'usd2', note: 'Inversión ÷ calificados' },
+      [
+        { label: 'Inversión en captación', value: 5000, fmt: 'usd', note: '4 anuncios' },
+        { label: 'Presupuesto usado', value: 83, fmt: 'pct', note: '$5,000 de $6,000 del plan' },
+        { label: 'Registros', value: 1042, fmt: 'int', note: 'de 1,019 personas · 1 hoy · 8 ayer' },
+        { label: 'Costo por registro (CPL)', value: 4.8, fmt: 'usd2', note: '4% por debajo del objetivo de $5', good: true },
+        { label: 'Calificados', value: 316, fmt: 'int', extra: '30 %', note: '512 por madurar · 142 descartados' },
+        { label: 'Costo por calificado', value: 15.82, fmt: 'usd2', note: 'Inversión ÷ calificados' },
+      ],
+      [
+        { label: 'Inversión en captación', value: 5000, fmt: 'usd', note: '4 anuncios' },
+        { label: 'Presupuesto usado', value: 83, fmt: 'pct', note: '$5,000 de $6,000 del plan' },
+        { label: 'Registros', value: 1011, fmt: 'int', note: 'de 990 personas · del 1 al 7 de nov' },
+        { label: 'Costo por registro (CPL)', value: 4.95, fmt: 'usd2', note: '1% por debajo del objetivo de $5', good: true },
+        { label: 'Calificados', value: 307, fmt: 'int', extra: '30 %', note: '497 por madurar · 138 descartados' },
+        { label: 'Costo por calificado', value: 16.29, fmt: 'usd2', note: 'Inversión ÷ calificados' },
+      ],
     ],
+  },
+  angulos: {
+    title: 'Por ángulo',
+    sub: 'Lo mismo, por cada página a la que llevan tus anuncios.',
+    headers: ['Ángulo', 'Inversión', 'Registros', 'CPL', 'Calificados', 'Costo por calificado'],
+    rows: [
+      { name: 'Escalar sin caos', site: 'academianorte.sell-fy.app/escalar · 1 anuncio', spend: 1840, leads: 412, qualified: 138 },
+      { name: 'Tu primer equipo', site: 'academianorte.sell-fy.app/equipo · 1 anuncio', spend: 1520, leads: 298, qualified: 92 },
+      { name: 'Del Excel al control', site: 'academianorte.sell-fy.app/excel · 1 anuncio', spend: 960, leads: 241, qualified: 74 },
+      { name: 'Caso real', site: 'academianorte.sell-fy.app/caso · 1 anuncio', spend: 680, leads: 54, qualified: 8 },
+      { name: 'Sin anuncio identificado', site: 'Registros que no traen un anuncio que reconozcamos', spend: null, leads: 37, qualified: 4 },
+    ] as { name: string; site: string; spend: number | null; leads: number; qualified: number }[],
+    total: 'Total',
+    cplTarget: 5,
+  },
+  encuesta: {
+    title: 'Encuesta',
+    sub: 'Cuántos la terminaron y en qué paso se quedaron los demás.',
+    steps: [
+      { label: 'Empezaron', value: 1042 },
+      { label: 'Paso 2 · Tu negocio', value: 968 },
+      { label: 'Paso 3 · Tu facturación', value: 921 },
+      { label: 'La terminaron', value: 884 },
+    ],
+  },
+  whatsapp: {
+    title: 'Recorrido hacia WhatsApp',
+    sub: 'Del registro al grupo: dónde se queda la gente.',
+    steps: [
+      { label: 'Registrados', value: 1042 },
+      { label: 'Terminaron la encuesta', value: 884 },
+      { label: 'Tocaron el botón del grupo', value: 742 },
+      { label: 'Entraron al grupo', value: 655 },
+    ],
+    foot: 'Los que entraron al grupo son confirmados, con Funnelchat conectado.',
+  },
+  correo: {
+    title: 'Correo de bienvenida',
+    sub: 'El correo que sale cuando alguien se registra.',
+    cells: [
+      { label: 'Enviados', value: 1019, fmt: 'int', note: 'uno por persona' },
+      { label: 'Abiertos', value: 642, fmt: 'int', extra: '63 %', note: 'de los enviados' },
+      { label: 'Clics', value: 301, fmt: 'int', extra: '30 %', note: 'de los enviados' },
+      { label: 'Rebotes', value: 12, fmt: 'int', note: 'no llegaron' },
+    ],
+  },
+  clases: {
+    title: 'Clases',
+    sub: 'La asistencia de cada clase y qué parte de los registrados es.',
+    headers: ['Clase', 'Asistentes', 'De los registrados', 'Pico a la vez'],
+    rows: [
+      { name: 'Clase 1 · El método', when: 'mar 10 nov · 19:00', attendees: 388, peak: 312, offer: false },
+      { name: 'Clase 2 · Tu equipo', when: 'mié 11 nov · 19:00', attendees: 341, peak: 276, offer: false },
+      { name: 'Clase 3 · Tus números', when: 'jue 12 nov · 19:00', attendees: 297, peak: 241, offer: false },
+      { name: 'Clase 4 · La mentoría', when: 'vie 13 nov · 19:00', attendees: 352, peak: 305, offer: true },
+    ],
+    offerLabel: 'Oferta',
+    foot: 'Cuenta a quien la vio en vivo; las grabaciones no.',
   },
   ventas: {
     title: 'Ventas por día',
-    sub: 'Lo vendido y lo cobrado del lanzamiento, sumado.',
+    sub: 'Lo vendido y lo cobrado del lanzamiento, día por día.',
     cells: [
-      { label: 'Ventas', value: 11, fmt: 'int', note: 'de 316 calificados' },
-      { label: 'Vendido', value: 33000, fmt: 'usd', note: 'lo acordado' },
-      { label: 'Cobrado', value: 24900, fmt: 'usd', note: 'lo que entró', good: true },
-      { label: 'Inversión', value: 5000, fmt: 'usd', note: 'la misma de captación' },
-      { label: 'Cobrado por cada dólar invertido', value: 4.98, fmt: 'usd2', note: '$24,900 ÷ $5,000', good: true },
-      { label: 'Por cobrar', value: 8100, fmt: 'usd', note: 'cuotas pendientes' },
+      { label: 'Ventas', value: 11, fmt: 'int', note: 'En 2 días' },
+      { label: 'Vendido', value: 33000, fmt: 'usd', note: 'Ticket medio $3,000' },
+      { label: 'Cobrado', value: 24900, fmt: 'usd', extra: '75 %', note: 'De lo vendido, lo que ya entró', good: true },
+      { label: 'Inversión en pauta', value: 5000, fmt: 'usd', note: '7 días de pauta' },
     ],
+    roas: { label: 'ROAS', value: '6.6×', note: 'Vendido ÷ inversión · sobre lo cobrado, 4.98×' },
+    headers: ['Día', 'Ventas', 'Vendido', 'Cobrado', 'Inversión', 'ROAS acumulado'],
+    days: [
+      { day: 'vie 13 nov', sales: 6, sold: 18000, collected: 13400 },
+      { day: 'sáb 14 nov', sales: 5, sold: 15000, collected: 11500 },
+    ],
+    showAll: 'Ver también los 7 días de pauta sin ventas',
+    showSales: 'Ver solo los días con ventas',
+    total: 'Total',
+    foot: 'El ROAS acumulado divide todo lo vendido hasta ese día entre toda la inversión hasta ese día. Lo calcula SellNode con tus ventas.',
+  },
+  seguimiento: {
+    bannerTitle: 'El gasto lo trae Meta',
+    banner: 'El gasto de cada día sale de las campañas de Meta asignadas a este lanzamiento, y los registros también. Por eso la tabla se lee y no se teclea.',
+    title: 'Captación, día a día',
+    sub: 'Un 0 es una cifra medida; «—» es que no hay cifra.',
+    groups: ['Del día', 'Acumulado'],
+    headers: ['Fecha', 'Plan', 'Gasto', 'Leads', 'CPL', 'Gasto', 'Leads', 'CPL', '% presupuesto', '% de la meta'],
+    days: [
+      { day: 'dom 1 nov', plan: 1000, spend: 102, leads: 25 },
+      { day: 'lun 2 nov', plan: 1000, spend: 304, leads: 65 },
+      { day: 'mar 3 nov', plan: 1000, spend: 356, leads: 73 },
+      { day: 'mié 4 nov', plan: 1000, spend: 430, leads: 119 },
+      { day: 'jue 5 nov', plan: 1000, spend: 688, leads: 138 },
+      { day: 'vie 6 nov', plan: 1000, spend: 1832, leads: 345 },
+      { day: 'sáb 7 nov', plan: null, spend: 1288, leads: 246 },
+      { day: 'dom 8 nov', plan: null, spend: 0, leads: 22 },
+      { day: 'lun 9 nov', plan: null, spend: 0, leads: 8 },
+      { day: 'mar 10 nov', plan: null, spend: 0, leads: 1 },
+    ] as { day: string; plan: number | null; spend: number; leads: number }[],
+    total: 'Total',
   },
 }
 

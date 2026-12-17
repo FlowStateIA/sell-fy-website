@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, useInView, useReducedMotion } from 'framer-motion'
-import { CalendarDays, Kanban, Megaphone, MonitorPlay, Wallet, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Kanban, Megaphone, MonitorPlay, MousePointerClick, Play, Wallet, type LucideIcon } from 'lucide-react'
 
 import { heroModules, type HeroModuleId } from '../content/home'
-import { onDark } from '../lib/theme'
+import { onDark, radius, tok } from '../lib/theme'
 import { DemoTabBar, SaleToast } from './demoKit'
 import { ModuleScene, ModuleWindow } from './ModuleScenes'
 
@@ -16,6 +16,10 @@ import { ModuleScene, ModuleWindow } from './ModuleScenes'
  *   movimiento: ve la primera escena ya armada y las pestañas a mano.
  * · Al elegir una pestaña, deja de avanzar.
  * · La ventana no cambia de tamaño entre pestañas, así que la página no salta.
+ *
+ * Una vista puede ser navegable (`interactive` en content/home.ts): debajo de la
+ * ventana sale el interruptor «Recorrido guiado / Navega tú». En cuanto el
+ * visitante toca algo dentro, el recorrido y las pestañas dejan de avanzar.
  *
  * Las páginas por área la usan con `ids`: solo las vistas de esa área, en ese
  * orden. Con una sola vista no hay pestañas ni avance.
@@ -56,12 +60,17 @@ export function HeroModules({
   const [active, setActive] = useState<HeroModuleId>(tabs[0].id)
   const [playing, setPlaying] = useState(!reduceMotion)
   const [toastVisible, setToastVisible] = useState(false)
+  // Recorrido guiado (avanza solo) o «Navega tú». Solo cuenta en las vistas navegables.
+  const [guided, setGuided] = useState(true)
 
   const index = tabs.findIndex(t => t.id === active)
   const tab = tabs[index]
   const count = tabs.length
   const nextId = tabs[(index + 1) % count].id
-  const avisoVisible = reduceMotion || toastVisible
+  const interactive = 'interactive' in tab && tab.interactive
+  const navigating = interactive && !guided
+  // Navegando, el aviso estorba: tapa la esquina de lo que se está mirando.
+  const avisoVisible = !navigating && (reduceMotion || toastVisible)
 
   useEffect(() => {
     if (!playing || !visible || count < 2) return
@@ -104,6 +113,8 @@ export function HeroModules({
       <ModuleWindow
         url={tab.url}
         badge={heroModules.badge}
+        // Sola en su página no hay otras pestañas con las que igualar el alto.
+        tall={interactive && count === 1}
         overlay={
           <AnimatePresence>
             {avisoVisible && (
@@ -117,10 +128,57 @@ export function HeroModules({
           </AnimatePresence>
         }
       >
-        <ModuleScene key={active} id={active} />
+        <ModuleScene
+          key={active}
+          id={active}
+          guided={guided && visible && !reduceMotion}
+          onInteract={() => {
+            setGuided(false)
+            setPlaying(false)
+          }}
+        />
       </ModuleWindow>
 
-      <p style={{ marginTop: 18, fontSize: 14, color: onDark.secondary, textAlign: 'center' }}>{tab.blurb}</p>
+      {interactive && (
+        <div className="flex justify-center" style={{ marginTop: 14 }}>
+          <div className="well inline-flex" role="group" aria-label="Cómo ver esta vista" style={{ padding: 4, gap: 3, borderRadius: radius.md }}>
+            {(
+              [
+                { on: guided, label: heroModules.modes.guided, Icon: Play, set: true },
+                { on: !guided, label: heroModules.modes.free, Icon: MousePointerClick, set: false },
+              ] as const
+            ).map(m => (
+              <button
+                key={m.label}
+                type="button"
+                aria-pressed={m.on}
+                onClick={() => {
+                  setGuided(m.set)
+                  setPlaying(m.set && !reduceMotion)
+                }}
+                className={`${m.on ? 'demo-tab-on' : ''} inline-flex items-center cursor-pointer transition-colors`}
+                style={{
+                  gap: 7,
+                  padding: '8px 14px',
+                  borderRadius: 10,
+                  border: m.on ? undefined : '1px solid transparent',
+                  backgroundColor: 'transparent',
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  color: m.on ? onDark.primary : onDark.tertiary,
+                }}
+              >
+                <m.Icon size={13} strokeWidth={2} color={m.on ? tok.accentText : 'currentColor'} />
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <p style={{ marginTop: interactive ? 12 : 18, fontSize: 14, color: onDark.secondary, textAlign: 'center' }}>
+        {navigating ? heroModules.modes.freeHint : tab.blurb}
+      </p>
       <p style={{ marginTop: 6, fontSize: 12.5, color: onDark.faint, textAlign: 'center' }}>{caption}</p>
     </div>
   )

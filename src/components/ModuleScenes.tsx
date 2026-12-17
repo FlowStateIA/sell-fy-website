@@ -18,7 +18,7 @@ import { WindowChrome } from './demoKit'
  *
  *   Agendas  → Calend-Fy: editor del evento, disponibilidad y «Así lo ve tu lead»
  *   CRM alto ticket → Command Center
- *   Webinars → Tablero del lanzamiento (Captación y, después, Ventas)
+ *   Webinars → la ficha del lanzamiento, navegable: Tablero (por secciones) y Seguimiento
  *   Anuncios → Creativos (medidos por registros y, después, por ventas)
  *   Finanzas → Resumen (Entradas y, después, Salidas)
  *
@@ -289,32 +289,47 @@ function SelectFace({ children, icon: Icon }: { children: ReactNode; icon?: type
 }
 
 /** Pestañas de página: texto con raya debajo de la elegida. */
-function UnderlineTabs({ tabs, active }: { tabs: readonly string[]; active: string }) {
+function UnderlineTabs({ tabs, active, onSelect }: { tabs: readonly string[]; active: string; /** Con esto, las pestañas se pueden tocar. */ onSelect?: (tab: string) => void }) {
   return (
-    <div className="flex overflow-x-auto no-scrollbar fade-r" style={{ gap: 18, borderBottom: `1px solid ${onDark.line}`, marginBottom: 12 }}>
-      {tabs.map(t => (
-        <span
-          key={t}
-          className="flex-shrink-0"
-          style={{
-            padding: '2px 0 9px',
-            fontSize: 12.5,
-            fontWeight: t === active ? 700 : 400,
-            color: t === active ? onDark.primary : onDark.tertiary,
-            borderBottom: `2px solid ${t === active ? onDark.primary : 'transparent'}`,
-            marginBottom: -1,
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {t}
-        </span>
-      ))}
+    <div
+      className="flex overflow-x-auto no-scrollbar fade-r flex-shrink-0"
+      role={onSelect ? 'tablist' : undefined}
+      style={{ gap: 18, borderBottom: `1px solid ${onDark.line}`, marginBottom: 12 }}
+    >
+      {tabs.map(t => {
+        const look: CSSProperties = {
+          padding: '2px 0 9px',
+          fontSize: 12.5,
+          fontWeight: t === active ? 700 : 400,
+          color: t === active ? onDark.primary : onDark.tertiary,
+          borderBottom: `2px solid ${t === active ? onDark.primary : 'transparent'}`,
+          marginBottom: -1,
+          whiteSpace: 'nowrap',
+        }
+        return onSelect ? (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={t === active}
+            onClick={() => onSelect(t)}
+            className="flex-shrink-0 cursor-pointer hover:!text-[color:var(--fg-1)]"
+            style={{ ...look, borderTop: 'none', borderLeft: 'none', borderRight: 'none', background: 'none', transition: 'color .2s' }}
+          >
+            {t}
+          </button>
+        ) : (
+          <span key={t} className="flex-shrink-0" style={look}>
+            {t}
+          </span>
+        )
+      })}
     </div>
   )
 }
 
 /** Selector en cápsulas con una opción elegida (la elegida va en blanco sobre gris). */
-function Segmented({ options, active, dark = false }: { options: readonly string[]; active: string; dark?: boolean }) {
+function Segmented({ options, active, dark = false, onSelect }: { options: readonly string[]; active: string; dark?: boolean; /** Con esto, las opciones se pueden tocar. */ onSelect?: (option: string) => void }) {
   return (
     <div className="inline-flex" style={{ padding: 3, borderRadius: radius.sm, gap: 2, backgroundColor: tok.tint2 }}>
       {options.map(o => {
@@ -322,6 +337,11 @@ function Segmented({ options, active, dark = false }: { options: readonly string
         return (
           <span
             key={o}
+            role={onSelect ? 'button' : undefined}
+            tabIndex={onSelect ? 0 : undefined}
+            onClick={onSelect ? () => onSelect(o) : undefined}
+            onKeyDown={onSelect ? e => (e.key === 'Enter' || e.key === ' ') && onSelect(o) : undefined}
+            className={onSelect ? 'cursor-pointer' : undefined}
             style={{
               padding: '5px 11px',
               borderRadius: 7,
@@ -577,19 +597,305 @@ function Dot({ color: c }: { color: string }) {
   return <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', backgroundColor: c, marginRight: 3, verticalAlign: 'middle' }} />
 }
 
-/* ─────────────────────────── Webinars · Tablero ─────────────────────────── */
+/* ─────────────────────────── Webinars · ficha navegable ─────────────────────────── */
 
-function WebinarScene() {
-  const d = webinarScene
-  const phase = usePhase(3300)
-  const block = phase === 0 ? d.captacion : d.ventas
-  const section = phase === 0 ? 'Captación' : 'Ventas'
+/**
+ * Lo que recibe una escena navegable. `guided`: el recorrido avanza solo.
+ * `onInteract`: el visitante tocó algo; quien la monta deja de avanzar y pasa a
+ * «Navega tú».
+ */
+type SceneProps = { guided?: boolean; onInteract?: () => void }
+
+// Los encabezados pueden partirse en dos renglones: en teléfono, «De los registrados» no cabe en uno.
+const th: CSSProperties = { ...small, fontSize: 10.5, lineHeight: '13px', fontWeight: 400, padding: '8px 8px', textAlign: 'right', verticalAlign: 'bottom' }
+const td: CSSProperties = { padding: '8px 8px', textAlign: 'right', whiteSpace: 'nowrap', fontSize: 12, fontVariantNumeric: 'tabular-nums', color: onDark.primary }
+const fmtTimes = (n: number) => `${n.toFixed(1)}×`
+
+type Col = { label: string; left?: boolean; /** false: no sale en teléfono. */ mobile?: boolean }
+
+/** Tabla de cifras como las de la app. En teléfono muestra solo las columnas marcadas. */
+function DataTable({ cols, rows, foot, groups }: { cols: Col[]; rows: ReactNode[][]; foot?: ReactNode[]; groups?: { label: string; span: number }[] }) {
+  const cell = (c: Col): string | undefined => (c.mobile === false ? 'hidden sm:table-cell' : undefined)
+  const side = (i: number): CSSProperties => (i === 0 ? { textAlign: 'left', paddingLeft: 14 } : i === cols.length - 1 ? { paddingRight: 14 } : {})
   return (
-    <>
+    // Si en un teléfono muy angosto no cabe, la tabla se desliza de lado en vez de cortarse.
+    <Reveal className="glass no-scrollbar" style={{ borderRadius: 14, overflowX: 'auto', overflowY: 'hidden' }}>
+      <table className="scene-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <thead>
+          {groups && (
+            <tr className="hidden sm:table-row" style={{ borderBottom: `1px solid ${onDark.lineSoft}` }}>
+              <th />
+              {groups.map(g => (
+                <th key={g.label} colSpan={g.span} style={{ ...th, textAlign: 'center', color: onDark.primary, borderLeft: `1px solid ${onDark.lineSoft}` }}>
+                  {g.label}
+                </th>
+              ))}
+            </tr>
+          )}
+          <tr style={{ borderBottom: `1px solid ${onDark.line}` }}>
+            {cols.map((c, i) => (
+              <th key={i} scope="col" className={cell(c)} style={{ ...th, ...side(i) }}>
+                {c.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, ri) => (
+            <tr key={ri} style={{ borderBottom: ri < rows.length - 1 || foot ? `1px solid ${onDark.lineSoft}` : undefined }}>
+              {r.map((v, i) => (
+                <td key={i} className={cell(cols[i])} style={{ ...td, ...side(i) }}>
+                  {v}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+        {foot && (
+          <tfoot>
+            <tr style={{ backgroundColor: tok.tint1 }}>
+              {foot.map((v, i) => (
+                <td key={i} className={cell(cols[i])} style={{ ...td, ...side(i), fontWeight: 700 }}>
+                  {v}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        )}
+      </table>
+    </Reveal>
+  )
+}
+
+/** Primera celda de una fila: nombre y, debajo, una línea chica. */
+function RowName({ name, sub, badge }: { name: string; sub?: string; badge?: string }) {
+  return (
+    <span className="block" style={{ whiteSpace: 'normal' }}>
+      <span style={{ fontSize: 12.5, color: onDark.primary }}>{name}</span>
+      {badge && (
+        <span style={{ marginLeft: 7, padding: '1px 7px', borderRadius: radius.pill, fontSize: 10, color: onDark.secondary, backgroundColor: tok.tint2 }}>{badge}</span>
+      )}
+      {sub && (
+        <span className="block truncate max-w-[132px] sm:max-w-[300px]" style={{ ...small, fontSize: 10.5 }}>
+          {sub}
+        </span>
+      )}
+    </span>
+  )
+}
+
+/** Embudo en barras: cada paso con su cifra y qué parte es del primero. */
+function StepBars({ steps }: { steps: readonly { label: string; value: number }[] }) {
+  const top = steps[0].value
+  return (
+    <div className="glass" style={{ borderRadius: 14, padding: '4px 14px' }}>
+      {steps.map((s, i) => {
+        const pct = (s.value / top) * 100
+        return (
+          <Reveal key={s.label} delay={0.07 * i} style={{ padding: '10px 0', borderBottom: i < steps.length - 1 ? `1px solid ${onDark.lineSoft}` : undefined }}>
+            <div className="flex items-baseline justify-between" style={{ gap: 10, marginBottom: 6 }}>
+              <span style={{ fontSize: 12.5, color: onDark.primary }}>{s.label}</span>
+              <span style={{ ...strong, fontSize: 14 }}>
+                <Count to={s.value} delay={0.1 + 0.07 * i} duration={0.8} />
+                <span style={{ ...small, fontWeight: 400, marginLeft: 7 }}>{Math.round(pct)} %</span>
+              </span>
+            </div>
+            <Meter pct={pct} delay={0.12 + 0.07 * i} tone={i === steps.length - 1 ? 'good' : 'neutral'} />
+          </Reveal>
+        )
+      })}
+    </div>
+  )
+}
+
+function BlockTitle({ title, sub }: { title: string; sub: string }) {
+  return (
+    <Reveal style={{ marginBottom: 8 }}>
+      <div style={{ ...strong, fontSize: 14 }}>{title}</div>
+      <div style={{ ...small, fontSize: 11 }}>{sub}</div>
+    </Reveal>
+  )
+}
+
+const FootNote = ({ children }: { children: ReactNode }) => <p style={{ ...small, fontSize: 10.5, lineHeight: '15px', marginTop: 8 }}>{children}</p>
+
+/** El recorrido guiado: qué se ve en cada paso. Dura lo que una pestaña del hero. */
+const WEBINAR_GUIDE = [
+  { tab: 'Tablero', section: 'Captación' },
+  { tab: 'Tablero', section: 'Ángulos' },
+  { tab: 'Tablero', section: 'Clases' },
+  { tab: 'Tablero', section: 'Ventas' },
+  { tab: 'Seguimiento', section: 'Captación' },
+] as const
+const WEBINAR_STEP_MS = 2200
+
+function WebinarScene({ guided = false, onInteract }: SceneProps) {
+  const d = webinarScene
+  const [step, setStep] = useState(0)
+  const [free, setFree] = useState<{ tab: string; section: string }>({ tab: 'Tablero', section: 'Captación' })
+  const [scope, setScope] = useState(0)
+  const [allDays, setAllDays] = useState(false)
+
+  useEffect(() => {
+    if (!guided) return
+    const id = setInterval(() => setStep(s => (s + 1) % WEBINAR_GUIDE.length), WEBINAR_STEP_MS)
+    return () => clearInterval(id)
+  }, [guided])
+
+  const view = guided ? WEBINAR_GUIDE[step] : free
+  const go = (next: Partial<{ tab: string; section: string }>) => {
+    onInteract?.()
+    setFree({ tab: view.tab, section: view.section, ...next })
+  }
+
+  const body = () => {
+    if (view.tab === 'Seguimiento') return <WebinarSeguimiento />
+    if (view.tab !== 'Tablero') {
+      return (
+        <Reveal className="glass flex flex-col items-center justify-center text-center" style={{ borderRadius: 14, padding: '34px 20px', gap: 6 }}>
+          <span style={{ ...strong, fontSize: 15 }}>{view.tab}</span>
+          <span style={{ fontSize: 12.5, color: onDark.secondary }}>{d.tabNotes[view.tab]}</span>
+          <span style={{ ...small, fontSize: 11, marginTop: 6, maxWidth: 320 }}>{d.tabNoteFoot}</span>
+        </Reveal>
+      )
+    }
+    switch (view.section) {
+      case 'Ángulos': {
+        const a = d.angulos
+        const total = a.rows.reduce((t, r) => ({ spend: t.spend + (r.spend ?? 0), leads: t.leads + r.leads, qualified: t.qualified + r.qualified }), { spend: 0, leads: 0, qualified: 0 })
+        const cpl = (spend: number | null, leads: number) =>
+          spend === null ? '—' : <span style={{ color: spend / leads > a.cplTarget ? tok.bad : undefined }}>{fmtUsd2(spend / leads)}</span>
+        return (
+          <>
+            <BlockTitle title={a.title} sub={a.sub} />
+            <DataTable
+              cols={[{ label: a.headers[0], left: true }, { label: a.headers[1], mobile: false }, { label: a.headers[2] }, { label: a.headers[3] }, { label: a.headers[4], mobile: false }, { label: a.headers[5], mobile: false }]}
+              rows={a.rows.map(r => [
+                <RowName name={r.name} sub={r.site} />,
+                r.spend === null ? '—' : fmtMoney(r.spend),
+                <>
+                  {fmtInt(r.leads)} <span style={{ ...small, fontSize: 10.5 }}>{Math.round((r.leads / total.leads) * 100)} %</span>
+                </>,
+                cpl(r.spend, r.leads),
+                fmtInt(r.qualified),
+                r.spend === null ? '—' : fmtUsd2(r.spend / r.qualified),
+              ])}
+              foot={[a.total, fmtMoney(total.spend), fmtInt(total.leads), fmtUsd2(total.spend / total.leads), fmtInt(total.qualified), fmtUsd2(total.spend / total.qualified)]}
+            />
+          </>
+        )
+      }
+      case 'Encuesta':
+        return (
+          <>
+            <BlockTitle title={d.encuesta.title} sub={d.encuesta.sub} />
+            <StepBars steps={d.encuesta.steps} />
+          </>
+        )
+      case 'WhatsApp':
+        return (
+          <>
+            <BlockTitle title={d.whatsapp.title} sub={d.whatsapp.sub} />
+            <StepBars steps={d.whatsapp.steps} />
+            <FootNote>{d.whatsapp.foot}</FootNote>
+          </>
+        )
+      case 'Correo':
+        return (
+          <>
+            <BlockTitle title={d.correo.title} sub={d.correo.sub} />
+            <KpiGrid cells={d.correo.cells.map(c => ({ ...c, fmt: c.fmt as keyof typeof FORMATS }))} cols="grid-cols-2 sm:grid-cols-4" baseDelay={0.08} />
+          </>
+        )
+      case 'Clases': {
+        const c = d.clases
+        const registered = d.captacion.cells[0][2].value
+        return (
+          <>
+            <BlockTitle title={c.title} sub={c.sub} />
+            <DataTable
+              cols={[{ label: c.headers[0], left: true }, { label: c.headers[1] }, { label: c.headers[2] }, { label: c.headers[3], mobile: false }]}
+              rows={c.rows.map(r => [
+                <RowName name={r.name} sub={r.when} badge={r.offer ? c.offerLabel : undefined} />,
+                fmtInt(r.attendees),
+                <b>{Math.round((r.attendees / registered) * 100)} %</b>,
+                <span style={{ color: onDark.tertiary }}>{fmtInt(r.peak)}</span>,
+              ])}
+            />
+            <FootNote>{c.foot}</FootNote>
+          </>
+        )
+      }
+      case 'Ventas': {
+        const v = d.ventas
+        const spendDays = d.seguimiento.days.filter(x => x.spend > 0)
+        const invested = spendDays.reduce((t, x) => t + x.spend, 0)
+        const days = [
+          ...(allDays ? spendDays.map(x => ({ day: x.day, sales: 0, sold: 0, collected: 0, spend: x.spend as number | null })) : []),
+          ...v.days.map(x => ({ ...x, spend: null as number | null })),
+        ]
+        // Acumulados hasta cada día. Sin los días de pauta a la vista, la inversión ya está toda hecha.
+        const soldCum = cumulative(days.map(x => x.sold))
+        const spendCum = allDays ? cumulative(days.map(x => x.spend ?? 0)) : days.map(() => invested)
+        const sum = v.days.reduce((t, x) => ({ sales: t.sales + x.sales, sold: t.sold + x.sold, collected: t.collected + x.collected }), { sales: 0, sold: 0, collected: 0 })
+        return (
+          <>
+            <BlockTitle title={v.title} sub={v.sub} />
+            <KpiGrid
+              cells={[...v.cells.map(c => ({ ...c, fmt: c.fmt as keyof typeof FORMATS })), { label: v.roas.label, value: v.roas.value, note: v.roas.note }]}
+              cols="grid-cols-2 sm:grid-cols-5"
+              baseDelay={0.08}
+            />
+            <div style={{ height: 8 }} />
+            <DataTable
+              cols={[{ label: v.headers[0], left: true }, { label: v.headers[1] }, { label: v.headers[2] }, { label: v.headers[3] }, { label: v.headers[4], mobile: false }, { label: v.headers[5], mobile: false }]}
+              rows={days.map((x, i) => {
+                const dim = x.sales === 0 ? { color: onDark.tertiary } : undefined
+                return [
+                  x.day,
+                  <span style={dim}>{fmtInt(x.sales)}</span>,
+                  <span style={dim}>{x.sales === 0 ? '—' : fmtMoney(x.sold)}</span>,
+                  <span style={{ color: onDark.tertiary }}>{x.sales === 0 ? '—' : fmtMoney(x.collected)}</span>,
+                  <span style={{ color: onDark.tertiary }}>{x.spend === null ? '—' : fmtMoney(x.spend)}</span>,
+                  <b>{fmtTimes(soldCum[i] / spendCum[i])}</b>,
+                ]
+              })}
+              foot={[v.total, fmtInt(sum.sales), fmtMoney(sum.sold), fmtMoney(sum.collected), fmtMoney(invested), fmtTimes(sum.sold / invested)]}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                onInteract?.()
+                setFree({ tab: 'Tablero', section: 'Ventas' })
+                setAllDays(x => !x)
+              }}
+              className="cursor-pointer"
+              style={{ ...small, fontSize: 11, marginTop: 8, textDecoration: 'underline', textUnderlineOffset: 2, background: 'none', border: 'none', padding: 0 }}
+            >
+              {allDays ? v.showSales : v.showAll}
+            </button>
+            <FootNote>{v.foot}</FootNote>
+          </>
+        )
+      }
+      default: {
+        const c = d.captacion
+        return (
+          <>
+            <BlockTitle title={c.title} sub={c.sub} />
+            <KpiGrid cells={c.cells[scope].map((x, i) => ({ ...x, fmt: x.fmt as keyof typeof FORMATS, info: i % 2 === 0 }))} cols="grid-cols-2 sm:grid-cols-3" baseDelay={0.08} />
+          </>
+        )
+      }
+    }
+  }
+
+  return (
+    <div className="flex flex-col h-full">
       <AppHeader
         title={d.title}
         badge={
-          <span style={{ fontSize: 11, padding: '2px 9px', borderRadius: 6, color: tok.good, backgroundColor: 'rgba(79,114,86,0.1)', border: '1px solid rgba(79,114,86,0.3)' }}>
+          <span style={{ fontSize: 11, padding: '2px 9px', borderRadius: 6, whiteSpace: 'nowrap', flexShrink: 0, color: tok.good, backgroundColor: 'rgba(79,114,86,0.1)', border: '1px solid rgba(79,114,86,0.3)' }}>
             {d.status}
           </span>
         }
@@ -604,48 +910,109 @@ function WebinarScene() {
           </span>
         }
       />
-      <UnderlineTabs tabs={d.tabs} active={d.activeTab} />
+      <UnderlineTabs tabs={d.tabs} active={view.tab} onSelect={t => go({ tab: t })} />
 
-      <div className="hidden sm:flex items-center justify-between" style={{ gap: 12, marginBottom: 8 }}>
-        <div>
-          <div style={{ ...strong, fontSize: 13 }}>{d.subtitle}</div>
-          <div style={{ ...small, fontSize: 11 }}>{d.source}</div>
-        </div>
-        <Segmented options={d.scope} active={d.scope[0]} />
-      </div>
+      {view.tab === 'Tablero' && (
+        <>
+          <div className="hidden sm:flex items-center justify-between" style={{ gap: 12, marginBottom: 8 }}>
+            <div className="min-w-0">
+              <div style={{ ...strong, fontSize: 13 }}>{d.subtitle}</div>
+              <div className="truncate" style={{ ...small, fontSize: 11 }}>{d.source}</div>
+            </div>
+            <Segmented
+              options={d.scope}
+              active={d.scope[scope]}
+              onSelect={o => {
+                go({ tab: 'Tablero', section: 'Captación' })
+                setScope(d.scope.indexOf(o))
+              }}
+            />
+          </div>
 
-      <div className="flex overflow-x-auto no-scrollbar fade-r" style={{ gap: 18, borderBottom: `1px solid ${onDark.lineSoft}`, marginBottom: 10 }}>
-        {d.sections.map(s => (
-          <span
-            key={s}
-            className="flex-shrink-0"
-            style={{
-              padding: '0 0 8px',
-              fontSize: 12,
-              color: s === section ? onDark.primary : onDark.tertiary,
-              fontWeight: s === section ? 700 : 400,
-              borderBottom: `2px solid ${s === section ? color.red : 'transparent'}`,
-              marginBottom: -1,
-              transition: 'color .25s',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {s}
-          </span>
-        ))}
-      </div>
+          <div className="flex overflow-x-auto no-scrollbar fade-r flex-shrink-0" role="tablist" style={{ gap: 18, borderBottom: `1px solid ${onDark.lineSoft}`, marginBottom: 10 }}>
+            {d.sections.map(s => {
+              const on = s === view.section
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => go({ section: s })}
+                  className="flex-shrink-0 cursor-pointer hover:!text-[color:var(--fg-1)]"
+                  style={{
+                    padding: '0 0 8px',
+                    fontSize: 12,
+                    color: on ? onDark.primary : onDark.tertiary,
+                    fontWeight: on ? 700 : 400,
+                    border: 'none',
+                    borderBottom: `2px solid ${on ? color.red : 'transparent'}`,
+                    background: 'none',
+                    marginBottom: -1,
+                    transition: 'color .25s',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {s}
+                </button>
+              )
+            })}
+          </div>
+        </>
+      )}
 
-      <div key={phase}>
-        <Reveal style={{ marginBottom: 8 }}>
-          <div style={{ ...strong, fontSize: 14 }}>{block.title}</div>
-          <div style={{ ...small, fontSize: 11 }}>{block.sub}</div>
-        </Reveal>
-        <KpiGrid
-          cells={block.cells.map((c, i) => ({ ...c, fmt: c.fmt as keyof typeof FORMATS, info: phase === 0 && i % 2 === 0 }))}
-          cols="grid-cols-2 sm:grid-cols-3"
-          baseDelay={0.1}
-        />
+      {/* Lo que cambia. Navegando, rueda por dentro; en el recorrido guiado no,
+          para que al deslizar la página en teléfono no se quede atrapada acá. */}
+      <div
+        key={`${view.tab}-${view.section}-${scope}-${allDays}`}
+        className="flex-1 min-h-0 scene-scroll"
+        style={{ overflowY: guided ? 'hidden' : 'auto', paddingBottom: 8 }}
+      >
+        {body()}
       </div>
+    </div>
+  )
+}
+
+/** La pestaña «Seguimiento»: la captación día a día, del día y acumulada. */
+function WebinarSeguimiento() {
+  const d = webinarScene
+  const s = d.seguimiento
+  const spendCum = cumulative(s.days.map(x => x.spend))
+  const leadsCum = cumulative(s.days.map(x => x.leads))
+  const dash = <span style={{ color: onDark.tertiary }}>—</span>
+  const rows = s.days.map((x, i) => {
+    const spendAcc = spendCum[i]
+    const leadsAcc = leadsCum[i]
+    return [
+      x.day,
+      x.plan === null ? dash : fmtMoney(x.plan),
+      fmtMoney(x.spend),
+      fmtInt(x.leads),
+      x.spend === 0 ? fmtUsd2(0) : fmtUsd2(x.spend / x.leads),
+      fmtMoney(spendAcc),
+      fmtInt(leadsAcc),
+      fmtUsd2(spendAcc / leadsAcc),
+      `${((spendAcc / d.budget) * 100).toFixed(1)} %`,
+      `${((leadsAcc / d.leadGoal) * 100).toFixed(1)} %`,
+    ]
+  })
+  const plan = s.days.reduce((t, x) => t + (x.plan ?? 0), 0)
+  const spendAcc = spendCum[spendCum.length - 1]
+  const leadsAcc = leadsCum[leadsCum.length - 1]
+  return (
+    <>
+      <Reveal className="glass" style={{ borderRadius: 12, padding: '10px 14px', marginBottom: 10, backgroundColor: tok.tint1 }}>
+        <div style={{ ...strong, fontSize: 12.5 }}>{s.bannerTitle}</div>
+        <div style={{ ...small, fontSize: 11, lineHeight: '16px', marginTop: 2 }}>{s.banner}</div>
+      </Reveal>
+      <BlockTitle title={s.title} sub={s.sub} />
+      <DataTable
+        groups={[{ label: s.groups[0], span: 4 }, { label: s.groups[1], span: 5 }]}
+        cols={s.headers.map((label, i) => ({ label, left: i === 0, mobile: i <= 4 && i !== 1 }))}
+        rows={rows}
+        foot={[s.total, fmtMoney(plan), '', '', '', fmtMoney(spendAcc), fmtInt(leadsAcc), fmtUsd2(spendAcc / leadsAcc), `${((spendAcc / d.budget) * 100).toFixed(1)} %`, `${((leadsAcc / d.leadGoal) * 100).toFixed(1)} %`]}
+      />
     </>
   )
 }
@@ -1014,7 +1381,7 @@ function AgendasScene() {
 
 /* ─────────────────────────── La ventana ─────────────────────────── */
 
-const SCENES: Record<HeroModuleId, () => ReactNode> = {
+const SCENES: Record<HeroModuleId, (props: SceneProps) => ReactNode> = {
   agendas: AgendasScene,
   crm: CommandScene,
   webinars: WebinarScene,
@@ -1023,9 +1390,9 @@ const SCENES: Record<HeroModuleId, () => ReactNode> = {
 }
 
 /** La escena de un módulo. Se vuelve a armar cada vez que se monta con otra `id`. */
-export function ModuleScene({ id }: { id: HeroModuleId }) {
+export function ModuleScene({ id, guided, onInteract }: { id: HeroModuleId } & SceneProps) {
   const Scene = SCENES[id]
-  return <Scene />
+  return <Scene guided={guided} onInteract={onInteract} />
 }
 
 /**
@@ -1039,11 +1406,14 @@ export function ModuleWindow({
   badge,
   children,
   overlay,
+  tall = false,
 }: {
   url: string
   badge: string
   children: ReactNode
   overlay?: ReactNode
+  /** Más alta: para una vista navegable que está sola en su página y tiene tablas largas. */
+  tall?: boolean
 }) {
   return (
     <div className="bezel" style={{ borderRadius: radius.xl }}>
@@ -1054,7 +1424,7 @@ export function ModuleWindow({
       >
         <WindowChrome url={url} badge={badge} />
         <div
-          className="relative shot-cuadro scene-h"
+          className={`relative shot-cuadro ${tall ? 'scene-h-tall' : 'scene-h'}`}
           style={{ aspectRatio: 'auto', padding: 'clamp(12px, 1.8vw, 18px)', overflow: 'hidden', backgroundColor: tok.page }}
         >
           {children}

@@ -67,6 +67,15 @@ export type HeroModuleId = 'agendas' | 'crm' | 'webinars' | 'anuncios' | 'finanz
 export const heroModules = {
   badge: 'Demo',
   caption: 'Vistas de ejemplo de cada módulo. Datos de ejemplo, del 1 al 14 de noviembre.',
+  /**
+   * Las vistas navegables (`interactive` en su pestaña) traen este interruptor:
+   * el recorrido avanza solo hasta que el visitante toca algo.
+   */
+  modes: {
+    guided: 'Recorrido guiado',
+    free: 'Navega tú',
+    freeHint: 'Toca las pestañas, las secciones y los filtros de la ventana.',
+  },
   tabs: [
     {
       id: 'agendas' as HeroModuleId,
@@ -87,7 +96,9 @@ export const heroModules = {
       label: 'Webinars',
       url: 'app.sell-node.com/marketing/webinars',
       blurb: 'El lanzamiento entero: captación, asistencia y ventas por día.',
-      toast: { title: 'Clase 1', body: 'Entraron 388 personas', at: 1800 },
+      // El aviso entra cuando el recorrido guiado llega a «Clases».
+      toast: { title: 'Clase 1', body: 'Entraron 388 personas', at: 4700 },
+      interactive: true,
     },
     {
       id: 'anuncios' as HeroModuleId,

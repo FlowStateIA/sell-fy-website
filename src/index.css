@@ -274,6 +274,21 @@
   color: #121415;
 }
 
+/* Lo que rueda dentro de una vista navegable: barra fina, del color de la línea. */
+.scene-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  overscroll-behavior: auto;
+}
+.scene-scroll::-webkit-scrollbar { width: 6px; }
+/* Tablas de las vistas navegables: en teléfono, celdas más apretadas. */
+@media (max-width: 639px) {
+  .scene-table th, .scene-table td { padding-left: 5px !important; padding-right: 5px !important; }
+  .scene-table th:first-child, .scene-table td:first-child { padding-left: 11px !important; }
+  .scene-table th:last-child, .scene-table td:last-child { padding-right: 11px !important; }
+}
+.scene-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+
 /* La pestaña elegida de los selectores de demo. */
 .demo-tab-on {
   border: var(--tab-on-border);
@@ -364,6 +379,11 @@
    crece un poco con el ancho. Fijo, no automático: así la página no salta cuando
    las pestañas avanzan solas. */
 .scene-h { height: 550px; }
+/* Vista navegable sola en su página: más alta, para que las tablas respiren. */
+.scene-h-tall { height: 600px; }
+@media (min-width: 640px) {
+  .scene-h-tall { height: clamp(520px, 46vw, 620px); }
+}
 @media (min-width: 640px) {
   .scene-h { height: clamp(440px, 38vw, 478px); }
 }
