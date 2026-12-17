@@ -21,7 +21,7 @@ export const adsPanel = {
   title: 'Anuncios',
   url: 'app.sell-node.com/atribucion/anuncios',
   measureLabel: 'Medir por',
-  measures: ['Registros', 'Ventas'],
+  measures: ['Ventas', 'Registros'],
   headers: ['Anuncio', 'Inversión', 'Registros', 'CPL', 'Calificados', 'Ventas', 'Cobrado'],
   rows: [
     { name: 'Escalar sin caos', piece: 'Video 03', spend: 1840, leads: 412, qualified: 156, sales: 5, collected: 11600 },
@@ -39,7 +39,7 @@ export const adsPanel = {
 export const webinarPanel = {
   title: 'Lanzamiento noviembre',
   url: 'app.sell-node.com/marketing/webinars',
-  tabs: ['Resumen', 'Tablero', 'Por página', 'Informe'],
+  tabs: ['Resumen', 'Tablero', 'Plan', 'Informe'],
   activeTab: 'Tablero',
   kpis: [
     { label: 'Inversión', value: '$5,000', note: '83% del presupuesto' },

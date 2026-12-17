@@ -93,7 +93,7 @@ export function AdsPanel() {
         right={
           <span className="flex items-center" style={{ gap: 8 }}>
             <span style={small}>{d.measureLabel}</span>
-            <Segmented options={d.measures} active={d.measures[0]} />
+            <Segmented options={d.measures} active="Registros" />
           </span>
         }
       />
