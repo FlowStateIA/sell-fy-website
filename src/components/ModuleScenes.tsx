@@ -291,7 +291,7 @@ function SelectFace({ children, icon: Icon }: { children: ReactNode; icon?: type
 /** Pestañas de página: texto con raya debajo de la elegida. */
 function UnderlineTabs({ tabs, active }: { tabs: readonly string[]; active: string }) {
   return (
-    <div className="flex overflow-x-auto no-scrollbar" style={{ gap: 18, borderBottom: `1px solid ${onDark.line}`, marginBottom: 12 }}>
+    <div className="flex overflow-x-auto no-scrollbar fade-r" style={{ gap: 18, borderBottom: `1px solid ${onDark.line}`, marginBottom: 12 }}>
       {tabs.map(t => (
         <span
           key={t}
@@ -614,7 +614,7 @@ function WebinarScene() {
         <Segmented options={d.scope} active={d.scope[0]} />
       </div>
 
-      <div className="flex overflow-x-auto no-scrollbar" style={{ gap: 18, borderBottom: `1px solid ${onDark.lineSoft}`, marginBottom: 10 }}>
+      <div className="flex overflow-x-auto no-scrollbar fade-r" style={{ gap: 18, borderBottom: `1px solid ${onDark.lineSoft}`, marginBottom: 10 }}>
         {d.sections.map(s => (
           <span
             key={s}

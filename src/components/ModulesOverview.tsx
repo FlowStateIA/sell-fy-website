@@ -79,10 +79,10 @@ function DetailPanel({ open, onClose }: { open: Open; onClose: () => void }) {
         className="h-full overflow-y-auto"
         style={{
           width: 540,
-          maxWidth: '92vw',
+          maxWidth: '100vw',
           backgroundColor: tok.surface,
           borderLeft: `1px solid ${onDark.line}`,
-          padding: '44px 36px',
+          padding: 'clamp(24px, 6vw, 44px) clamp(20px, 5vw, 36px) calc(clamp(24px, 6vw, 44px) + env(safe-area-inset-bottom))',
           color: onDark.primary,
         }}
         onClick={e => e.stopPropagation()}
@@ -198,7 +198,7 @@ export function ModulesOverview() {
                           </span>
                         )}
                       </span>
-                      <span className="block" style={{ ...(type.body as CSSProperties), fontSize: 13, color: onDark.tertiary, marginTop: 2 }}>
+                      <span className="block" style={{ ...(type.body as CSSProperties), fontSize: 12.5, lineHeight: '18px', color: onDark.tertiary, marginTop: 2 }}>
                         {m.body}
                       </span>
                     </span>
@@ -213,7 +213,7 @@ export function ModulesOverview() {
                     )}
                   </>
                 )
-                const box: CSSProperties = { borderRadius: radius.md, padding: '11px 12px 12px', gap: 11 }
+                const box: CSSProperties = { borderRadius: radius.md, padding: '10px 12px 11px', gap: 11 }
                 return clickable ? (
                   <button
                     key={m.name}

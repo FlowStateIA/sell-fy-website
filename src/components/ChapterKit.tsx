@@ -138,14 +138,14 @@ export function ChapterGrid({
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: mo.fast, delay: Math.min(i, 4) * 0.07, ease: mo.ease }}
             className={`${skin} snap-start shrink-0 w-[82%] sm:w-auto`}
-            style={{ padding: '24px 22px 26px', borderRadius: radius.lg }}
+            style={{ padding: 'clamp(18px, 3vw, 24px) 22px clamp(20px, 3vw, 26px)', borderRadius: radius.lg }}
           >
             {item.tag && (
               <div
                 style={{
                   ...(type.label as CSSProperties),
                   color: accent ? 'rgba(18,20,21,0.62)' : light ? c.secondary : onDark.tertiary,
-                  marginBottom: 34,
+                  marginBottom: 'clamp(14px, 3.5vw, 34px)',
                 }}
               >
                 {item.tag}

@@ -55,7 +55,7 @@ export function OneTool() {
       <div ref={ref} style={{ marginTop: space.chapterBlock }}>
         <div className="grid grid-cols-1 lg:grid-cols-[250px_minmax(80px,1fr)_380px] items-stretch" style={{ gap: 0 }}>
           {/* Las herramientas, separadas */}
-          <div className="flex flex-wrap lg:flex-col" style={{ gap: GAP }}>
+          <div className="grid grid-cols-2 lg:flex lg:flex-col" style={{ gap: GAP }}>
             {oneTool.tools.map((tool, i) => {
               const Logo = LOGOS[tool.id]
               return (
@@ -64,8 +64,8 @@ export function OneTool() {
                   initial={{ opacity: reduce ? 1 : 0, x: reduce ? 0 : -14 }}
                   animate={go ? { opacity: 1, x: 0 } : undefined}
                   transition={{ duration: 0.45, delay: t(i * 0.08), ease: mo.ease }}
-                  className="glass flex items-center"
-                  style={{ gap: 12, padding: '0 16px', minHeight: ROW, borderRadius: radius.md }}
+                  className="glass flex items-center min-w-0"
+                  style={{ gap: 10, padding: '0 14px', minHeight: ROW, borderRadius: radius.md }}
                 >
                   <Logo size={26} />
                   <span style={{ ...(type.h3 as CSSProperties), fontSize: 15, color: onDark.primary }}>{tool.name}</span>

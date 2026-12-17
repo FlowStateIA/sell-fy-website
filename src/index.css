@@ -103,6 +103,17 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  /* Tira que se desliza: el borde derecho se desvanece para que no parezca cortada */
+  @media (max-width: 639px) {
+    .fade-r {
+      -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent);
+      mask-image: linear-gradient(90deg, #000 86%, transparent);
+    }
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
 
   /* Banner de integraciones. La pista se renderiza dos veces y se desplaza
      exactamente la mitad, así el salto al reiniciar es invisible. */

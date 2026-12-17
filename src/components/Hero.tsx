@@ -105,7 +105,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: mo.base, delay: 0.16, ease: mo.ease }}
-          style={{ ...type.lead, marginTop: 26, maxWidth: 620, color: onDark.secondary }}
+          style={{ ...type.lead, fontSize: 'clamp(15px, 4.1vw, 16.5px)', lineHeight: 1.64, marginTop: 'clamp(18px, 4vw, 26px)', maxWidth: 620, color: onDark.secondary }}
         >
           {hero.subheadline}
         </motion.p>
@@ -115,7 +115,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: mo.base, delay: 0.24, ease: mo.ease }}
           className="flex flex-col items-center"
-          style={{ marginTop: 34, gap: 14 }}
+          style={{ marginTop: 'clamp(24px, 5vw, 34px)', gap: 14 }}
         >
           <Button href={DEMO_URL} size="lg">
             {CTA_LABEL}
