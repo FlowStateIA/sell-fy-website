@@ -2,8 +2,11 @@ import {
   AudioLines,
   BarChart3,
   CalendarDays,
+  ClipboardList,
   GraduationCap,
   Kanban,
+  Megaphone,
+  MonitorPlay,
   Wallet,
 } from 'lucide-react'
 
@@ -26,6 +29,9 @@ const REPLACE_ICONS = {
   audio: AudioLines,
   wallet: Wallet,
   chart: BarChart3,
+  megaphone: Megaphone,
+  webinar: MonitorPlay,
+  form: ClipboardList,
 } as const
 
 export function ReplaceIconChip({ name }: { name: ReplaceIcon }) {

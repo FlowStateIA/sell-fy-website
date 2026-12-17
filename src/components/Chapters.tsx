@@ -1,4 +1,7 @@
+import type { CSSProperties } from 'react'
+
 import {
+  captureChapter,
   jarvisChapter,
   mechanism,
   method,
@@ -11,6 +14,8 @@ import { Chapter, ChapterClose, ChapterGrid } from './ChapterKit'
 import { JarvisDemo } from './JarvisDemo'
 import { ReplaceGrid } from './ReplaceGrid'
 import { SaleJourney } from './SaleJourney'
+import { Label, TwoTone } from './ui'
+import { onDark, space, type } from '../lib/theme'
 
 /**
  * Los capítulos de la home que son encabezado más una pieza.
@@ -49,15 +54,36 @@ export function Problem() {
 export function WhyNotCrm() {
   return (
     <Chapter eyebrow={whyNotCrm.eyebrow} title={whyNotCrm.title} body={whyNotCrm.body}>
-      <ChapterGrid items={whyNotCrm.items} cols={3} />
+      <ChapterGrid items={whyNotCrm.items} cols={4} />
     </Chapter>
   )
 }
 
-/** 05 — Jarvis: preguntas en español, respuestas con los datos de la operación. */
+/**
+ * 05 — Captación: el encabezado del capítulo. Sus secciones (anuncios,
+ * webinars, formularios y Calend-Fy) van debajo, en Home.tsx, en el mismo
+ * fondo, igual que las de venta y cobro.
+ */
+export function CaptureIntro() {
+  return (
+    <div className="mx-auto px-6" style={{ maxWidth: space.maxWidth, paddingTop: space.section }}>
+      <Label>{captureChapter.eyebrow}</Label>
+      <div className="grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-6 md:gap-16" style={{ marginTop: 20 }}>
+        <h2 style={{ ...(type.h2 as CSSProperties), whiteSpace: 'pre-line', textWrap: 'balance' }}>
+          <TwoTone text={captureChapter.title} />
+        </h2>
+        <p style={{ ...(type.lead as CSSProperties), color: onDark.secondary, alignSelf: 'end' }}>
+          {captureChapter.body}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+/** 07 — Jarvis: preguntas en español, respuestas con los datos de la operación. */
 export function AskJarvis() {
   return (
-    <Chapter eyebrow={jarvisChapter.eyebrow} title={jarvisChapter.title} body={jarvisChapter.body}>
+    <Chapter id="jarvis" eyebrow={jarvisChapter.eyebrow} title={jarvisChapter.title} body={jarvisChapter.body}>
       <JarvisDemo />
     </Chapter>
   )

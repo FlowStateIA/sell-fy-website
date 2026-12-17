@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 
@@ -23,9 +23,16 @@ export type FeatureSectionData = {
   kicker: string
   title: string
   description: string
-  /** La captura de la app que acompaña a la sección (archivo en public/capturas). */
-  shot: { src: string; srcMovil: string; alt: string; url: string }
+  /**
+   * La captura de la app que acompaña a la sección (archivo en public/capturas).
+   * Mientras un módulo no tenga captura, va `visual`: un panel dibujado con
+   * código y marcado como ejemplo. Cuando llegue la captura, se pone `shot` y
+   * se quita `visual`.
+   */
+  shot?: { src: string; srcMovil: string; alt: string; url: string }
   subFeatures: SubFeature[]
+  /** Ancla para enlazar a la sección desde el resumen de módulos. */
+  id?: string
 }
 
 /**
@@ -39,12 +46,14 @@ export function FeatureSection({
   description,
   shot,
   subFeatures,
+  id,
   flip = false,
-}: FeatureSectionData & { flip?: boolean }) {
+  visual,
+}: FeatureSectionData & { flip?: boolean; visual?: ReactNode }) {
   const [openDetail, setOpenDetail] = useState<SubFeature['detail'] | null>(null)
 
   return (
-    <section style={{ padding: `${space.sectionTight} 0` }}>
+    <section id={id} style={{ padding: `${space.sectionTight} 0`, scrollMarginTop: 80 }}>
       <div
         className="mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-14"
         style={{ maxWidth: space.maxWidth }}
@@ -137,10 +146,21 @@ export function FeatureSection({
           transition={{ duration: 0.7, delay: 0.08, ease: mo.ease }}
           className={`lg:col-span-7 min-w-0 ${flip ? 'lg:order-1' : ''}`}
         >
-          <ShotWindow src={shot.src} srcMovil={shot.srcMovil} alt={shot.alt} url={shot.url} badge={demoMeta.badge} />
-          <p style={{ marginTop: 12, fontSize: 12, color: onDark.faint, textAlign: 'center' }}>
-            {demoMeta.shotHint}
-          </p>
+          {shot ? (
+            <>
+              <ShotWindow src={shot.src} srcMovil={shot.srcMovil} alt={shot.alt} url={shot.url} badge={demoMeta.badge} />
+              <p style={{ marginTop: 12, fontSize: 12, color: onDark.faint, textAlign: 'center' }}>
+                {demoMeta.shotHint}
+              </p>
+            </>
+          ) : (
+            <>
+              {visual}
+              <p style={{ marginTop: 12, fontSize: 12, color: onDark.faint, textAlign: 'center' }}>
+                {demoMeta.panelHint}
+              </p>
+            </>
+          )}
         </motion.div>
       </div>
 

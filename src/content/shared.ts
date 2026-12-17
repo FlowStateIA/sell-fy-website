@@ -11,7 +11,7 @@
 
 /** Claves de icono de las tarjetas de reemplazo. Se mapean a lucide-react en ReplaceGrid.tsx */
 export type ReplaceIcon =
-  'calendar' | 'kanban' | 'graduation' | 'audio' | 'wallet' | 'chart'
+  'calendar' | 'kanban' | 'graduation' | 'audio' | 'wallet' | 'chart' | 'megaphone' | 'webinar' | 'form'
 
 /** Etiqueta que une las dos mitades de cada tarjeta. */
 export const insteadOfLabel = 'En lugar de'
@@ -26,8 +26,23 @@ export const ctaDiagnostic =
 /** Mapeo uno a uno. Cada fila es una herramienta que el cliente deja de pagar. */
 export const replaceRows: { icon: ReplaceIcon; inside: string; outside: string }[] = [
   {
+    icon: 'megaphone',
+    inside: 'Anuncios y tracking',
+    outside: 'Un tracker de atribución aparte y el reporte de pauta a mano',
+  },
+  {
+    icon: 'webinar',
+    inside: 'Webinars y lanzamientos',
+    outside: 'El Excel del lanzamiento, armado cada día',
+  },
+  {
+    icon: 'form',
+    inside: 'Formularios, páginas y email',
+    outside: 'Typeform, un constructor de landings y una herramienta de correo',
+  },
+  {
     icon: 'calendar',
-    inside: 'Agendamiento propio',
+    inside: 'Calend-Fy',
     outside: 'Calendly o similar para agendar llamadas',
   },
   {
@@ -79,12 +94,15 @@ export const connectsWith = {
  * los datos desde Calendly para que nadie pierda su historial al migrar.
  */
 export const integrations = [
-  'Calendly',
+  'Meta',
   'Hotmart',
-  'Skool',
   'Whop',
-  'Fathom',
+  'Stripe',
+  'Zoom',
+  'WhatsApp',
   'Google Calendar',
   'Google Meet',
-  'WhatsApp',
+  'Calendly',
+  'Fathom',
+  'Skool',
 ]

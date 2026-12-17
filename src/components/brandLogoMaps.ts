@@ -10,7 +10,15 @@ import fathomIcon from '../assets/logos/fathom.png'
 import hotmartIcon from '../assets/logos/hotmart.png'
 import skoolIcon from '../assets/logos/skool.png'
 import whopIcon from '../assets/logos/whop.png'
-import { CalendlyLogo, GoogleCalendarLogo, GoogleMeetLogo, WhatsAppLogo } from './BrandLogos'
+import {
+  CalendlyLogo,
+  GoogleCalendarLogo,
+  GoogleMeetLogo,
+  MetaLogo,
+  StripeLogo,
+  WhatsAppLogo,
+  ZoomLogo,
+} from './BrandLogos'
 
 type LogoProps = { size?: number }
 
@@ -20,6 +28,9 @@ export const CONNECT_LOGOS: Record<string, (props: LogoProps) => ReactElement> =
   'Google Meet': GoogleMeetLogo,
   Calendly: CalendlyLogo,
   WhatsApp: WhatsAppLogo,
+  Meta: MetaLogo,
+  Zoom: ZoomLogo,
+  Stripe: StripeLogo,
 }
 
 /**

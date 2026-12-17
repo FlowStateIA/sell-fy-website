@@ -16,6 +16,8 @@ export const demoMeta = {
   badge: 'Demo',
   /** Pie de las capturas del capítulo 04. */
   shotHint: 'Captura de la app. Datos de ejemplo.',
+  /** Pie de los paneles dibujados de los módulos que todavía no tienen captura. */
+  panelHint: 'Vista de ejemplo del módulo. Datos de ejemplo.',
 }
 
 /** Dinero con el mismo formato que usa la app: $84,500. */
@@ -28,15 +30,20 @@ export const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
    Dani V., closer Laura M., Mentoría 12 semanas por 3.000 en tres cuotas.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-export type JourneyStepId = 'agenda' | 'llamada' | 'auditoria' | 'venta' | 'cobro' | 'tablero'
+export type JourneyStepId = 'anuncio' | 'agenda' | 'llamada' | 'auditoria' | 'venta' | 'cobro' | 'tablero'
 
 export const journey = {
   stepsLabel: 'Pasos de la venta',
   steps: [
     {
+      id: 'anuncio' as JourneyStepId,
+      label: 'Llega del anuncio',
+      caption: 'Se registra al webinar desde un anuncio de Meta. El formulario guarda de qué anuncio vino y la califica.',
+    },
+    {
       id: 'agenda' as JourneyStepId,
       label: 'Entra la agenda',
-      caption: 'La agenda nace con su embudo y su setter. El origen queda puesto desde el primer minuto.',
+      caption: 'Agenda en Calend-Fy y la llamada le toca a un closer. El anuncio, el embudo y el setter quedan puestos desde el primer minuto.',
     },
     {
       id: 'llamada' as JourneyStepId,
@@ -64,6 +71,18 @@ export const journey = {
       caption: 'La venta ya suma en su embudo, en su closer y en su dupla, sin que nadie arme un reporte.',
     },
   ],
+  anuncio: {
+    title: 'Registro al webinar',
+    lead: 'Carla P.',
+    when: 'Lunes · 8:12 p. m.',
+    fields: [
+      { label: 'Anuncio', value: 'Escalar sin caos' },
+      { label: 'Nivel', value: 'Calificado' },
+    ],
+    metaLabel: 'Avisado a Meta',
+    metaEvents: ['Registro', 'Calificado'],
+    status: 'Nuevo registro',
+  },
   agenda: {
     title: 'Llamada de diagnóstico',
     lead: 'Carla P.',
@@ -121,6 +140,7 @@ export const journey = {
   tablero: {
     title: 'Dónde suma esta venta',
     rows: [
+      { label: 'Anuncio', value: 'Escalar sin caos', detail: '5 ventas · $11,600 cobrados' },
       { label: 'Embudo', value: 'Webinar', detail: '11 ventas · $24,900 cobrados' },
       { label: 'Closer', value: 'Laura M.', detail: '9 ventas · $19,800 cobrados' },
       { label: 'Dupla', value: 'Dani V. + Laura M.', detail: '33% de cierre · $13,400 cobrados' },

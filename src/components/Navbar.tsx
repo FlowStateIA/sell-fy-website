@@ -11,6 +11,8 @@ import { Button } from './ui'
  */
 export function Navbar() {
   const links = [
+    { label: nav.modulos, href: '/#modulos' },
+    { label: nav.captacion, href: '/#captacion' },
     { label: nav.producto, href: '/#producto' },
     { label: nav.precios, href: '/#precios' },
   ]

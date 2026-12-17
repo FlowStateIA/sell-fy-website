@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
 import {
   CalendarPlus,
+  Megaphone,
   CircleDollarSign,
   ClipboardCheck,
   LayoutDashboard,
@@ -18,7 +19,7 @@ import { Bar } from './demoKit'
 import { Label } from './ui'
 
 /**
- * El recorrido de una venta, paso a paso. Seis momentos —de la agenda al
+ * El recorrido de una venta, paso a paso. Siete momentos —del anuncio al
  * tablero— que avanzan solos; a la derecha, lo que se ve en la app en cada uno.
  *
  * Es la sección que explica qué hace la herramienta: no describe módulos,
@@ -26,6 +27,7 @@ import { Label } from './ui'
  */
 
 const ICONS: Record<JourneyStepId, LucideIcon> = {
+  anuncio: Megaphone,
   agenda: CalendarPlus,
   llamada: Phone,
   auditoria: ClipboardCheck,
@@ -82,6 +84,50 @@ const rowStyle = (last: boolean): CSSProperties => ({
 })
 
 /* ─────────────────────────── Escenas ─────────────────────────── */
+
+function SceneAnuncio() {
+  const d = journey.anuncio
+  return (
+    <Scene title={d.title} meta={<Chip tone="good">{d.status}</Chip>}>
+      <div style={{ fontSize: 20, letterSpacing: '-0.03em', color: onDark.primary }}>{d.lead}</div>
+      <div style={{ fontSize: 12.5, color: onDark.tertiary, marginTop: 4 }}>{d.when}</div>
+      <div className="flex flex-wrap" style={{ gap: 8, marginTop: 18 }}>
+        {d.fields.map((f, i) => (
+          <motion.span
+            key={f.label}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.25 + i * 0.18, ease: mo.ease }}
+            className="flex items-center"
+            style={{
+              gap: 7,
+              padding: '7px 11px',
+              borderRadius: radius.sm,
+              border: `1px solid ${i === 0 ? 'rgba(236,60,50,0.34)' : onDark.line}`,
+              backgroundColor: i === 0 ? 'rgba(236,60,50,0.08)' : 'rgba(246,245,240,0.03)',
+              fontSize: 12,
+            }}
+          >
+            <span style={{ color: onDark.tertiary }}>{f.label}</span>
+            <span style={{ fontWeight: 700, color: onDark.primary }}>{f.value}</span>
+          </motion.span>
+        ))}
+      </div>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.35, delay: 0.7, ease: mo.ease }}
+        className="flex flex-wrap items-center"
+        style={{ gap: 6, marginTop: 16, paddingTop: 14, borderTop: `1px solid ${onDark.lineSoft}` }}
+      >
+        <span style={{ fontSize: 11.5, color: onDark.tertiary, marginRight: 4 }}>{d.metaLabel}</span>
+        {d.metaEvents.map(e => (
+          <Chip key={e}>{e}</Chip>
+        ))}
+      </motion.div>
+    </Scene>
+  )
+}
 
 function SceneAgenda() {
   const d = journey.agenda
@@ -292,6 +338,7 @@ function SceneTablero() {
 }
 
 const SCENES: Record<JourneyStepId, () => ReactNode> = {
+  anuncio: SceneAnuncio,
   agenda: SceneAgenda,
   llamada: SceneLlamada,
   auditoria: SceneAuditoria,
