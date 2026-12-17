@@ -85,7 +85,7 @@ export const commandScene = {
  *
  * Cuadra con las otras escenas: $5,000 de inversión, 1,042 registros (37 sin
  * anuncio identificado), 11 ventas, $33,000 vendidos y $24,900 cobrados; los
- * ángulos son las páginas de los creativos de `creativosScene`; a la Clase 1
+ * ángulos son las páginas de los anuncios de `adsScene` (adsPanels.ts); a la Clase 1
  * entran 388 personas, que es lo que dice el aviso del hero.
  *   · Gasto por día: 102+304+356+430+688+1,832+1,288 = 5,000.
  *   · Registros por día: 25+65+73+119+138+345+246+22+8+1 = 1,042 (1,011 en captación).
@@ -236,45 +236,6 @@ export const webinarScene = {
     ] as { day: string; plan: number | null; spend: number; leads: number }[],
     total: 'Total',
   },
-}
-
-/** Anuncios y tracking → Creativos: tarjetas por pieza, medidas por registros y por ventas. */
-export const creativosScene = {
-  title: 'Creativos',
-  org: 'Academia Norte',
-  launch: 'Lanzamiento | Noviembre',
-  measureLabel: 'Medir por',
-  measures: ['Ventas', 'Registros'],
-  periodLabel: 'Periodo',
-  period: 'Desde que hay registros (1 nov)',
-  kpis: {
-    registros: [
-      { label: 'Piezas con gasto', value: '4', note: '4 anuncios · $5,000' },
-      { label: 'El que más gasta (USD)', value: '$1,840', note: 'Escalar sin caos · 412 registros' },
-      { label: 'El mejor CPL (USD)', value: '3.98', note: 'Del Excel al control · 241 registros', good: true },
-      { label: 'Gastan y no registran', value: '0', note: '$0 sin un solo registro' },
-    ],
-    ventas: [
-      { label: 'Piezas con gasto', value: '4', note: '4 anuncios · $5,000' },
-      { label: 'Ventas de estos anuncios', value: '10', note: 'más 1 sin anuncio identificado' },
-      { label: 'Cobrado de estos anuncios', value: '$22,300', note: 'más $2,600 sin anuncio', good: true },
-      { label: 'Piezas sin ventas', value: '1', note: 'Caso real · $680 invertidos', bad: true },
-    ],
-  },
-  note: '1,005 de 1,042 registros traen un anuncio que reconocemos; los otros 37 están en «Sin anuncio identificado».',
-  tabs: ['Todos', 'Mejor CPL', 'Más registros', 'Sin registros'],
-  sortLabel: 'Ordenar',
-  sort: 'Más inversión',
-  groupLabel: 'Agrupar por',
-  group: 'Pieza (creativo)',
-  barsLabel: 'Barras',
-  bars: ['CTR', 'Hook rate', 'Hold rate', 'Retención 25 %', 'Retención 50 %', 'Frecuencia'],
-  barsOn: ['CTR', 'Hook rate', 'Retención 25 %', 'Frecuencia'],
-  cards: [
-    { tag: 'AD | AG1 | G3', name: 'Escalar sin caos · Video 03', link: 'academianorte.sell-fy.app/escalar', spend: 1840, impressions: 61420, leads: 412, cpl: 4.47, sales: 5, collected: 11600, hue: 12 },
-    { tag: 'AD | AG1 | G1', name: 'Tu primer equipo · Video 01', link: 'academianorte.sell-fy.app/equipo', spend: 1520, impressions: 52180, leads: 298, cpl: 5.1, sales: 4, collected: 8700, hue: 210 },
-    { tag: 'AD | AG2 | G2', name: 'Del Excel al control · Imagen 02', link: 'academianorte.sell-fy.app/excel', spend: 960, impressions: 38950, leads: 241, cpl: 3.98, sales: 1, collected: 2000, hue: 150 },
-  ],
 }
 
 /** Finanzas → Resumen. */

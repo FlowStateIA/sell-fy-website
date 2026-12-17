@@ -91,7 +91,7 @@ function PrimaryButton({ onClick, children }: { onClick: () => void; children: R
   )
 }
 
-function GhostButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+export function GhostButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" onClick={onClick} className="cursor-pointer" style={{ ...btn, fontWeight: 400, color: onDark.secondary, backgroundColor: 'transparent', border: `1px solid ${onDark.line}` }}>
       {children}
@@ -100,7 +100,7 @@ function GhostButton({ onClick, children }: { onClick: () => void; children: Rea
 }
 
 /** Diálogo dentro de la ventana, como los de la app: cubre la escena y se cierra tocando fuera. */
-function SceneDialog({ title, desc, onClose, children, footer }: { title: string; desc: string; onClose: () => void; children: ReactNode; footer: ReactNode }) {
+export function SceneDialog({ title, desc, onClose, children, footer }: { title: string; desc: string; onClose: () => void; children: ReactNode; footer: ReactNode }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ zIndex: 5, backgroundColor: 'rgba(18,20,21,0.28)', borderRadius: 10 }} onClick={onClose}>
       <Reveal
@@ -130,7 +130,7 @@ function SceneDialog({ title, desc, onClose, children, footer }: { title: string
 }
 
 /** Renglones «rótulo — valor» de un resumen. */
-function Lines({ rows }: { rows: readonly (readonly string[])[] }) {
+export function Lines({ rows }: { rows: readonly (readonly string[])[] }) {
   return (
     <div className="glass" style={{ borderRadius: radius.sm, padding: '2px 11px', backgroundColor: tok.tint1 }}>
       {rows.map(([k, v], i) => (

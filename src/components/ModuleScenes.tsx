@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { CalendarDays, CalendarPlus, Check, Info, Link2, Play, Search, Timer, UserRound, Users } from 'lucide-react'
+import { CalendarDays, CalendarPlus, Check, Link2, Timer, UserRound, Users } from 'lucide-react'
 
 import type { HeroModuleId } from '../content/home'
-import { agendaScene, commandScene, creativosScene, financeScene, webinarScene } from '../content/modulePanels'
+import { agendaScene, commandScene, financeScene, webinarScene } from '../content/modulePanels'
 import { color, onDark, radius, tok, type } from '../lib/theme'
 import { StripeLogo } from './BrandLogos'
 import { BRAND_IMAGES } from './brandLogoMaps'
+import { AnunciosScene } from './AdsScenes'
 import { WindowChrome } from './demoKit'
 import { AgendaFormTab, AgendaNoticesTab, AgendaShareTab, AgendaTeamTab, AuditoriasScene, EquipoScene, LlamadasScene } from './SalesScenes'
 import { FORMATS, cumulative, fmtInt, fmtMoney, fmtPct, fmtTimes, fmtUsd2, small, strong, useGuide, usePhase, type SceneProps } from './sceneBase'
@@ -40,7 +41,7 @@ import {
  *   Llamadas, Auditorías y Equipo → SalesScenes.tsx (solo en la página Ventas HT)
  *   CRM alto ticket → Command Center
  *   Webinars → la ficha del lanzamiento, navegable: Tablero (por secciones) y Seguimiento
- *   Anuncios → Creativos (medidos por registros y, después, por ventas)
+ *   Anuncios → Atribución, navegable: Anuncios, Creativos y Resultados (AdsScenes.tsx)
  *   Finanzas → Resumen (Entradas y, después, Salidas)
  *
  * La ventana es siempre de la app clara (data-tone="light"), sobre el marfil de
@@ -533,114 +534,6 @@ function WebinarSeguimiento() {
   )
 }
 
-/* ─────────────────────────── Anuncios · Creativos ─────────────────────────── */
-
-function CreativeCard({ card, phase, delay }: { card: (typeof creativosScene.cards)[number]; phase: number; delay: number }) {
-  const roi = card.collected / card.spend
-  const cells =
-    phase === 0
-      ? [
-          { label: 'Inversión', value: fmtMoney(card.spend), note: `${fmtInt(card.impressions)} impresiones` },
-          { label: 'CPL', value: fmtUsd2(card.cpl), note: `${fmtInt(card.leads)} registros` },
-        ]
-      : [
-          { label: 'Cobrado', value: fmtMoney(card.collected), note: `${card.sales} ${card.sales === 1 ? 'venta' : 'ventas'}`, good: true },
-          { label: 'Por cada $1 invertido', value: fmtUsd2(roi), note: `de ${fmtMoney(card.spend)} invertidos`, good: roi >= 3 },
-        ]
-  return (
-    <Reveal delay={delay} className="glass" style={{ borderRadius: 14, overflow: 'hidden' }}>
-      <div
-        className="relative"
-        style={{
-          height: 104,
-          background: `radial-gradient(70% 90% at 30% 20%, hsl(${card.hue} 38% 34%), transparent 70%), linear-gradient(135deg, hsl(${card.hue} 18% 14%), hsl(${card.hue} 22% 26%))`,
-        }}
-      >
-        <span
-          className="absolute flex items-center justify-center"
-          style={{ left: '50%', top: '50%', width: 36, height: 36, marginLeft: -18, marginTop: -18, borderRadius: '50%', border: '1.5px solid rgba(255,255,255,0.85)', backgroundColor: 'rgba(0,0,0,0.3)' }}
-        >
-          <Play size={14} fill="#fff" color="#fff" />
-        </span>
-        <span className="absolute" style={{ right: 8, top: 8, fontSize: 10, padding: '2px 7px', borderRadius: 5, color: '#fff', backgroundColor: 'rgba(0,0,0,0.5)' }}>Video</span>
-        <span className="absolute" style={{ left: 10, bottom: 7, fontSize: 10.5, color: '#fff', fontWeight: 700 }}>{card.tag}</span>
-      </div>
-      <div style={{ padding: '9px 12px 11px' }}>
-        <div className="truncate" style={{ fontSize: 10.5, fontFamily: type.label.fontFamily, padding: '3px 7px', borderRadius: 5, backgroundColor: tok.tint1, border: `1px solid ${onDark.line}`, color: onDark.secondary }}>
-          {card.name}
-        </div>
-        <div className="grid grid-cols-2" style={{ gap: 10, marginTop: 9 }}>
-          {cells.map(c => (
-            <div key={c.label}>
-              <div style={{ ...small, fontSize: 10.5 }}>{c.label}</div>
-              <div style={{ ...strong, fontSize: 16, color: 'good' in c && c.good ? tok.good : onDark.primary }}>{c.value}</div>
-              <div style={{ ...small, fontSize: 10 }}>{c.note}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </Reveal>
-  )
-}
-
-function CreativosScene() {
-  const d = creativosScene
-  const phase = usePhase(3300)
-  const measure = phase === 0 ? 'Registros' : 'Ventas'
-  const kpis = phase === 0 ? d.kpis.registros : d.kpis.ventas
-  return (
-    <>
-      <AppHeader title={d.title} sub={d.org} />
-      <div className="flex flex-wrap items-center" style={{ gap: '8px 14px', marginBottom: 10 }}>
-        <span className="flex items-center" style={{ gap: 8, ...small }}>
-          Lanzamiento <SelectFace>{d.launch}</SelectFace>
-        </span>
-        <span className="flex items-center" style={{ gap: 8, ...small }}>
-          {d.measureLabel} <Segmented options={d.measures} active={measure} />
-        </span>
-        <span className="hidden lg:flex items-center" style={{ gap: 8, ...small }}>
-          {d.periodLabel} <SelectFace>{d.period}</SelectFace>
-        </span>
-      </div>
-
-      <div key={phase} className="glass" style={{ borderRadius: 14, overflow: 'hidden', marginBottom: 10 }}>
-        <div className="grid grid-cols-2 sm:grid-cols-4">
-          {kpis.map((k, i) => (
-            <Reveal
-              key={k.label}
-              delay={0.05 + i * 0.06}
-              style={{ padding: '10px 14px 9px', borderRight: i < 3 ? `1px solid ${onDark.lineSoft}` : undefined, borderBottom: `1px solid ${onDark.lineSoft}` }}
-            >
-              <div style={small}>{k.label}</div>
-              <div style={{ ...strong, fontSize: 20, margin: '2px 0', color: 'good' in k && k.good ? tok.good : 'bad' in k && k.bad ? tok.bad : onDark.primary }}>{k.value}</div>
-              <div style={{ ...small, fontSize: 10.5 }}>{k.note}</div>
-            </Reveal>
-          ))}
-        </div>
-        <div className="hidden sm:flex items-center" style={{ gap: 6, padding: '7px 14px', ...small, fontSize: 11 }}>
-          <b style={{ color: onDark.primary }}>1,005 de 1,042</b> {d.note.replace('1,005 de 1,042 ', '')}
-          <Info size={12} strokeWidth={1.8} color={onDark.faint} />
-        </div>
-      </div>
-
-      <div className="hidden sm:flex items-center justify-between" style={{ gap: 12, marginBottom: 8 }}>
-        <Segmented options={d.tabs} active={d.tabs[0]} />
-        <span className="glass hidden lg:inline-flex items-center" style={{ gap: 7, padding: '6px 12px', borderRadius: radius.sm, fontSize: 11.5, color: onDark.tertiary, minWidth: 220 }}>
-          <Search size={13} strokeWidth={1.8} /> Buscar pieza, anuncio, campaña
-        </span>
-      </div>
-
-      <div key={`c${phase}`} className="grid grid-cols-1 sm:grid-cols-3" style={{ gap: 10 }}>
-        {d.cards.map((card, i) => (
-          <div key={card.tag} className={i > 0 ? 'hidden sm:block' : undefined}>
-            <CreativeCard card={card} phase={phase} delay={0.1 + i * 0.1} />
-          </div>
-        ))}
-      </div>
-    </>
-  )
-}
-
 /* ─────────────────────────── Finanzas · Resumen ─────────────────────────── */
 
 function FinanceScene() {
@@ -940,7 +833,7 @@ const SCENES: Record<HeroModuleId, (props: SceneProps) => ReactNode> = {
   agendas: AgendasScene,
   crm: CommandScene,
   webinars: WebinarScene,
-  anuncios: CreativosScene,
+  anuncios: AnunciosScene,
   finanzas: FinanceScene,
   llamadas: LlamadasScene,
   auditorias: AuditoriasScene,

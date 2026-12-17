@@ -106,7 +106,8 @@ export const heroModules = {
       label: 'Anuncios',
       url: 'app.sell-node.com/atribucion/anuncios',
       blurb: 'Qué anuncio trajo registros y cuánto dinero cobraste de cada uno.',
-      toast: { title: 'Nuevo registro', body: 'Vino de «Escalar sin caos» · Calificado', at: 2000 },
+      toast: { title: 'Nuevo registro', body: 'Vino de «Escalar sin caos» · Calificado', at: 1500 },
+      interactive: true,
     },
     {
       id: 'finanzas' as HeroModuleId,
