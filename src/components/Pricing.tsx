@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { Check } from 'lucide-react'
 
 import { PLAN } from '../content/site'
 import { pricingCopy } from '../content/home'
@@ -6,11 +7,13 @@ import { ctaDiagnostic } from '../content/shared'
 import { Chapter, DemoCta } from './ChapterKit'
 import { palette } from '../lib/tone'
 import { Label } from './ui'
-import { color, depth, motion as mo, radius, space, type } from '../lib/theme'
+import { depth, motion as mo, onDark, radius, space, tok, type } from '../lib/theme'
 
 /**
- * Capítulo 10 — precio. Hay un solo plan: la plataforma completa. Las cifras
- * salen de PLAN (site.ts), igual que en /demo.
+ * Capítulo 08 — precio, en tinta. Hay un solo plan: todos los módulos. Las
+ * cifras salen de PLAN (site.ts), igual que en /demo. En escritorio, el plan a
+ * la izquierda y lo que incluye a la derecha; así el capítulo cabe en una
+ * pantalla.
  *
  * La página no enlaza a ningún checkout: el único CTA es agendar demo, y el
  * cobro se acuerda en la llamada.
@@ -24,72 +27,73 @@ export function Pricing() {
       title={pricingCopy.title}
       body={pricingCopy.body}
     >
-      {/* Qué incluye */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: mo.base, delay: 0.1, ease: mo.ease }}
-        // En teléfono, una fila que se desliza (seis tarjetas apiladas eran más de
-        // una pantalla). Desde md, la grilla con costuras de un píxel.
-        className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-6 px-6 scroll-px-6
-                   md:mx-0 md:px-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-px md:overflow-hidden
-                   md:rounded-[18px] md:border md:border-[rgba(246,245,240,0.055)] md:bg-[rgba(246,245,240,0.055)]"
-        style={{ marginTop: space.block }}
-      >
-        {pricingCopy.includes.map(item => (
-          <div
-            key={item.title}
-            className="glass md:!border-0 md:!shadow-none md:![background-image:none] snap-start shrink-0 w-[82%] md:w-auto
-                       rounded-[18px] md:rounded-none px-6 py-6 md:px-7 md:py-[30px]"
-            style={{ backgroundColor: color.bg }}
-          >
-            <div style={{ ...type.h3, fontSize: 15, color: c.primary, marginBottom: 8 }}>
-              {item.title}
-            </div>
-            <div style={{ ...type.body, fontSize: 13.5, color: c.secondary }}>{item.desc}</div>
-          </div>
-        ))}
-      </motion.div>
-
-      {/* El plan. Mismas cifras que /demo: salen de PLAN (site.ts). */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-40px' }}
-        transition={{ duration: mo.base, delay: 0.18, ease: mo.ease }}
-        style={{ marginTop: 16, maxWidth: 560 }}
-      >
-        <div
-          className="glass relative"
-          style={{
-            padding: '30px 28px',
-            borderRadius: radius.lg,
-            backgroundColor: 'rgba(236,60,50,0.05)',
-            boxShadow: depth.card,
-          }}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] items-start" style={{ gap: 20, marginTop: space.chapterBlock }}>
+        {/* El plan. Mismas cifras que /demo: salen de PLAN (site.ts). */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: mo.base, ease: mo.ease }}
         >
-          <Label tone="muted" style={{ marginBottom: 14 }}>
-            {pricingCopy.planLabel}
-          </Label>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
-            <span style={{ ...type.figure, fontSize: 38, fontWeight: 700, color: c.primary }}>
-              {PLAN.monthly}
-            </span>
-            <span style={{ fontSize: 13, color: c.tertiary, whiteSpace: 'nowrap' }}>
-              USD {PLAN.monthlyPeriod}
-            </span>
+          <div
+            className="glass relative"
+            style={{
+              padding: '28px 26px',
+              borderRadius: radius.lg,
+              backgroundColor: 'rgba(236,60,50,0.05)',
+              boxShadow: depth.card,
+            }}
+          >
+            <Label tone="muted" style={{ marginBottom: 12 }}>
+              {pricingCopy.planLabel}
+            </Label>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
+              <span style={{ ...type.figure, fontSize: 38, fontWeight: 700, color: c.primary }}>
+                {PLAN.monthly}
+              </span>
+              <span style={{ fontSize: 13, color: c.tertiary, whiteSpace: 'nowrap' }}>
+                USD {PLAN.monthlyPeriod}
+              </span>
+            </div>
+            <div style={{ ...type.body, color: c.secondary }}>{pricingCopy.planNote}</div>
+            <div style={{ ...type.body, fontSize: 13.5, color: c.tertiary, marginTop: 8 }}>
+              {`Implementación ${PLAN.setup} USD, incluye tu primer mes. Mensualidad desde el segundo mes.`}
+            </div>
           </div>
-          <div style={{ ...type.body, color: c.secondary }}>{pricingCopy.planNote}</div>
-          <div style={{ ...type.body, fontSize: 13.5, color: c.tertiary, marginTop: 8 }}>
-            {`Implementación ${PLAN.setup} USD, incluye tu primer mes. Mensualidad desde el segundo mes.`}
-          </div>
-        </div>
-      </motion.div>
 
-      {/* El único CTA, también acá: el precio informa, la demo convierte. */}
-      <div style={{ marginTop: 32 }}>
-        <DemoCta size="lg" sub={ctaDiagnostic} />
+          {/* El único CTA, también acá: el precio informa, la demo convierte. */}
+          <div style={{ marginTop: 24 }}>
+            <DemoCta size="lg" sub={ctaDiagnostic} />
+          </div>
+        </motion.div>
+
+        {/* Qué incluye */}
+        <motion.ul
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: mo.base, delay: 0.08, ease: mo.ease }}
+          className="flex flex-col"
+          style={{ borderTop: `1px solid ${tok.tint2}` }}
+        >
+          {pricingCopy.includes.map(item => (
+            <li
+              key={item.title}
+              className="flex items-start"
+              style={{ gap: 12, padding: '14px 0', borderBottom: `1px solid ${onDark.lineSoft}` }}
+            >
+              <Check size={15} strokeWidth={2.4} color={tok.good} style={{ flexShrink: 0, marginTop: 3 }} />
+              <span>
+                <span className="block" style={{ ...type.h3, fontSize: 15, color: c.primary }}>
+                  {item.title}
+                </span>
+                <span className="block" style={{ ...type.body, fontSize: 13.5, color: c.secondary, marginTop: 2 }}>
+                  {item.desc}
+                </span>
+              </span>
+            </li>
+          ))}
+        </motion.ul>
       </div>
     </Chapter>
   )

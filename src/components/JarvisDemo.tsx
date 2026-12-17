@@ -65,7 +65,7 @@ export function JarvisDemo() {
     <div
       ref={ref}
       className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-4 lg:gap-5"
-      style={{ marginTop: space.block }}
+      style={{ marginTop: space.chapterBlock }}
     >
       {/* Las preguntas */}
       <div>

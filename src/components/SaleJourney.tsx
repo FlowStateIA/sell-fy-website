@@ -381,7 +381,7 @@ export function SaleJourney() {
     <div
       ref={ref}
       className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] gap-4 lg:gap-5"
-      style={{ marginTop: space.block }}
+      style={{ marginTop: space.chapterBlock }}
     >
       {/* Los pasos */}
       <div

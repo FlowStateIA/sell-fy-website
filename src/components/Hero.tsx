@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion'
 
 import { CTA_LABEL, hero } from '../content/home'
-import { CALENDLY_URL } from '../content/site'
+import { DEMO_URL } from '../content/site'
 import { motion as mo, onDark, space, tok, type } from '../lib/theme'
-import { HeroShots } from './HeroShots'
+import { HeroModules } from './HeroModules'
 import { Button, Pill } from './ui'
 
 /**
@@ -24,7 +24,7 @@ export function Hero() {
       className="relative grain"
       data-tone="light"
       style={{
-        paddingTop: 'clamp(112px, 15vw, 148px)',
+        paddingTop: 'clamp(104px, 12vw, 128px)',
         paddingBottom: 28,
         overflow: 'hidden',
         backgroundColor: tok.page,
@@ -117,7 +117,7 @@ export function Hero() {
           className="flex flex-col items-center"
           style={{ marginTop: 34, gap: 14 }}
         >
-          <Button href={CALENDLY_URL} size="lg">
+          <Button href={DEMO_URL} size="lg">
             {CTA_LABEL}
           </Button>
           <span style={{ fontSize: 13, color: onDark.tertiary, maxWidth: 440 }}>
@@ -125,15 +125,15 @@ export function Hero() {
           </span>
         </motion.div>
 
-        {/* El producto de verdad: capturas reales de la app, en pestañas. */}
+        {/* El producto: un módulo por pestaña, cada uno con su escena animada. */}
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.32, ease: mo.ease }}
           className="w-full"
-          style={{ marginTop: 'clamp(40px, 6vw, 64px)' }}
+          style={{ marginTop: 'clamp(30px, 4.5vw, 48px)' }}
         >
-          <HeroShots />
+          <HeroModules />
         </motion.div>
       </div>
     </section>

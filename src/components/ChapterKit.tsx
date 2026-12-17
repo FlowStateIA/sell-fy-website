@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { motion } from 'framer-motion'
 
-import { CALENDLY_URL } from '../content/site'
+import { DEMO_URL } from '../content/site'
 import { CTA_LABEL } from '../content/home'
 import { color, lightShade, motion as mo, onDark, radius, shade, space, type } from '../lib/theme'
 import { ToneContext, palette, useTone, type Tone } from '../lib/tone'
@@ -44,7 +44,7 @@ export function Chapter({
         data-tone={tone}
         className="relative"
         style={{
-          padding: `${space.section} 0`,
+          padding: `${space.chapter} 0`,
           backgroundColor: light ? lightShade[shadeIndex] : shade[shadeIndex],
           color: c.primary,
           scrollMarginTop: 80,
@@ -123,7 +123,7 @@ export function ChapterGrid({
     <div
       className={`flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-6 px-6 scroll-px-6
                   sm:grid sm:mx-0 sm:px-0 sm:overflow-visible ${colClass} md:gap-4`}
-      style={{ marginTop: space.block }}
+      style={{ marginTop: space.chapterBlock }}
     >
       {items.map((item, i) => {
         const accent = accentLast && i === items.length - 1
@@ -194,7 +194,7 @@ export function DemoCta({
   const c = palette(useTone())
   return (
     <div className={`flex flex-col gap-3 ${center ? 'items-center' : 'items-start'}`}>
-      <Button href={CALENDLY_URL} size={size}>
+      <Button href={DEMO_URL} size={size}>
         {CTA_LABEL}
       </Button>
       {sub && <span style={{ fontSize: 13, color: c.tertiary, maxWidth: 440 }}>{sub}</span>}

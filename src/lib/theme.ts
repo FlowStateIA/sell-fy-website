@@ -169,6 +169,13 @@ export const space = {
   sectionTight: 'clamp(48px, 7vw, 100px)',
   /** Separación entre el encabezado de un capítulo y su pieza. */
   block: 'clamp(36px, 5vw, 60px)',
+  /**
+   * La home es corta a propósito (decisión del dueño, 2026-12-17): estos dos son
+   * los espacios de sus capítulos, más ajustados que `section` y `block`, que
+   * siguen para /demo.
+   */
+  chapter: 'clamp(44px, 6vw, 84px)',
+  chapterBlock: 'clamp(26px, 3.6vw, 40px)',
   gutter: 24,
   maxWidth: 1180,
 } as const

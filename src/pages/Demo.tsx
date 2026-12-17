@@ -18,7 +18,7 @@ import { IntegrationsMarquee } from '../components/IntegrationsMarquee'
 import { SavingsTable } from '../components/SavingsTable'
 import { ReplaceGrid } from '../components/ReplaceGrid'
 import { Button, Label, TwoTone } from '../components/ui'
-import { CALENDLY_URL, COPYRIGHT } from '../content/site'
+import { DEMO_URL, COPYRIGHT } from '../content/site'
 import { CTA_LABEL } from '../content/home'
 import { ctaDiagnostic } from '../content/shared'
 import type { PainIcon } from '../content/demo'
@@ -199,7 +199,7 @@ function DemoHeader() {
           className="hidden sm:block flex-shrink-0"
           style={{ height: 27 }}
         />
-        <Button href={CALENDLY_URL}>{CTA_LABEL}</Button>
+        <Button href={DEMO_URL}>{CTA_LABEL}</Button>
       </div>
     </header>
   )
@@ -346,7 +346,7 @@ function PlanCard() {
       </ul>
 
       <div className="mt-auto" style={{ paddingTop: 28 }}>
-        <Button href={CALENDLY_URL} size="lg" block>
+        <Button href={DEMO_URL} size="lg" block>
           {CTA_LABEL}
         </Button>
         <p

@@ -12,7 +12,7 @@ import { motion as mo, onDark, space, type } from '../lib/theme'
  */
 export function FinalCta() {
   return (
-    <section className="relative grain" style={{ padding: `${space.section} 0`, overflow: 'hidden' }}>
+    <section className="relative grain" style={{ padding: `${space.chapter} 0`, overflow: 'hidden' }}>
       {/* El resplandor vuelve en el cierre: abre y cierra la página igual. */}
       <div
         className="absolute inset-x-0 bottom-0 pointer-events-none"

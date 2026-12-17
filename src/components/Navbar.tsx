@@ -1,5 +1,5 @@
 import { CTA_LABEL, nav } from '../content/home'
-import { APP_URL, CALENDLY_URL } from '../content/site'
+import { APP_URL, DEMO_URL } from '../content/site'
 import { onDark, radius, space } from '../lib/theme'
 import { Button } from './ui'
 
@@ -12,8 +12,7 @@ import { Button } from './ui'
 export function Navbar() {
   const links = [
     { label: nav.modulos, href: '/#modulos' },
-    { label: nav.captacion, href: '/#captacion' },
-    { label: nav.producto, href: '/#producto' },
+    { label: nav.como, href: '/#recorrido' },
     { label: nav.precios, href: '/#precios' },
   ]
 
@@ -70,7 +69,7 @@ export function Navbar() {
           >
             {nav.entrar}
           </a>
-          <Button href={CALENDLY_URL}>{CTA_LABEL}</Button>
+          <Button href={DEMO_URL}>{CTA_LABEL}</Button>
         </div>
       </div>
     </header>

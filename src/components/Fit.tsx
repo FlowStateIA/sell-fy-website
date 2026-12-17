@@ -23,7 +23,7 @@ export function Fit() {
 
   return (
     <Chapter tone="light" eyebrow={fit.eyebrow} title={fit.title}>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4" style={{ marginTop: space.block }}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4" style={{ marginTop: space.chapterBlock }}>
         {columns.map((col, i) => (
           <motion.div
             key={col.title}

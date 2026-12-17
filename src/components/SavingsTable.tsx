@@ -48,7 +48,7 @@ export function SavingsTable() {
         viewport={{ once: true, margin: '-60px' }}
         transition={{ duration: mo.base, ease: mo.ease }}
         className="relative grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_240px]"
-        style={{ marginTop: space.block }}
+        style={{ marginTop: space.chapterBlock }}
       >
         {/* Por separado */}
         <div

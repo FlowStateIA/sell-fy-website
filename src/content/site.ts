@@ -9,11 +9,12 @@
  */
 export const APP_URL = 'https://app.sell-node.com'
 /**
- * ⚠️ La dirección de abajo (Calendly) todavía lleva «sell-fy» en la ruta. No se
- * puede cambiar desde el código: es el nombre de la cuenta en el servicio. Cuando
- * se renombre allá, se actualiza acá; mientras tanto, cambiarla a mano la rompería.
+ * El enlace de TODOS los botones «Agendar demo»: la página de reserva de la
+ * llamada de diagnóstico, hecha con Calend-Fy, el agendador propio de SellNode.
+ * Reemplazó al de Calendly el 2026-12-17. Si cambia, cambia acá y en ningún otro
+ * lado.
  */
-export const CALENDLY_URL = 'https://calendly.com/sell-fy/30min'
+export const DEMO_URL = 'https://app.sell-node.com/r/sellnode-oficial/llamada-diagnostico'
 
 /**
  * Entidad legal, en un solo lugar.
@@ -34,7 +35,7 @@ export const COPYRIGHT = `${LEGAL_ENTITY} — © ${new Date().getFullYear()}`
  * completa.
  *
  * ⚠️ La página ya no enlaza a ningún checkout: todo botón lleva a agendar
- * (CALENDLY_URL) y el cobro se acuerda en la llamada. Los links de Whop se
+ * (DEMO_URL) y el cobro se acuerda en la llamada. Los links de Whop se
  * quitaron el 2026-11-18, así que la página no puede prometer un precio que un
  * checkout cobre distinto.
  */

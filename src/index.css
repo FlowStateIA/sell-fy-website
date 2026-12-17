@@ -293,13 +293,6 @@
     0 1px 2px rgba(18, 20, 21, 0.06),
     0 20px 44px -18px rgba(18, 20, 21, 0.3);
 }
-/* Con texto encima de una imagen oscura el cristal translúcido se vuelve gris y
-   el texto no se lee: esta variante lo deja casi blanco y conserva el filo y el brillo. */
-.liquid-solid {
-  background-image:
-    radial-gradient(120% 110% at 8% 0%, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.7) 50%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.78));
-}
 /* El filo de luz necesita un padre posicionado; si la pieza ya es absoluta o fija, no se toca. */
 .liquid:not(.absolute):not(.fixed) {
   position: relative;
@@ -355,6 +348,14 @@
   }
 }
 
+/* Alto fijo de las escenas animadas del hero (ModuleScenes.tsx). En teléfono es
+   más alto porque el contenido se apila y el aviso ocupa el pie; en escritorio
+   crece un poco con el ancho. Fijo, no automático: así la página no salta cuando
+   las pestañas avanzan solas. */
+.scene-h { height: 550px; }
+@media (min-width: 640px) {
+  .scene-h { height: clamp(440px, 38vw, 478px); }
+}
 /* Cuadro de las capturas: 16:9 en escritorio. En teléfono se muestra la vista de teléfono de la app (430×680), vertical. */
 .shot-cuadro { aspect-ratio: 16 / 9; }
 @media (max-width: 639px) {
@@ -366,8 +367,8 @@
   .demo-tab { gap: 6px; padding: 10px 13px; }
   .demo-tab[aria-selected='false'] .demo-tab-label { display: none; }
 }
-/* El aviso se asoma arriba a la derecha, bajo la campana, como una notificación; más chico en móvil. */
-.shot-cuadro .sale-toast { top: 14px !important; right: 14px !important; }
+/* El aviso se asoma abajo a la derecha, donde las escenas tienen espacio libre, como una notificación; más chico en móvil. */
+.shot-cuadro .sale-toast { top: auto !important; bottom: 14px; right: 14px !important; }
 @media (max-width: 639px) {
   /* Abajo, para no tapar el título de la pantalla. */
   .shot-cuadro .sale-toast { top: auto !important; bottom: 10px; right: 10px !important; left: 10px; max-width: none !important; zoom: 0.85; }

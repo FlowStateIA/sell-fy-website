@@ -1,25 +1,90 @@
 /**
- * Datos de los paneles dibujados de los módulos de captación (anuncios,
- * webinars, formularios y Calend-Fy), mientras no haya capturas de la app.
+ * Datos de las escenas animadas del hero (una por módulo): Agendas, CRM alto
+ * ticket, Webinars, Anuncios y Finanzas. Son vistas dibujadas con código, no
+ * capturas, y van marcadas como ejemplo.
  *
- * ⚠️ Cuadran con el resto de la página, como pide la guía de marca para los
- * datos de demostración (mismo período, misma operación, «Academia Norte»):
- *   - El embudo Webinar del recorrido y de Jarvis tiene 11 ventas y $24,900
- *     cobrados. Acá son las mismas 11 ventas y los mismos $24,900, repartidos
- *     por anuncio, y el lanzamiento es ese mismo embudo.
- *   - Inversión 5.000 → 1.042 registros → CPL 4,80 → 316 calificados.
- *   - Carla P. (la venta del recorrido) llegó del anuncio «Escalar sin caos».
+ * ⚠️ Cuadran entre sí y con el resto de la página, como pide la guía de marca
+ * para los datos de demostración (mismo período, misma operación, nombres
+ * inventados):
+ *   - Vendido 84.500 = Cobrado 52.300 + Por cobrar 32.200 (igual que la demo de
+ *     Jarvis y el recorrido de una venta).
+ *   - El embudo Webinar tiene 11 ventas y $24,900 cobrados; la inversión es
+ *     $5,000, así que cada dólar invertido devolvió $4.98 (24.900 ÷ 5.000).
+ *   - Esas 11 ventas son las de los anuncios: 5 + 4 + 1 + 0 + 1 sin anuncio.
+ *   - Finanzas: Entradas 52.300 − Salidas 18.900 = Neto 33.400. La pauta de
+ *     $5,000 es la misma de Anuncios y Webinars.
+ *   - Carla P. (la venta del recorrido) llegó del anuncio «Escalar sin caos» y
+ *     le tocó a Laura M.
  * Si cambias una cifra, cambia las que dependen de ella.
  *
- * Todos los nombres son inventados. Nunca poner datos de un cliente real.
+ * Los nombres de las pestañas y los rótulos son los de la app (Finanzas:
+ * Resumen, Movimientos, Gastos, Nómina, Membresías; «Entradas · caja real»,
+ * «Salidas», «Neto»).
  */
 
 export const periodLabel = '1 al 14 de nov'
 
+/** Agendas: el link de reserva que ve el lead y el reparto entre closers. */
+export const agendaScene = {
+  title: 'Calend-Fy',
+  subtitle: 'Reparto equitativo',
+  leadLabel: 'Así lo ve tu lead',
+  event: 'Llamada de diagnóstico',
+  eventMeta: '45 min · Google Meet',
+  days: [
+    { dow: 'Jue', n: 17 },
+    { dow: 'Vie', n: 18 },
+    { dow: 'Lun', n: 21 },
+    { dow: 'Mar', n: 22 },
+  ],
+  selectedDay: 1,
+  slots: ['8:00 a. m.', '8:45 a. m.', '9:30 a. m.', '10:15 a. m.', '11:00 a. m.'],
+  selectedSlot: 3,
+  confirm: 'Confirmar',
+  confirmed: 'Agendada',
+  assignLabel: 'Llamadas de la semana por closer',
+  closers: [
+    { name: 'Laura M.', value: 12 },
+    { name: 'Andrés R.', value: 14 },
+    { name: 'Camila T.', value: 14 },
+  ],
+  /** Quien lleva menos recibe la llamada: Laura M. */
+  winner: 0,
+  why: 'Por qué le tocó: es quien lleva menos llamadas esta semana.',
+  notices: ['Confirmación por WhatsApp y correo', 'Recordatorio 24 h y 1 h antes'],
+}
+
+/** CRM alto ticket: una venta en cuotas y cómo suma en el período. */
+export const crmScene = {
+  title: 'Ventas y cobros',
+  saleLabel: 'Venta registrada',
+  lead: 'Carla P.',
+  offer: 'Mentoría 12 semanas',
+  amount: 3000,
+  installments: [
+    { label: 'Cuota 1', amount: 1000, paid: true },
+    { label: 'Cuota 2', amount: 800, paid: true },
+    { label: 'Cuota 3', amount: 1200, paid: false },
+  ],
+  collected: 1800,
+  commission: 'Comisión de Laura M.: $180 liberada de $300',
+  kpis: [
+    { label: 'Vendido', value: 84500 },
+    { label: 'Cobrado', value: 52300, good: true },
+    { label: 'Por cobrar', value: 32200 },
+  ],
+  closeRate: { value: 25, note: '24 ventas sobre 96 llamadas realizadas' },
+  rankingLabel: 'Ranking de closers',
+  ranking: [
+    { name: 'Laura M.', value: 19800 },
+    { name: 'Andrés R.', value: 14600 },
+    { name: 'Camila T.', value: 11200 },
+  ],
+}
+
 /** Anuncios y tracking: la tabla de anuncios, medida por registros y por cobro. */
 export const adsPanel = {
   title: 'Anuncios',
-  url: 'app.sell-node.com/atribucion/anuncios',
   measureLabel: 'Medir por',
   measures: ['Ventas', 'Registros'],
   headers: ['Anuncio', 'Inversión', 'Registros', 'CPL', 'Calificados', 'Ventas', 'Cobrado'],
@@ -38,14 +103,13 @@ export const adsPanel = {
 /** Webinars: el tablero del lanzamiento, de la captación a la venta. */
 export const webinarPanel = {
   title: 'Lanzamiento noviembre',
-  url: 'app.sell-node.com/marketing/webinars',
   tabs: ['Resumen', 'Tablero', 'Plan', 'Informe'],
   activeTab: 'Tablero',
   kpis: [
-    { label: 'Inversión', value: '$5,000', note: '83% del presupuesto' },
-    { label: 'Registros', value: '1,042', note: 'de 1,019 personas' },
-    { label: 'CPL', value: '$4.80', note: 'objetivo $5.00', good: true },
-    { label: 'Calificados', value: '316', note: '30% · $15.82 c/u' },
+    { label: 'Inversión', value: 5000, note: '83% del presupuesto' },
+    { label: 'Registros', value: 1042, note: 'de 1,019 personas' },
+    { label: 'CPL', value: 4.8, note: 'objetivo $5.00', good: true, decimals: 2 },
+    { label: 'Calificados', value: 316, note: '30% · $15.82 c/u' },
   ],
   journeyLabel: 'Del registro a la venta',
   journey: [
@@ -57,49 +121,30 @@ export const webinarPanel = {
   ],
   salesLabel: 'Ventas del lanzamiento',
   sales: [
-    { label: 'Vendido', value: '$33,000' },
-    { label: 'Cobrado', value: '$24,900' },
-    { label: 'Cobrado por cada dólar invertido', value: '$4.98' },
+    { label: 'Vendido', value: 33000 },
+    { label: 'Cobrado', value: 24900, good: true },
+    { label: 'Cobrado por cada dólar invertido', value: 4.98, decimals: 2 },
   ],
 }
 
-/** Formularios: un registro, con su anuncio, su nivel y lo que se le avisó a Meta. */
-export const formPanel = {
-  title: 'Respuesta del formulario',
-  url: 'app.sell-node.com/marketing/formularios',
-  person: 'Carla P.',
-  when: 'Se registró el 3 de nov · 8:12 p. m.',
-  origin: [
-    { label: 'Anuncio', value: 'Escalar sin caos · Video 03' },
-    { label: 'Página', value: 'Escalar sin caos' },
+/** Finanzas: el Resumen de caja del período. */
+export const financeScene = {
+  title: 'Finanzas',
+  tabs: ['Resumen', 'Movimientos', 'Gastos', 'Nómina', 'Membresías'],
+  activeTab: 'Resumen',
+  kpis: [
+    { label: 'Entradas · caja real', value: 52300 },
+    { label: 'Salidas', value: 18900 },
+    { label: 'Neto', value: 33400, good: true },
   ],
-  levelLabel: 'Calificación',
-  level: 'Calificado',
-  levelNote: '82 puntos: factura más de USD 10.000 al mes y tiene equipo',
-  stepsLabel: 'Lo que pasó después',
-  steps: [
-    { label: 'Terminó la encuesta', done: true },
-    { label: 'Entró al grupo de WhatsApp', done: true },
-    { label: 'Agendó una llamada', done: true },
+  outLabel: '¿En qué se fue la plata?',
+  outs: [
+    { label: 'Nómina', value: 9800 },
+    { label: 'Pauta de Meta', value: 5000 },
+    { label: 'Comisiones', value: 4100 },
   ],
-  metaLabel: 'Avisado a Meta',
-  metaEvents: ['Registro', 'Calificado', 'Agenda', 'Compra'],
-}
-
-/** Calend-Fy: los tipos de evento y el reparto entre closers. */
-export const calendarPanel = {
-  title: 'Calend-Fy',
-  url: 'app.sell-node.com/calenfy',
-  eventsLabel: 'Tipos de evento',
-  events: [
-    { name: 'Llamada de diagnóstico', meta: '45 min · Google Meet · embudo Webinar', tag: 'En equipo · equitativo' },
-    { name: 'Llamada de seguimiento', meta: '30 min · Google Meet', tag: 'Individual' },
-    { name: 'Diagnóstico VIP', meta: '60 min · Google Meet · tope 3 al día', tag: 'En equipo · disponibilidad' },
-  ],
-  assignLabel: 'Reparto equitativo de esta semana',
-  assign: [
-    { name: 'Laura M.', value: 14 },
-    { name: 'Julián S.', value: 13 },
-    { name: 'Andrés R.', value: 13 },
-  ],
+  projLabel: 'Proyección de caja',
+  projNote: 'próximos 30 días',
+  /** Caja al inicio de cada semana; la última es la del día 30. */
+  proj: [33400, 36100, 38200, 37600, 40100, 41800],
 }

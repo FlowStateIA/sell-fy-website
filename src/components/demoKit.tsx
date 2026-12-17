@@ -117,7 +117,7 @@ export function SaleToast({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -8, scale: 0.98 }}
       transition={{ duration: 0.4, ease: mo.ease }}
-      className="glass flex items-start sale-toast"
+      className="liquid flex items-start sale-toast"
       aria-live="polite"
       style={{
         position: 'absolute',
@@ -127,9 +127,6 @@ export function SaleToast({
         gap: 12,
         padding: '12px 14px',
         borderRadius: radius.md,
-        backgroundColor: 'rgba(24,26,28,0.92)',
-        backdropFilter: 'blur(14px)',
-        boxShadow: '0 24px 50px -18px rgba(0,0,0,0.9)',
       }}
     >
       <span
@@ -158,7 +155,7 @@ export function SaleToast({
       {amount && (
         <span
           className="flex-shrink-0"
-          style={{ ...type.figure, fontSize: 13, fontWeight: 700, color: color.sage, marginTop: 1 }}
+          style={{ ...type.figure, fontSize: 13, fontWeight: 700, color: tok.good, marginTop: 1 }}
         >
           {amount}
         </span>
@@ -260,62 +257,6 @@ export function DemoTabBar<Id extends string>({
         >
           {playing ? <Pause size={13} strokeWidth={2.2} /> : <Play size={13} strokeWidth={2.2} />}
         </button>
-      </div>
-    </div>
-  )
-}
-
-/**
- * Una captura real de la app dentro de la ventana de la marca. En escritorio es
- * 16:9; en teléfono se cambia por la vista de teléfono de la app (ver .shot-cuadro en index.css). `children` se
- * pinta encima de la imagen: el aviso que «acaba de pasar».
- */
-export function ShotWindow({
-  src,
-  srcMovil,
-  alt,
-  url,
-  badge,
-  priority = false,
-  children,
-}: {
-  src: string
-  /** La misma pantalla vista en teléfono (la app es responsive): vertical y con letra legible. */
-  srcMovil: string
-  alt: string
-  url: string
-  badge: string
-  /** El hero carga la imagen ya; las de más abajo, al acercarse. */
-  priority?: boolean
-  children?: ReactNode
-}) {
-  return (
-    <div className="bezel" style={{ borderRadius: radius.xl }}>
-      {/* La ventana es siempre del tono de la app que muestra. Las capturas que
-          hay hoy son de la app oscura, así que la ventana es oscura aunque la
-          sección sea marfil. Cuando lleguen las capturas en blanco: data-tone="light". */}
-      <div
-        className="relative overflow-hidden text-left"
-        data-tone="dark"
-        style={{ borderRadius: 16, backgroundColor: color.surface }}
-      >
-        <WindowChrome url={url} badge={badge} />
-        <div className="relative shot-cuadro" style={{ backgroundColor: '#0B0C0D' }}>
-          <picture>
-            <source media="(max-width: 639px)" srcSet={srcMovil} />
-            <img
-              src={src}
-              alt={alt}
-              width={2200}
-              height={1238}
-              loading={priority ? 'eager' : 'lazy'}
-              decoding="async"
-              className="block w-full h-full"
-              style={{ objectFit: 'cover', objectPosition: 'top' }}
-            />
-          </picture>
-          {children}
-        </div>
       </div>
     </div>
   )
