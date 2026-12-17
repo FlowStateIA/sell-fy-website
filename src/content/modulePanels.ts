@@ -11,7 +11,7 @@
  *   - El embudo Webinar tiene 11 ventas y $24,900 cobrados; la inversión es
  *     $5,000, así que cada dólar invertido devolvió $4.98 (24.900 ÷ 5.000).
  *   - Esas 11 ventas son las de los anuncios: 5 + 4 + 1 + 0 + 1 sin anuncio.
- *   - Finanzas: Entradas 52.300 − Salidas 18.900 = Neto 33.400. La pauta de
+ *   - Finanzas: Entradas 52.300 − Salidas 18.900 = Utilidad neta 33.400. La pauta de
  *     $5,000 es la misma de Anuncios y Webinars.
  *   - Carla P. (la venta del recorrido) llegó del anuncio «Escalar sin caos» y
  *     le tocó a Laura M.
@@ -19,7 +19,7 @@
  *
  * Los nombres de las pestañas y los rótulos son los de la app (Finanzas:
  * Resumen, Movimientos, Gastos, Nómina, Membresías; «Entradas · caja real»,
- * «Salidas», «Neto»).
+ * «Salidas», «Utilidad neta»).
  */
 
 export const periodLabel = '1 al 14 de nov'
@@ -135,7 +135,7 @@ export const financeScene = {
   kpis: [
     { label: 'Entradas · caja real', value: 52300 },
     { label: 'Salidas', value: 18900 },
-    { label: 'Neto', value: 33400, good: true },
+    { label: 'Utilidad neta', value: 33400, good: true },
   ],
   outLabel: '¿En qué se fue la plata?',
   outs: [
