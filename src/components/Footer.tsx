@@ -1,13 +1,17 @@
 import logoImg from '../assets/sellnode-logo-inversa.svg'
 import { APP_URL, COPYRIGHT } from '../content/site'
 import { nav } from '../content/home'
+import { modulePages } from '../content/modulePages'
 import { onDark, space, type } from '../lib/theme'
 
 /**
  * Pie. Lleva el descriptor de marca junto a la firma: es el último sitio donde
  * alguien que llegó por una búsqueda confirma qué es esto. «Entrar» también
- * vive acá porque en móvil el nav no lo muestra.
+ * vive acá porque en móvil el nav no lo muestra. Arriba van las páginas por
+ * área; abajo, lo legal.
  */
+const product = modulePages.map(p => ({ label: p.navLabel, href: p.path }))
+
 const links = [
   { label: nav.entrar, href: APP_URL },
   { label: 'Política de Privacidad', href: '/privacidad' },
@@ -30,18 +34,32 @@ export function Footer() {
           <div style={{ fontSize: 12, color: onDark.faint, marginTop: 10 }}>{COPYRIGHT}</div>
         </div>
 
-        <nav className="flex flex-wrap items-center" style={{ gap: 22 }}>
-          {links.map(link => (
-            <a
-              key={link.href}
-              href={link.href}
-              style={{ fontSize: 13, color: onDark.tertiary }}
-              className="hover:!text-[#F6F5F0] transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
+        <div className="flex flex-col md:items-end" style={{ gap: 14 }}>
+          <nav className="flex flex-wrap items-center" style={{ gap: '10px 22px' }} aria-label="Producto">
+            {product.map(link => (
+              <a
+                key={link.href}
+                href={link.href}
+                style={{ fontSize: 13.5, color: onDark.secondary }}
+                className="hover:!text-[#F6F5F0] transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+          <nav className="flex flex-wrap items-center" style={{ gap: '10px 22px' }} aria-label="Legal y acceso">
+            {links.map(link => (
+              <a
+                key={link.href}
+                href={link.href}
+                style={{ fontSize: 13, color: onDark.tertiary }}
+                className="hover:!text-[#F6F5F0] transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </div>
       </div>
     </footer>
   )

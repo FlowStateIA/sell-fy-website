@@ -16,6 +16,9 @@ import { ModuleScene, ModuleWindow } from './ModuleScenes'
  *   movimiento: ve la primera escena ya armada y las pestañas a mano.
  * · Al elegir una pestaña, deja de avanzar.
  * · La ventana no cambia de tamaño entre pestañas, así que la página no salta.
+ *
+ * Las páginas por área la usan con `ids`: solo las vistas de esa área, en ese
+ * orden. Con una sola vista no hay pestañas ni avance.
  */
 
 const ICONS: Record<HeroModuleId, LucideIcon> = {
@@ -31,25 +34,40 @@ const AUTOPLAY_MS = 9000
 /** Cuánto se queda el aviso en pantalla. */
 const TOAST_MS = 3400
 
-export function HeroModules() {
+type Tab = (typeof heroModules.tabs)[number]
+
+export function HeroModules({
+  ids,
+  caption = heroModules.caption,
+  layoutId = 'hero-tab',
+}: {
+  /** Qué vistas mostrar y en qué orden. Sin esto, las cinco de la home. */
+  ids?: readonly HeroModuleId[]
+  caption?: string
+  /** Distinto por cada barra de pestañas que haya en pantalla. */
+  layoutId?: string
+}) {
   const reduceMotion = useReducedMotion()
   const marco = useRef<HTMLDivElement>(null)
   const visible = useInView(marco, { amount: 0.4 })
-  const [active, setActive] = useState<HeroModuleId>(heroModules.tabs[0].id)
+  const tabs: readonly Tab[] = ids
+    ? ids.map(id => heroModules.tabs.find(t => t.id === id)).filter((t): t is Tab => Boolean(t))
+    : heroModules.tabs
+  const [active, setActive] = useState<HeroModuleId>(tabs[0].id)
   const [playing, setPlaying] = useState(!reduceMotion)
   const [toastVisible, setToastVisible] = useState(false)
 
-  const index = heroModules.tabs.findIndex(t => t.id === active)
-  const tab = heroModules.tabs[index]
+  const index = tabs.findIndex(t => t.id === active)
+  const tab = tabs[index]
+  const count = tabs.length
+  const nextId = tabs[(index + 1) % count].id
   const avisoVisible = reduceMotion || toastVisible
 
   useEffect(() => {
-    if (!playing || !visible) return
-    const id = setTimeout(() => {
-      setActive(heroModules.tabs[(index + 1) % heroModules.tabs.length].id)
-    }, AUTOPLAY_MS)
+    if (!playing || !visible || count < 2) return
+    const id = setTimeout(() => setActive(nextId), AUTOPLAY_MS)
     return () => clearTimeout(id)
-  }, [playing, visible, index])
+  }, [playing, visible, count, nextId])
 
   // El aviso entra en el momento de la escena que lo causa y se va solo. Con
   // menos movimiento queda fijo.
@@ -66,20 +84,22 @@ export function HeroModules() {
 
   return (
     <div ref={marco}>
-      <DemoTabBar
-        tabs={heroModules.tabs}
-        icons={ICONS}
-        active={active}
-        playing={playing}
-        onSelect={id => {
-          setActive(id)
-          setPlaying(false)
-        }}
-        onTogglePlay={() => setPlaying(p => !p)}
-        layoutId="hero-tab"
-        pauseLabel="Pausar"
-        playLabel="Reanudar"
-      />
+      {count > 1 && (
+        <DemoTabBar
+          tabs={tabs}
+          icons={ICONS}
+          active={active}
+          playing={playing}
+          onSelect={id => {
+            setActive(id)
+            setPlaying(false)
+          }}
+          onTogglePlay={() => setPlaying(p => !p)}
+          layoutId={layoutId}
+          pauseLabel="Pausar"
+          playLabel="Reanudar"
+        />
+      )}
 
       <ModuleWindow
         url={tab.url}
@@ -101,7 +121,7 @@ export function HeroModules() {
       </ModuleWindow>
 
       <p style={{ marginTop: 18, fontSize: 14, color: onDark.secondary, textAlign: 'center' }}>{tab.blurb}</p>
-      <p style={{ marginTop: 6, fontSize: 12.5, color: onDark.faint, textAlign: 'center' }}>{heroModules.caption}</p>
+      <p style={{ marginTop: 6, fontSize: 12.5, color: onDark.faint, textAlign: 'center' }}>{caption}</p>
     </div>
   )
 }

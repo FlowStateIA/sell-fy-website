@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 
 import { modulesOverview, moduleDetails, type ModuleDetail, type ModuleIcon } from '../content/home'
+import { moduleHref, modulePageCopy } from '../content/modulePages'
 import { motion as mo, onDark, radius, space, tok, type } from '../lib/theme'
 import { Chapter } from './ChapterKit'
 import { Label } from './ui'
@@ -25,8 +26,9 @@ import { Label } from './ui'
 /**
  * El negocio entero en una pantalla: los módulos de SellNode agrupados por
  * etapa, de izquierda a derecha como el logo (origen → resultado). Cada bloque
- * con detalle se abre en un panel lateral con lo que hace por dentro. Así la
- * página no necesita una sección larga por módulo.
+ * con detalle se abre en un panel lateral con lo que hace por dentro, y el panel
+ * enlaza a la página de su área, donde está todo. Así la home no necesita una
+ * sección larga por módulo.
  */
 
 const ICONS: Record<ModuleIcon, LucideIcon> = {
@@ -51,6 +53,7 @@ type Open = { name: string; details: ModuleDetail[] }
  * se posiciona respecto de ese elemento y no de la ventana.
  */
 function DetailPanel({ open, onClose }: { open: Open; onClose: () => void }) {
+  const page = moduleHref(open.name)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -130,6 +133,17 @@ function DetailPanel({ open, onClose }: { open: Open; onClose: () => void }) {
             </div>
           </section>
         ))}
+
+        {page && (
+          <a
+            href={page.href}
+            className="btn-ghost group flex items-center justify-between"
+            style={{ marginTop: 32, padding: '14px 16px', borderRadius: radius.md, fontSize: 14, fontWeight: 700, color: onDark.primary }}
+          >
+            {modulePageCopy.panelLink.replace('{page}', page.label)}
+            <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+          </a>
+        )}
       </motion.div>
     </div>,
     document.body,
@@ -163,6 +177,7 @@ export function ModulesOverview() {
               {stage.modules.map(m => {
                 const Icon = ICONS[m.icon]
                 const details = (m.details ?? []).map(l => moduleDetails[l]).filter(Boolean)
+                const link = moduleHref(m.name)
                 const clickable = details.length > 0
                 const inner = (
                   <>
@@ -202,7 +217,7 @@ export function ModulesOverview() {
                         {m.body}
                       </span>
                     </span>
-                    {clickable && (
+                    {(clickable || link) && (
                       <span
                         aria-hidden="true"
                         className="transition-transform group-hover:translate-x-0.5"
@@ -225,6 +240,16 @@ export function ModulesOverview() {
                   >
                     {inner}
                   </button>
+                ) : link ? (
+                  // Sin panel de detalle, pero con página: el bloque es el enlace.
+                  <a
+                    key={m.name}
+                    href={link.href}
+                    className="glass group flex items-start hover:!border-[color:var(--fg-4)] transition-colors"
+                    style={box}
+                  >
+                    {inner}
+                  </a>
                 ) : (
                   <div key={m.name} className="glass flex items-start" style={box}>
                     {inner}

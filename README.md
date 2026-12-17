@@ -20,6 +20,13 @@ Sitio web de marketing para Sell-Fy, construido con React, TypeScript y Vite.
 - **Efectos**: liquid glass en la barra, el hero y los avisos (`.liquid`); papel sobre marfil, vidrio sobre tinta
 - **Language**: Spanish
 
+## 🗺️ Páginas
+
+- `/` — home (corta: un capítulo por idea)
+- `/ventas-high-ticket`, `/webinars`, `/atribucion`, `/finanzas` — una página por área del producto. Salen de una sola plantilla (`src/pages/ModulePage.tsx`) y de `src/content/modulePages.ts`; el detalle de cada módulo es el de `moduleDetails` en `src/content/home.ts`
+- `/demo` — landing del embudo de pauta
+- `/privacidad`, `/terminos`, `/soporte`, `/zoom`, `/politica-modelo` — legales y soporte
+
 ## 📦 Installation
 
 ```bash
