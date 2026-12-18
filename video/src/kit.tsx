@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { AbsoluteFill, Easing, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import { AbsoluteFill, Audio, Easing, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 
 import { C, FONT, H, W } from './theme'
 
@@ -65,26 +65,76 @@ export function Pop({ from, out, children, style, dist, scale }: { from: number;
 }
 
 /**
- * Texto que aparece palabra por palabra, cada una cuando la voz la dice.
- * `red`: palabras (normalizadas) que van en rojo. `clean`: quita la puntuación
- * final. `cap`: pone en mayúscula la primera letra.
+ * Texto que aparece palabra por palabra, cada una cuando la voz la dice: entra
+ * grande y borrosa y se asienta de golpe.
+ *  · `red`: palabras (normalizadas) en rojo.
+ *  · `mark`: palabras dentro de un marcador rojo que se despliega; las que van
+ *    seguidas comparten un solo marcador.
+ *  · `labels`: el texto que se muestra por cada palabra, si no es el de la voz
+ *    (para agregar «¿» o cambiar la puntuación).
+ *  · `ghost`: las palabras aún no dichas ya están en su sitio, apenas visibles,
+ *    y se encienden al decirse. Sirve para que el cuadro esté compuesto desde
+ *    el principio.
+ *  · `align`: 'left' para titulares en la retícula; centrado por defecto.
+ *  · `out`: cuadro en que el texto sale (5 cuadros, hacia arriba).
+ *  · `clean`: quita la puntuación final. `cap`: mayúscula inicial.
  */
-export function Say({ words, style, red = [], clean, dim, cap }: { words: Word[]; style?: CSSProperties; red?: string[]; clean?: boolean; dim?: number; cap?: boolean }) {
+export function Say({ words, style, red = [], mark = [], labels, clean, dim, cap, ghost, align = 'center', out }: { words: Word[]; style?: CSSProperties; red?: string[]; mark?: string[]; labels?: string[]; clean?: boolean; dim?: number; cap?: boolean; ghost?: boolean; align?: 'left' | 'center'; out?: number }) {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   const reds = red.map(norm)
+  const marks = mark.map(norm)
+  const gone = out === undefined ? 0 : interpolate(frame, [out, out + 5], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) })
+  const dimmed = dim === undefined ? 1 : interpolate(frame, [dim, dim + 10], [1, 0.28], clamp)
+
+  const word = (w: Word, i: number, marked: boolean) => {
+    const t0 = Math.round(w.start * fps) - 2
+    const p = spring({ frame: frame - t0, fps, config: { damping: 13, mass: 0.45 } })
+    const blur = ghost ? 0 : interpolate(frame, [t0, t0 + 5], [10, 0], clamp)
+    const raw = labels?.[i] ?? (clean && i === words.length - 1 ? w.text.replace(/[,:.]+$/, '') : clean ? w.text.replace(/[:]+$/, '') : w.text)
+    const text = cap && i === 0 ? raw.charAt(0).toUpperCase() + raw.slice(1) : raw
+    const lit = Math.min(1, p * 1.6)
+    return (
+      <span key={i} style={{ position: 'relative', display: 'inline-block', opacity: ghost ? 0.16 + 0.84 * lit : lit, transform: ghost ? `scale(${frame < t0 ? 1 : 1.18 - Math.min(1, p) * 0.18})` : `translateY(${(1 - p) * 0.4}em) scale(${1.32 - p * 0.32})`, filter: blur > 0.05 ? `blur(${blur}px)` : undefined, color: marked ? '#fff' : reds.includes(norm(w.text)) ? C.red : undefined }}>
+        {text}
+      </span>
+    )
+  }
+
+  // Las palabras marcadas que van seguidas forman un grupo con un solo marcador.
+  const groups: { marked: boolean; items: { w: Word; i: number }[] }[] = []
+  words.forEach((w, i) => {
+    const marked = marks.includes(norm(w.text))
+    const last = groups[groups.length - 1]
+    if (marked && last?.marked) last.items.push({ w, i })
+    else groups.push({ marked, items: [{ w, i }] })
+  })
+
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 0.26em', ...style, opacity: dim === undefined ? 1 : interpolate(frame, [dim, dim + 10], [1, 0.28], clamp) }}>
-      {words.map((w, i) => {
-        const p = spring({ frame: frame - Math.round(w.start * fps) + 2, fps, config: { damping: 15, mass: 0.5 } })
-        const raw = clean && i === words.length - 1 ? w.text.replace(/[,:.]+$/, '') : clean ? w.text.replace(/[:]+$/, '') : w.text
-        const text = cap && i === 0 ? raw.charAt(0).toUpperCase() + raw.slice(1) : raw
+    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: align === 'left' ? 'flex-start' : 'center', gap: '0 0.26em', ...style, opacity: dimmed * (1 - gone), transform: gone > 0 ? `translateY(${-gone * 50}px)` : undefined }}>
+      {groups.map((g, k) => {
+        if (!g.marked) return word(g.items[0].w, g.items[0].i, false)
+        const t0 = Math.round(g.items[0].w.start * fps)
+        const sweep = interpolate(frame, [t0, t0 + 7], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) })
         return (
-          <span key={i} style={{ display: 'inline-block', opacity: Math.min(1, p * 1.5), transform: `translateY(${(1 - p) * 0.45}em)`, color: reds.includes(norm(w.text)) ? C.red : undefined }}>
-            {text}
+          <span key={`g${k}`} style={{ position: 'relative', display: 'inline-flex', gap: '0 0.26em', padding: '0 0.16em' }}>
+            <span style={{ position: 'absolute', inset: '0.06em 0 0.02em', backgroundColor: C.red, borderRadius: '0.14em', transformOrigin: 'left', transform: `scaleX(${sweep}) rotate(-1.2deg)` }} />
+            {g.items.map(it => word(it.w, it.i, true))}
           </span>
         )
       })}
+    </div>
+  )
+}
+
+/** Texto (o lo que sea) que sube desde detrás de una línea, como por una ranura. */
+export function MaskUp({ from, out, children, style }: { from: number; out?: number; children: ReactNode; style?: CSSProperties }) {
+  const frame = useCurrentFrame()
+  const p = interpolate(frame, [from, from + 8], [0, 1], { ...clamp, easing: Easing.out(Easing.exp) })
+  const gone = out === undefined ? 0 : interpolate(frame, [out, out + 6], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) })
+  return (
+    <div style={{ overflow: 'hidden', ...style }}>
+      <div style={{ transform: `translateY(${(1 - p) * 105 - gone * 110}%)` }}>{children}</div>
     </div>
   )
 }
@@ -104,22 +154,50 @@ export function Backdrop({ tone, children, style }: { tone: 'ivory' | 'black'; c
 }
 
 /** Una escena que entra en `from` con un pequeño empuje y dura hasta `to`. */
-export function Scene({ from, to, children }: { from: number; to: number; children: ReactNode }) {
+export function Scene({ from, to, cut, children }: { from: number; to: number; cut?: boolean; children: ReactNode }) {
   const frame = useCurrentFrame()
   if (frame < from || frame >= to) return null
-  const p = interpolate(frame, [from, from + 9], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) })
-  return <AbsoluteFill style={{ opacity: p, transform: `scale(${1.035 - p * 0.035})` }}>{children}</AbsoluteFill>
+  // Con `cut` entra completa desde su primer cuadro: para cortes que tapa otra cosa.
+  const p = cut ? 1 : interpolate(frame, [from, from + 9], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) })
+  // Empuje lento de cámara durante toda la escena: de 1 a 1,05.
+  const push = (0.05 * Math.max(0, frame - from)) / Math.max(1, Math.min(to - from, 600))
+  return <AbsoluteFill style={{ opacity: p, transform: `scale(${1.035 - p * 0.035 + push})` }}>{children}</AbsoluteFill>
+}
+
+/**
+ * Transición: lo que envuelve se destapa de izquierda a derecha alrededor del
+ * cuadro `at`, con una barra roja en el borde. Nunca tapa todo el cuadro.
+ */
+export function Reveal({ at, children }: { at: number; children: ReactNode }) {
+  const frame = useCurrentFrame()
+  const x = interpolate(frame, [at - 5, at + 6], [0, 100], { ...clamp, easing: Easing.inOut(Easing.cubic) })
+  if (frame < at - 5) return null
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ clipPath: `inset(0 ${100 - x}% 0 0)` }}>{children}</AbsoluteFill>
+      {x < 100 && <div style={{ position: 'absolute', top: 0, bottom: 0, left: `${x}%`, width: 26, marginLeft: -13, backgroundColor: C.red }} />}
+      <Sfx at={at - 5} name="whoosh" volume={0.18} />
+    </AbsoluteFill>
+  )
 }
 
 /** Barrido rojo que cruza la pantalla y tapa el corte en el cuadro `at`. */
 export function Wipe({ at }: { at: number }) {
+  return (
+    <>
+      <Sfx at={at - 8} name="whoosh" volume={0.22} />
+      <WipeBar at={at} />
+    </>
+  )
+}
+
+function WipeBar({ at }: { at: number }) {
   const frame = useCurrentFrame()
   const t = frame - at
   if (t < -9 || t > 10) return null
-  const x = interpolate(t, [-9, 0, 10], [-105, 0, 105], { easing: Easing.inOut(Easing.cubic) })
-  return (
-    <AbsoluteFill style={{ transform: `translateX(${x}%)`, backgroundColor: C.red }} />
-  )
+  // Una sola pasada, sin frenar: la barra mide 140 % y tapa el corte dos o tres cuadros.
+  const x = interpolate(t, [-9, 10], [-140, 140], { easing: Easing.inOut(Easing.cubic) })
+  return <AbsoluteFill style={{ left: '-20%', width: '140%', transform: `translateX(${x / 1.4}%)`, backgroundColor: C.red }} />
 }
 
 /** Número que cuenta hasta `to` a partir del cuadro `from`. */
@@ -227,6 +305,50 @@ export function Caption({ from, to, label, value, side = 'left', top, big }: { f
       <div style={{ fontSize: 25, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: C.red }}>{label}</div>
       <div style={{ fontSize: big ? 96 : 54, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1, marginTop: 4 }}>{value}</div>
     </div>
+  )
+}
+
+/* ─────────────── Golpes: sonido, sacudida y destello ─────────────── */
+
+/** Efecto de sonido en el cuadro `at`: whoosh, pop, impact, ding o click. */
+export function Sfx({ at, name, volume = 0.3, pitch }: { at: number; name: 'whoosh' | 'pop' | 'impact' | 'ding' | 'click' | 'riser'; volume?: number; pitch?: number }) {
+  return (
+    <Sequence from={Math.max(0, at)} durationInFrames={50} layout="none">
+      <Audio src={staticFile(`audio/sfx-${name}.mp3`)} volume={volume} toneFrequency={pitch} />
+    </Sequence>
+  )
+}
+
+/**
+ * Envuelve una escena y la sacude un instante en cada cuadro de `hits`, con un
+ * destello y un golpe grave. Para las frases que tienen que pegar.
+ */
+export function Impact({ hits = [], soft = [], strong = [], punches = [], children, sound = true, tone = 'black' }: { hits?: number[]; soft?: number[]; strong?: number[]; punches?: number[]; children: ReactNode; sound?: boolean; tone?: 'ivory' | 'black' }) {
+  const frame = useCurrentFrame()
+  let x = 0
+  let y = 0
+  let zoom = 1
+  let flash = 0
+  for (const h of [...hits, ...soft, ...strong]) {
+    const t = frame - h
+    if (t < 0 || t > 12) continue
+    const amp = strong.includes(h) ? 1.7 : soft.includes(h) ? 0.5 : 1
+    const k = (1 - t / 12) ** 2
+    x += Math.sin(t * 2.6) * 12 * k * amp
+    y += Math.cos(t * 3.3) * 8 * k * amp
+    zoom += 0.035 * k * amp
+    flash = Math.max(flash, (1 - Math.min(1, t / 7)) * 0.22 * amp)
+  }
+  // `punches`: acercamiento seco (entra en 2 cuadros, se sostiene 6 y vuelve en 8), sin sacudida.
+  for (const h of punches) {
+    zoom += interpolate(frame, [h, h + 2, h + 8, h + 16], [0, 0.07, 0.07, 0], clamp)
+  }
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ transform: `translate(${x}px, ${y}px) scale(${zoom})` }}>{children}</AbsoluteFill>
+      {flash > 0 && <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 50%, ${tone === 'black' ? 'rgba(255,255,255,0.9)' : 'rgba(21,23,24,0.5)'}, transparent 70%)`, opacity: Math.min(0.4, flash), pointerEvents: 'none' }} />}
+      {sound && [...hits, ...soft, ...strong].map(h => <Sfx key={h} at={h - 1} name="impact" volume={strong.includes(h) ? 0.34 : soft.includes(h) ? 0.2 : 0.28} />)}
+    </AbsoluteFill>
   )
 }
 

@@ -1,6 +1,7 @@
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion'
 
-import { AppShot, Backdrop, Caption, Count, Cursor, Pop, Say, Scene, Wipe, clamp, range, useAt, type BlockProps } from '../kit'
+import { AppShot, Backdrop, Caption, Count, Cursor, Impact, Pop, Say, Scene, Sfx, Wipe, clamp, range, useAt, type BlockProps } from '../kit'
+import { LogoTile, MetaLogo } from '../logos'
 import { C } from '../theme'
 
 /**
@@ -74,7 +75,7 @@ export function C4({ words, dur }: BlockProps) {
             )
           })}
           <Say words={range(words, 'ahora', 'mueve')} clean dim={tAsk} style={{ position: 'relative', fontSize: 68, color: '#D5D7D6', letterSpacing: '-0.03em', maxWidth: 1500 }} />
-          <Say words={range(words, 'que', 'escalar', 1)} cap red={['escalar']} style={{ position: 'relative', maxWidth: 1700, lineHeight: 1.04, fontSize: 160, fontWeight: 700, letterSpacing: '-0.05em', textShadow: '0 6px 40px rgba(0,0,0,0.6)' }} />
+          <Say words={range(words, 'que', 'escalar', 1)} cap mark={['escalar']} style={{ position: 'relative', maxWidth: 1700, lineHeight: 1.04, fontSize: 160, fontWeight: 700, letterSpacing: '-0.05em', textShadow: '0 6px 40px rgba(0,0,0,0.6)' }} />
         </Backdrop>
       </Scene>
 
@@ -104,7 +105,7 @@ export function C4({ words, dur }: BlockProps) {
           ]}
           inside={<Cursor from={tView + 16} to={tOpen - 3} x0={0.34} y0={0.74} x1={0.1} y1={0.395} />}
         >
-          <Caption from={tView + 8} to={tOpen - 2} side="right" top={120} label="Tu cuenta de Meta, conectada" value="Anuncio por anuncio" />
+          <Caption from={tView + 8} to={tOpen - 2} side="right" top={120} label="Tu cuenta de Meta, conectada" value={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 18 }}><LogoTile size={62}><MetaLogo size={42} /></LogoTile>Anuncio por anuncio</span>} />
           <Caption from={tSpend + 3} to={tCpl - 5} side="right" top={420} big label="Lo que invirtió" value={<Count from={tSpend + 3} to={1840} prefix="$" frames={14} />} />
           <Caption from={tCpl + 3} to={tSold - 5} side="right" top={420} big label="Costo de cada registro" value={<Count from={tCpl + 3} to={4.47} prefix="$" decimals={2} frames={14} />} />
           <Caption from={tSold + 3} to={tPaid - 5} side="right" top={420} big label="Cuánto vendió" value={<Count from={tSold + 3} to={15000} prefix="$" frames={14} />} />
@@ -127,14 +128,17 @@ export function C4({ words, dur }: BlockProps) {
               <Say words={range(words, 'de', 'punta', 1).concat(range(words, 'a', 'punta', 0).slice(-2))} clean style={{ fontSize: 52, color: C.soft }} />
             </div>
           </div>
-          <Say words={range(words, 'ya', 'meta', 1)} cap red={['no']} style={{ marginTop: 30, fontSize: 80, fontWeight: 700, letterSpacing: '-0.04em' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 26, marginTop: 30 }}>
+            <Pop from={tMeta} scale><LogoTile size={92}><MetaLogo size={62} /></LogoTile></Pop>
+            <Say words={range(words, 'ya', 'meta', 1)} cap mark={['no']} style={{ fontSize: 80, fontWeight: 700, letterSpacing: '-0.04em' }} />
+          </div>
         </Backdrop>
       </Scene>
 
       {/* 4 · El que trae dinero contra el que trae registros */}
       <Scene from={tPick} to={dur + 30}>
         <Backdrop tone="ivory" style={{ flexDirection: 'column', gap: 44 }}>
-          <Say words={range(words, 'escalas', 'registros')} red={['dinero']} style={{ fontSize: 72, fontWeight: 700, letterSpacing: '-0.04em', lineHeight: 1.1, maxWidth: 1600 }} />
+          <Say words={range(words, 'escalas', 'registros')} mark={['dinero']} style={{ fontSize: 72, fontWeight: 700, letterSpacing: '-0.04em', lineHeight: 1.16, maxWidth: 1600 }} />
           <div style={{ display: 'flex', gap: 60, alignItems: 'center' }}>
             <Pop from={tPick + 4} scale>
               <AdCard hue={12} name="Escalar sin caos" piece="Video 03" good badge="Escalar" on={win} dimmed={0} rows={[['Registros', '412'], ['CPL', '$4.47'], ['Cobrado', '$11,600', true], ['ROAS', '8.2×', true]]} />
@@ -146,6 +150,13 @@ export function C4({ words, dur }: BlockProps) {
         </Backdrop>
       </Scene>
 
+      <Sfx at={tAsk} name="impact" volume={0.28} />
+      <Sfx at={tOpen - 2} name="click" volume={0.8} />
+      {[tSpend, tCpl, tSold].map(f => <Sfx key={f} at={f + 2} name="pop" volume={0.45} />)}
+      <Sfx at={tPaid + 3} name="ding" volume={0.2} />
+      <Sfx at={tRoas + 3} name="ding" volume={0.2} />
+      <Sfx at={tReal + 4} name="impact" volume={0.28} />
+      <Sfx at={tMoney} name="ding" volume={0.22} />
       <Wipe at={tView} />
       <Wipe at={tReal} />
     </AbsoluteFill>

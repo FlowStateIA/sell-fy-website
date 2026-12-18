@@ -1,15 +1,19 @@
 """Arma src/timeline.json: cuándo empieza cada bloque, cuánto dura y el tiempo
-de cada palabra (para los subtítulos).
+de cada palabra (con eso se sincronizan textos, cámara y escenas).
 
-Si existe public/audio/c<N>.mp3 con su public/audio/c<N>.json (las palabras con
-start/end que devuelve ElevenLabs), usa la voz real. Si no, estima a 2,9
-palabras por segundo, el ritmo medido en la prueba de voz.
+La voz original de ElevenLabs va en public/audio/orig/c<N>.mp3 con sus palabras
+(start/end) en c<N>.json. Este script la acelera a VOICE_SPEED sin cambiar el
+tono, la deja en public/audio/c<N>.mp3 y ajusta los tiempos de las palabras.
+Sin voz, estima a 2,9 palabras por segundo.
 
 Uso: python3 prep.py
 """
 import json
 import os
 import re
+import subprocess
+
+VOICE_SPEED = 1.07  # 1 = la voz tal como salió de ElevenLabs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FPS = 30
@@ -21,10 +25,12 @@ script = json.load(open(os.path.join(HERE, 'script.json')))
 blocks = []
 t = 0.8  # entrada en negro
 for i, s in enumerate(script, 1):
+    orig = os.path.join(HERE, 'public', 'audio', 'orig', f'c{i}.mp3')
     audio = os.path.join(HERE, 'public', 'audio', f'c{i}.mp3')
-    words_file = os.path.join(HERE, 'public', 'audio', f'c{i}.json')
-    if os.path.exists(audio) and os.path.exists(words_file):
-        words = json.load(open(words_file))
+    words_file = os.path.join(HERE, 'public', 'audio', 'orig', f'c{i}.json')
+    if os.path.exists(orig) and os.path.exists(words_file):
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', orig, '-af', f'atempo={VOICE_SPEED}', '-b:a', '160k', audio], check=True)
+        words = [{'text': w['text'], 'start': round(w['start'] / VOICE_SPEED, 3), 'end': round(w['end'] / VOICE_SPEED, 3)} for w in json.load(open(words_file))]
         dur = words[-1]['end'] + 0.25
         has_audio = True
     else:

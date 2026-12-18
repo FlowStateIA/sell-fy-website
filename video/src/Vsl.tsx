@@ -152,10 +152,12 @@ const DIRECTED: Record<number, (p: BlockProps) => ReactNode> = { 0: C1, 1: C2, 2
 /** Cortes entre bloques que llevan barrido (los dos lados del corte son del mismo tono). */
 const BLOCK_WIPES = [3]
 
-const MUSIC_SECONDS = 90
+/** La pista de fondo: se repite con un cruce suave. Opciones en public/audio: musica-a (sobria), musica-b (enérgica), musica-c (cinemática). */
+const MUSIC_FILE = 'audio/musica-b.mp3'
+const MUSIC_SECONDS = 60
 const MUSIC_OVERLAP = 2
-const MUSIC_UNDER_VOICE = 0.075
-const MUSIC_ALONE = 0.22
+const MUSIC_UNDER_VOICE = 0.06
+const MUSIC_ALONE = 0.18
 
 /** La música baja cuando hay voz y sube en los silencios entre bloques. */
 function musicLevel(t: number) {
@@ -178,7 +180,7 @@ function Music({ offset, total }: { offset: number; total: number }) {
       {Array.from({ length: loops }, (_, k) => (
         <Sequence key={k} from={k * step} durationInFrames={MUSIC_SECONDS * fps}>
           <Audio
-            src={staticFile('audio/musica.mp3')}
+            src={staticFile(MUSIC_FILE)}
             volume={f => {
               const global = k * step + f
               const edges = Math.min(1, f / fade, (MUSIC_SECONDS * fps - f) / fade)
@@ -212,10 +214,19 @@ export function Vsl({ from, to, subs, music }: VslProps) {
       {timeline.blocks.map((b, i) => {
         if (b.n < from || b.n > to) return null
         const Directed = DIRECTED[i]
+        const begin = Math.round((b.start - offset) * fps)
+        // El primer bloque del tramo también ocupa los 0,8 s previos a la voz:
+        // así el video no abre en negro. Sus palabras se corren ese tiempo.
+        const pre = i in DIRECTED && b.n === from ? begin : 0
+        const words = pre ? b.words.map(w => ({ ...w, start: w.start + pre / fps, end: w.end + pre / fps })) : b.words
         return (
-          <Sequence key={b.n} from={Math.round((b.start - offset) * fps)} durationInFrames={Math.round((b.duration + 0.6) * fps)}>
-            {Directed ? <Directed words={b.words} dur={Math.round(b.duration * fps)} /> : <BlockView block={b} index={i} />}
-            {b.audio && <Audio src={staticFile(b.audio)} />}
+          <Sequence key={b.n} from={begin - pre} durationInFrames={Math.round((b.duration + 0.6) * fps) + pre}>
+            {Directed ? <Directed words={words} dur={Math.round(b.duration * fps) + pre} /> : <BlockView block={b} index={i} />}
+            {b.audio && (
+              <Sequence from={pre} layout="none">
+                <Audio src={staticFile(b.audio)} />
+              </Sequence>
+            )}
           </Sequence>
         )
       })}

@@ -14,5 +14,8 @@
     "react-dom": "^19.3.1",
     "remotion": "^4.0.550",
     "typescript": "^7.1.2"
+  },
+  "devDependencies": {
+    "simple-icons": "^16.41.0"
   }
 }
