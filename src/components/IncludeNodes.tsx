@@ -24,6 +24,12 @@ const LINE_START = 0.5
 const LINE_STEP = 0.22
 const LINE_DUR = 0.7
 
+/** Teléfono: filas bajas, sin descripción; la línea baja a velocidad constante. */
+const M_ROW = 48
+const M_GAP = 12
+const M_HUB = 52
+const M_START = 0.4
+
 export function IncludeNodes({
   label,
   details,
@@ -45,9 +51,13 @@ export function IncludeNodes({
   const n = details.length
   const totalH = n * ROW + (n - 1) * GAP
   const mid = totalH / 2
+  // Alto del recorrido de la línea en teléfono, hasta el centro de la tarjeta de SellNode.
+  const lineLen = n * (M_ROW + M_GAP) + M_HUB / 2 - M_ROW / 2
+  const lineDur = 0.5 + n * 0.3
 
   return (
-    <div ref={ref} className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(70px,150px)_300px] items-stretch">
+    <div ref={ref}>
+    <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(70px,150px)_300px] items-stretch">
       {/* Las piezas */}
       <div className="flex flex-col" style={{ gap: GAP }}>
         {details.map((d, i) => (
@@ -104,7 +114,7 @@ export function IncludeNodes({
         initial={{ opacity: reduce ? 1 : 0, scale: reduce ? 1 : 0.97 }}
         animate={go ? { opacity: 1, scale: 1 } : undefined}
         transition={{ duration: 0.5, delay: t(0.3), ease: mo.ease }}
-        className="mt-4 lg:mt-0 flex flex-col justify-between"
+        className="flex flex-col justify-between"
         style={{
           borderRadius: radius.lg,
           padding: '16px 18px 18px',
@@ -137,6 +147,73 @@ export function IncludeNodes({
           </div>
         </div>
       </motion.div>
+    </div>
+
+    {/* Teléfono: una línea vertical que baja por las piezas y llega a SellNode. Solo títulos: el detalle está al tocar. */}
+    <div className="lg:hidden relative" style={{ paddingLeft: 30 }}>
+      <div aria-hidden="true" className="absolute" style={{ left: 6, width: 2, top: M_ROW / 2, bottom: M_HUB / 2, backgroundColor: tok.tint3, borderRadius: 2 }} />
+      <motion.div
+        aria-hidden="true"
+        className="absolute"
+        initial={{ scaleY: reduce ? 1 : 0 }}
+        animate={go ? { scaleY: 1 } : undefined}
+        transition={{ duration: reduce ? 0 : lineDur, delay: t(M_START), ease: 'linear' }}
+        style={{ left: 6, width: 2, top: M_ROW / 2, bottom: M_HUB / 2, backgroundColor: color.red, borderRadius: 2, transformOrigin: 'top' }}
+      />
+      <div className="flex flex-col" style={{ gap: M_GAP }}>
+        {details.map((d, i) => (
+          <div key={d.title} className="relative">
+            <motion.span
+              aria-hidden="true"
+              initial={{ scale: reduce ? 1 : 0.4, backgroundColor: reduce ? color.red : tok.tint3 }}
+              animate={go ? { scale: 1, backgroundColor: color.red } : undefined}
+              transition={{ duration: 0.3, delay: t(M_START + lineDur * ((i * (M_ROW + M_GAP)) / lineLen)) }}
+              className="absolute"
+              style={{ left: -30, top: M_ROW / 2 - 7, width: 14, height: 14, borderRadius: '50%' }}
+            />
+            <motion.button
+              type="button"
+              onClick={() => onOpen(d)}
+              aria-label={`${openLabel}: ${d.title}`}
+              initial={{ opacity: reduce ? 1 : 0, x: reduce ? 0 : -10 }}
+              animate={go ? { opacity: 1, x: 0 } : undefined}
+              transition={{ duration: 0.4, delay: t(i * 0.08), ease: mo.ease }}
+              className="glass w-full text-left cursor-pointer flex items-center justify-between"
+              style={{ height: M_ROW, padding: '0 16px', borderRadius: radius.md, gap: 10 }}
+            >
+              <span style={{ ...(type.h3 as CSSProperties), fontSize: 15, color: onDark.primary }}>{d.title}</span>
+              <span aria-hidden="true" style={{ color: onDark.faint, fontSize: 14 }}>→</span>
+            </motion.button>
+          </div>
+        ))}
+        <motion.div
+          initial={{ opacity: reduce ? 1 : 0.3 }}
+          animate={go ? { opacity: 1 } : undefined}
+          transition={{ duration: 0.5, delay: t(M_START + lineDur) }}
+          className="relative flex items-center justify-between"
+          style={{
+            height: M_HUB,
+            padding: '0 16px',
+            borderRadius: radius.md,
+            border: '1px solid rgba(236,60,50,0.4)',
+            backgroundImage: 'linear-gradient(160deg, rgba(236,60,50,0.14), rgba(236,60,50,0.04))',
+          }}
+        >
+          <img src={light ? '/brand/sellnode-logo.svg' : '/brand/sellnode-logo-inversa.svg'} alt="SellNode" style={{ height: 18 }} />
+          <span className="flex items-center justify-center" style={{ width: 24, height: 24, borderRadius: '50%', backgroundColor: 'rgba(132,169,140,0.2)' }}>
+            <Check size={14} strokeWidth={2.8} color={tok.good} />
+          </span>
+          <motion.span
+            aria-hidden="true"
+            initial={{ scale: reduce ? 1 : 0.4 }}
+            animate={go ? { scale: 1 } : undefined}
+            transition={{ duration: 0.3, delay: t(M_START + lineDur) }}
+            className="absolute"
+            style={{ left: -31, top: M_HUB / 2 - 8, width: 16, height: 16, borderRadius: '50%', backgroundColor: color.red }}
+          />
+        </motion.div>
+      </div>
+    </div>
     </div>
   )
 }
