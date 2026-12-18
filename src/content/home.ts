@@ -532,7 +532,6 @@ export const oneTool = {
   /** Rótulos de las dos etiquetas que acompañan a cada herramienta. */
   keepsLabel: 'Se conecta',
   replacesLabel: 'Lo cubre',
-  note: 'Los logos son marcas de sus dueños y se citan solo para comparar.',
 }
 
 /**

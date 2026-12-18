@@ -148,7 +148,6 @@ export function OneTool() {
             {oneTool.after}
           </motion.p>
         </div>
-        <p style={{ marginTop: 14, fontSize: 11.5, color: onDark.faint, textAlign: 'center' }}>{oneTool.note}</p>
       </div>
     </Chapter>
   )
