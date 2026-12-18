@@ -57,7 +57,7 @@ export function IncludeNodes({
 
   return (
     <div ref={ref}>
-    <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(70px,150px)_300px] items-stretch">
+    <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(90px,170px)_300px] items-stretch">
       {/* Las piezas */}
       <div className="flex flex-col" style={{ gap: GAP }}>
         {details.map((d, i) => (
@@ -84,21 +84,19 @@ export function IncludeNodes({
       </div>
 
       {/* Las líneas: de cada pieza a SellNode */}
-      <div className="relative hidden lg:block" aria-hidden="true">
+      <div className="relative" aria-hidden="true">
         <svg viewBox={`0 0 100 ${totalH}`} preserveAspectRatio="none" width="100%" height="100%" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
           {details.map((d, i) => {
             const y = i * (ROW + GAP) + ROW / 2
             const path = `M0 ${y} C 55 ${y}, 45 ${mid}, 100 ${mid}`
             return (
               <g key={d.title}>
-                <path d={path} fill="none" stroke={tok.tint3} strokeWidth={1} strokeDasharray="0.5 1.4" vectorEffect="non-scaling-stroke" />
                 <motion.path
                   d={path}
                   fill="none"
                   stroke={color.red}
                   strokeWidth={1.6}
                   strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
                   initial={{ pathLength: reduce ? 1 : 0, opacity: reduce ? 1 : 0 }}
                   animate={go ? { pathLength: 1, opacity: 1 } : undefined}
                   transition={{ duration: reduce ? 0 : LINE_DUR, delay: t(LINE_START + i * LINE_STEP), ease: mo.ease }}
@@ -109,42 +107,48 @@ export function IncludeNodes({
         </svg>
       </div>
 
-      {/* SellNode, con una marca por pieza que se enciende cuando llega su línea */}
+      {/* SellNode: un nodo compacto, a la altura donde llegan las líneas. Una marca por pieza. */}
       <motion.div
-        initial={{ opacity: reduce ? 1 : 0, scale: reduce ? 1 : 0.97 }}
+        initial={{ opacity: reduce ? 1 : 0, scale: reduce ? 1 : 0.94 }}
         animate={go ? { opacity: 1, scale: 1 } : undefined}
         transition={{ duration: 0.5, delay: t(0.3), ease: mo.ease }}
-        className="flex flex-col justify-between"
+        className={`relative self-center ${light ? 'paper' : ''}`}
         style={{
           borderRadius: radius.lg,
-          padding: '16px 18px 18px',
-          minHeight: Math.max(totalH, 150),
-          border: '1px solid rgba(236,60,50,0.35)',
-          backgroundImage: 'linear-gradient(160deg, rgba(236,60,50,0.12), rgba(236,60,50,0.03))',
-          boxShadow: '0 30px 70px -34px rgba(236,60,50,0.55)',
+          padding: '18px 20px 20px',
+          border: '1px solid rgba(236,60,50,0.45)',
+          backgroundImage: light ? undefined : 'linear-gradient(160deg, rgba(236,60,50,0.14), rgba(236,60,50,0.04))',
+          boxShadow: light ? '0 26px 60px -32px rgba(236,60,50,0.5)' : '0 30px 70px -34px rgba(236,60,50,0.6)',
         }}
       >
-        <div className="flex items-center justify-between" style={{ paddingBottom: 12, borderBottom: `1px solid ${onDark.line}` }}>
-          <img src={light ? '/brand/sellnode-logo.svg' : '/brand/sellnode-logo-inversa.svg'} alt="SellNode" style={{ height: 22 }} />
+        {/* El punto donde se juntan las líneas */}
+        <motion.span
+          aria-hidden="true"
+          initial={{ scale: reduce ? 1 : 0 }}
+          animate={go ? { scale: 1 } : undefined}
+          transition={{ duration: 0.35, delay: t(LINE_START + LINE_DUR - 0.15), ease: mo.ease }}
+          className="absolute"
+          style={{ left: -7, top: '50%', marginTop: -7, width: 14, height: 14, borderRadius: '50%', backgroundColor: color.red, boxShadow: '0 0 0 5px rgba(236,60,50,0.16)' }}
+        />
+        <div className="flex items-center justify-between">
+          <img src={light ? '/brand/sellnode-logo.svg' : '/brand/sellnode-logo-inversa.svg'} alt="SellNode" style={{ height: 24 }} />
           <span style={{ ...(type.label as CSSProperties), fontSize: 9.5, color: onDark.tertiary }}>Una sola base</span>
         </div>
-        <div style={{ paddingTop: 14 }}>
-          <div style={{ ...(type.h3 as CSSProperties), fontSize: 16, color: onDark.primary }}>{label}</div>
-          <div className="flex items-center" style={{ gap: 8, marginTop: 12 }}>
-            {details.map((d, i) => (
-              <motion.span
-                key={d.title}
-                initial={{ opacity: reduce ? 1 : 0.2, scale: reduce ? 1 : 0.7 }}
-                animate={go ? { opacity: 1, scale: 1 } : undefined}
-                transition={{ duration: 0.4, delay: t(LINE_START + i * LINE_STEP + LINE_DUR - 0.1), ease: mo.ease }}
-                className="flex items-center justify-center"
-                style={{ width: 22, height: 22, borderRadius: '50%', backgroundColor: 'rgba(132,169,140,0.18)' }}
-                title={d.title}
-              >
-                <Check size={13} strokeWidth={2.8} color={tok.good} />
-              </motion.span>
-            ))}
-          </div>
+        <div style={{ ...(type.h3 as CSSProperties), fontSize: 17, color: onDark.primary, marginTop: 18 }}>{label}</div>
+        <div className="flex flex-wrap items-center" style={{ gap: 7, marginTop: 12 }}>
+          {details.map((d, i) => (
+            <motion.span
+              key={d.title}
+              initial={{ opacity: reduce ? 1 : 0.2, scale: reduce ? 1 : 0.7 }}
+              animate={go ? { opacity: 1, scale: 1 } : undefined}
+              transition={{ duration: 0.4, delay: t(LINE_START + i * LINE_STEP + LINE_DUR - 0.1), ease: mo.ease }}
+              className="flex items-center justify-center"
+              style={{ width: 22, height: 22, borderRadius: '50%', backgroundColor: 'rgba(132,169,140,0.2)' }}
+              title={d.title}
+            >
+              <Check size={13} strokeWidth={2.8} color={tok.good} />
+            </motion.span>
+          ))}
         </div>
       </motion.div>
     </div>
