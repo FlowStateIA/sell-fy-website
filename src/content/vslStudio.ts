@@ -43,7 +43,7 @@ export const vslViews: readonly VslView[] = [
   { id: 'finanzas', title: 'Finanzas', block: 'C9', url: 'app.sell-node.com/finanzas', kind: 'existe', shows: 'Ingresos, gastos, nómina, publicidad y pagos al equipo.' },
   { id: 'servicio', title: 'Entrega de servicio', block: 'C10', url: 'app.sell-node.com/servicio', kind: 'nueva', shows: 'Salud de los alumnos, sesiones vendidas contra entregadas, tareas, encuestas y testimonios autorizados.' },
   { id: 'analitica', title: 'Analítica: la vista del dueño', block: 'C11', url: 'app.sell-node.com/ventas/analitica', kind: 'nueva', shows: 'Resumen ejecutivo, de dónde viene el dinero, tendencias, canales y salud de la cartera.' },
-  { id: 'jarvis', title: 'Jarvis', block: 'C11', url: 'app.sell-node.com/asistente', kind: 'existe', shows: 'Una pregunta en español y su respuesta con los datos del negocio.' },
+  { id: 'jarvis', title: 'Jarvis', block: 'C11', url: 'app.sell-node.com/asistente', kind: 'nueva', shows: 'Una pregunta en español y su respuesta con los datos del negocio.' },
 ]
 
 export const vslStudio = {

@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 
 import { AnunciosScene } from '../components/AdsScenes'
 import { CobrosScene, ComisionesScene, FinanceScene } from '../components/FinanceScenes'
-import { JarvisDemo } from '../components/JarvisDemo'
 import { ModuleScene } from '../components/ModuleScenes'
 import { AuditoriasScene, EquipoScene, LlamadasScene } from '../components/SalesScenes'
 import { WindowChrome } from '../components/demoKit'
@@ -67,13 +66,6 @@ function Pending({ view }: { view: VslView }) {
 }
 
 function ViewBody({ view, guided }: { view: VslView; guided: boolean }) {
-  if (view.id === 'jarvis') {
-    return (
-      <div className="h-full" style={{ padding: '0 24px', overflow: 'hidden' }}>
-        <JarvisDemo />
-      </div>
-    )
-  }
   const Scene = EXISTING[view.id] ?? NEW_SCENES[view.id]
   if (!Scene) return <Pending view={view} />
   return <Scene guided={guided} />
@@ -138,7 +130,7 @@ export function VslStudio() {
           <p style={{ fontSize: 13, color: onDark.tertiary, margin: '0 0 12px' }}>{vslStudio.lead}</p>
           {vslViews.map(v => {
             const on = v.id === view.id
-            const ready = v.kind === 'existe' || Boolean(NEW_SCENES[v.id]) || v.id === 'jarvis'
+            const ready = v.kind === 'existe' || Boolean(NEW_SCENES[v.id])
             return (
               <button
                 key={v.id}
