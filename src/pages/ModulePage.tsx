@@ -148,22 +148,21 @@ function PageHero({ page }: { page: Page }) {
  */
 function Includes({ page, tone, eyebrow }: { page: Page; tone: Tone; eyebrow: string }) {
   const [open, setOpen] = useState<{ name: string; details: ModuleDetail[] } | null>(null)
+  // Todas las piezas del área en un solo bloque: una tarjeta de SellNode y todas las líneas hacia ella.
+  const details = page.groups.flatMap(g => g.details.map(k => moduleDetails[k]).filter(Boolean))
   return (
     <Chapter tone={tone} shadeIndex={1} eyebrow={eyebrow} title={modulePageCopy.includes.title}>
-      <div className="flex flex-col" style={{ gap: 22, marginTop: space.chapterBlock }}>
-        {page.groups.map(g => {
-          const details = g.details.map(k => moduleDetails[k]).filter(Boolean)
-          return (
-            <div key={g.id} id={g.id} style={{ scrollMarginTop: 96 }}>
-              <IncludeNodes
-                label={g.eyebrow}
-                details={details}
-                openLabel={modulePageCopy.includes.open}
-                onOpen={d => setOpen({ name: d.title, details: [d] })}
-              />
-            </div>
-          )
-        })}
+      <div style={{ marginTop: space.chapterBlock }}>
+        {/* Anclas de los grupos: los enlaces de la home bajan hasta acá. */}
+        {page.groups.map(g => (
+          <span key={g.id} id={g.id} aria-hidden="true" style={{ display: 'block', scrollMarginTop: 96 }} />
+        ))}
+        <IncludeNodes
+          label={page.eyebrow}
+          details={details}
+          openLabel={modulePageCopy.includes.open}
+          onOpen={d => setOpen({ name: d.title, details: [d] })}
+        />
       </div>
       {open && <DetailPanel open={open} onClose={() => setOpen(null)} />}
     </Chapter>
