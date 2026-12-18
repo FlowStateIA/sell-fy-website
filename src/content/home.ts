@@ -53,7 +53,7 @@ export const hero = {
   /** La parte del titular que va en tinta plena; el resto queda un tono abajo. */
   headlineEmphasis: 'Todo tu negocio de infoproductos',
   subheadline:
-    'Anuncios, formularios, webinars, agenda, llamadas, cobros y comisiones, en la misma base. Cada venta queda atribuida al anuncio que la trajo y al pago que entró.',
+    'Del anuncio al cobro, en la misma base. Cada venta queda atribuida al anuncio que la trajo.',
 }
 
 /**
@@ -482,7 +482,7 @@ export const jarvisChapter = {
 /** Capítulo 05 — la metodología. Mantener siempre el orden: comprender, implementar, acompañar. */
 export const method = {
   eyebrow: '04 — Cómo trabajamos',
-  title: 'Control Comercial 360: comprende tu operación, organiza tus datos y acompaña a tu equipo para gestionar con mayor claridad.',
+  title: 'Control Comercial 360: comprender, implementar, acompañar.',
   pillars: [
     {
       tag: '01',
