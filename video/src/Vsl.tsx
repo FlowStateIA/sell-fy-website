@@ -157,7 +157,7 @@ const MUSIC_FILE = 'audio/musica-b.mp3'
 const MUSIC_SECONDS = 60
 const MUSIC_OVERLAP = 2
 const MUSIC_UNDER_VOICE = 0.06
-const MUSIC_ALONE = 0.18
+const MUSIC_ALONE = 0.11
 
 /** La música baja cuando hay voz y sube en los silencios entre bloques. */
 function musicLevel(t: number) {
