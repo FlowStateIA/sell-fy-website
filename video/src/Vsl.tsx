@@ -2,15 +2,21 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 
+import { C1 } from './blocks/c1'
+import { C2 } from './blocks/c2'
+import { C3 } from './blocks/c3'
+import { C4 } from './blocks/c4'
 import { Brand, End, Hook, Logos, Steps, type Word } from './graphics'
+import { Wipe, type BlockProps } from './kit'
 import { SHOTS, type Graphic } from './shots'
 import { C, FONT, NODES } from './theme'
 import timeline from './timeline.json'
 
 /**
- * El VSL completo: un bloque por cada parte del guion, en el tiempo que dura su
- * voz. Encima, la línea de nodos (del bloque 3 al 11), los subtítulos y la
- * marca «Demo» cuando se ve la app.
+ * El VSL: un bloque por cada parte del guion, en el tiempo que dura su voz.
+ * Se puede renderizar entero o por tramos (`from`/`to`), para corregirlo por
+ * pedazos. La barra de subtítulos (`subs`) va apagada: el texto en pantalla ya
+ * es parte de cada escena y no debe haber dos textos a la vez.
  */
 
 type Block = (typeof timeline.blocks)[number]
@@ -86,12 +92,12 @@ function BlockView({ block, index }: { block: Block; index: number }) {
 }
 
 /** La línea de nodos arriba: se enciende hasta el nodo más lejano visto. */
-function NodeBar() {
+function NodeBar({ offset }: { offset: number }) {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
-  const t = frame / fps
+  const t = frame / fps + offset
   const i = timeline.blocks.findIndex(b => t >= b.start && t < b.start + b.duration + 0.6)
-  const node = i >= 0 ? SHOTS[i].node : null
+  const node = i >= 0 && !DIRECTED[i] ? SHOTS[i].node : null
   if (node === null) return null
   const reached = Math.max(...SHOTS.slice(0, i + 1).map(s => s.node ?? -1))
   return (
@@ -110,10 +116,10 @@ function NodeBar() {
 }
 
 /** Subtítulos: frases de hasta ~44 letras, con la palabra que suena resaltada. */
-function Subtitles() {
+function Subtitles({ offset }: { offset: number }) {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
-  const t = frame / fps
+  const t = frame / fps + offset
   const block = timeline.blocks.find(b => t >= b.start && t < b.start + b.duration)
   if (!block) return null
   const local = t - block.start
@@ -138,19 +144,87 @@ function Subtitles() {
   )
 }
 
-export function Vsl() {
-  useFonts()
+/**
+ * Bloques ya dirigidos frase por frase (textos y cámara amarrados a la voz).
+ * Los demás siguen con el montaje del borrador 1 hasta que les llegue el turno.
+ */
+const DIRECTED: Record<number, (p: BlockProps) => ReactNode> = { 0: C1, 1: C2, 2: C3, 3: C4 }
+/** Cortes entre bloques que llevan barrido (los dos lados del corte son del mismo tono). */
+const BLOCK_WIPES = [3]
+
+const MUSIC_SECONDS = 90
+const MUSIC_OVERLAP = 2
+const MUSIC_UNDER_VOICE = 0.075
+const MUSIC_ALONE = 0.22
+
+/** La música baja cuando hay voz y sube en los silencios entre bloques. */
+function musicLevel(t: number) {
+  let gap = Infinity // segundos hasta la voz más cercana (0 si hay voz)
+  for (const b of timeline.blocks) {
+    const end = b.start + b.words[b.words.length - 1].end
+    if (t >= b.start && t <= end) return MUSIC_UNDER_VOICE
+    gap = Math.min(gap, Math.abs(t - b.start), Math.abs(t - end))
+  }
+  return interpolate(gap, [0, 0.5], [MUSIC_UNDER_VOICE, MUSIC_ALONE], { extrapolateRight: 'clamp' })
+}
+
+function Music({ offset, total }: { offset: number; total: number }) {
   const { fps } = useVideoConfig()
+  const step = (MUSIC_SECONDS - MUSIC_OVERLAP) * fps
+  const loops = Math.ceil(total / step)
+  const fade = MUSIC_OVERLAP * fps
   return (
-    <AbsoluteFill style={{ backgroundColor: C.black, fontFamily: FONT }}>
-      {timeline.blocks.map((b, i) => (
-        <Sequence key={b.n} from={Math.round(b.start * fps)} durationInFrames={Math.round((b.duration + 0.6) * fps)}>
-          <BlockView block={b} index={i} />
-          {b.audio && <Audio src={staticFile(b.audio)} />}
+    <>
+      {Array.from({ length: loops }, (_, k) => (
+        <Sequence key={k} from={k * step} durationInFrames={MUSIC_SECONDS * fps}>
+          <Audio
+            src={staticFile('audio/musica.mp3')}
+            volume={f => {
+              const global = k * step + f
+              const edges = Math.min(1, f / fade, (MUSIC_SECONDS * fps - f) / fade)
+              const tail = Math.min(1, Math.max(0, (total - global) / (1.5 * fps)))
+              return musicLevel(global / fps + offset) * Math.max(0, edges) * tail
+            }}
+          />
         </Sequence>
       ))}
-      <NodeBar />
-      <Subtitles />
+    </>
+  )
+}
+
+export type VslProps = { from: number; to: number; subs: boolean; music: boolean }
+
+/** Duración en cuadros del tramo de bloques `from` a `to` (contados desde 1). */
+export function spanFrames(from: number, to: number) {
+  const first = timeline.blocks[from - 1]
+  const last = timeline.blocks[to - 1]
+  const tail = to === timeline.blocks.length ? timeline.total - (last.start + last.duration) : 0.6
+  return Math.ceil((last.start + last.duration + tail - (first.start - 0.8)) * timeline.fps)
+}
+
+export function Vsl({ from, to, subs, music }: VslProps) {
+  useFonts()
+  const { fps } = useVideoConfig()
+  const offset = timeline.blocks[from - 1].start - 0.8
+  const total = spanFrames(from, to)
+  return (
+    <AbsoluteFill style={{ backgroundColor: C.black, fontFamily: FONT }}>
+      {timeline.blocks.map((b, i) => {
+        if (b.n < from || b.n > to) return null
+        const Directed = DIRECTED[i]
+        return (
+          <Sequence key={b.n} from={Math.round((b.start - offset) * fps)} durationInFrames={Math.round((b.duration + 0.6) * fps)}>
+            {Directed ? <Directed words={b.words} dur={Math.round(b.duration * fps)} /> : <BlockView block={b} index={i} />}
+            {b.audio && <Audio src={staticFile(b.audio)} />}
+          </Sequence>
+        )
+      })}
+      {BLOCK_WIPES.filter(i => i + 1 > from && i + 1 <= to).map(i => (
+        <Wipe key={i} at={Math.round((timeline.blocks[i].start - offset) * fps)} />
+      ))}
+      <NodeBar offset={offset} />
+      {subs && <Subtitles offset={offset} />}
+      {music && <Music offset={offset} total={total} />}
     </AbsoluteFill>
   )
 }
