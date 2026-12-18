@@ -4,15 +4,17 @@ import { Home } from './pages/Home'
 import { Demo } from './pages/Demo'
 import { LegalPage } from './pages/LegalPage'
 import { ModulePage } from './pages/ModulePage'
+import { VslStudio } from './pages/VslStudio'
 import { modulePageByPath } from './content/modulePages'
 import { modelPolicyContent, privacyContent, termsContent } from './content/legal'
 import { supportContent, zoomGuideContent } from './content/zoom'
 
-type Route = 'home' | 'demo' | 'privacidad' | 'terminos' | 'politica-modelo' | 'soporte' | 'zoom'
+type Route = 'home' | 'demo' | 'estudio-vsl' | 'privacidad' | 'terminos' | 'politica-modelo' | 'soporte' | 'zoom'
 
 function resolveRoute(pathname: string): Route {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/demo') return 'demo'
+  if (path === '/estudio-vsl') return 'estudio-vsl'
   if (path === '/privacidad') return 'privacidad'
   if (path === '/terminos') return 'terminos'
   if (path === '/politica-modelo') return 'politica-modelo'
@@ -41,6 +43,7 @@ function App() {
 
   if (modulePage) return <ModulePage key={modulePage.id} page={modulePage} />
   if (route === 'demo') return <Demo />
+  if (route === 'estudio-vsl') return <VslStudio />
   if (route === 'privacidad') return <LegalPage title="Política de Privacidad" content={privacyContent} />
   if (route === 'terminos') return <LegalPage title="Términos de Servicio" content={termsContent} />
   if (route === 'soporte') return <LegalPage title="Soporte" content={supportContent} />
