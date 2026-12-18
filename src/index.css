@@ -434,3 +434,7 @@
 @media (max-width: 639px) {
   .kpi-compact { padding: 11px 9px 10px !important; }
 }
+/* Teléfonos muy angostos (320): las tablas se achican un poco para caber sin deslizarse. */
+@media (max-width: 359px) {
+  .scene-table { zoom: 0.88; }
+}

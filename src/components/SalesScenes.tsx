@@ -85,7 +85,7 @@ const btn: CSSProperties = { padding: '9px 12px', borderRadius: radius.sm, fontS
 
 export function PrimaryButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="cursor-pointer" style={{ ...btn, border: 'none', color: color.surface, backgroundColor: color.red }}>
+    <button type="button" onClick={onClick} className="cursor-pointer max-sm:flex-auto" style={{ ...btn, border: 'none', color: color.surface, backgroundColor: color.red }}>
       {children}
     </button>
   )
@@ -93,7 +93,7 @@ export function PrimaryButton({ onClick, children }: { onClick: () => void; chil
 
 export function GhostButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="cursor-pointer" style={{ ...btn, fontWeight: 400, color: onDark.secondary, backgroundColor: 'transparent', border: `1px solid ${onDark.line}` }}>
+    <button type="button" onClick={onClick} className="cursor-pointer max-sm:flex-auto" style={{ ...btn, fontWeight: 400, color: onDark.secondary, backgroundColor: 'transparent', border: `1px solid ${onDark.line}` }}>
       {children}
     </button>
   )
