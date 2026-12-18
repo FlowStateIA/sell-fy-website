@@ -112,15 +112,7 @@ export function Hero() {
         </motion.p>
 
         {/* Sin botón acá (decisión del dueño, 2026-12-17): «Agendar demo» ya está
-            en la barra, que no se va de la pantalla. Queda la línea de respaldo. */}
-        <motion.p
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: mo.base, delay: 0.24, ease: mo.ease }}
-          style={{ marginTop: 14, fontSize: 13, color: onDark.tertiary, maxWidth: 440 }}
-        >
-          {hero.ctaSub}
-        </motion.p>
+            en la barra. La línea de implementación también salió (2026-12-18): alargaba el bloque. */}
 
         {/* El producto: un módulo por pestaña, cada uno con su escena animada. */}
         <motion.div
