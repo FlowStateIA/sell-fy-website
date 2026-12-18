@@ -274,7 +274,17 @@ export function LlamadasScene({ guided = false, onInteract }: SceneProps) {
           }
         >
           <div className="grid grid-cols-2" style={{ gap: 10 }}>
-            <Field label={d.sale.funnelLabel}><InputFace select>{d.sale.funnel}</InputFace></Field>
+            <Field label={d.sale.funnelLabel}>
+              <InputFace muted>
+                <span className="inline-flex items-center flex-wrap" style={{ gap: 6 }}>
+                  <span style={{ color: onDark.primary }}>{d.sale.funnel}</span>
+                  <span className="inline-flex items-center" style={{ gap: 4, fontSize: 10.5, color: tok.good }}>
+                    <Link2 size={11} strokeWidth={2.2} />
+                    {d.sale.funnelAuto}
+                  </span>
+                </span>
+              </InputFace>
+            </Field>
             <Field label={d.sale.amountLabel}><InputFace>{fmtMoney(d.sale.amount)}</InputFace></Field>
           </div>
           <Field label={d.sale.structureLabel}>

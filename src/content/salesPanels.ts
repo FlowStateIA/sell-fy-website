@@ -124,8 +124,10 @@ export const llamadasScene = {
   sale: {
     title: 'Registrar venta de Carla P.',
     desc: 'Registra la venta vinculada a esta llamada',
-    funnelLabel: 'Funnel *',
+    funnelLabel: 'Funnel',
     funnel: 'Webinar noviembre',
+    /** El funnel no se elige: SellNode lo trae del recorrido del lead (anuncio → agenda → llamada). */
+    funnelAuto: 'Atribuido automáticamente',
     amountLabel: 'Monto de venta *',
     amount: 4000,
     structureLabel: 'Estructura de pago',
