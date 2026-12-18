@@ -233,7 +233,7 @@ export function SelectFace({ children, icon: Icon }: { children: ReactNode; icon
 export function UnderlineTabs({ tabs, active, onSelect }: { tabs: readonly string[]; active: string; /** Con esto, las pestañas se pueden tocar. */ onSelect?: (tab: string) => void }) {
   return (
     <div
-      className="flex overflow-x-auto no-scrollbar fade-r flex-shrink-0"
+      className="tabs-row flex overflow-x-auto no-scrollbar fade-r flex-shrink-0"
       role={onSelect ? 'tablist' : undefined}
       style={{ gap: 18, borderBottom: `1px solid ${onDark.line}`, marginBottom: 12 }}
     >
@@ -324,10 +324,13 @@ export function KpiGrid({
   cells,
   cols,
   baseDelay = 0,
+  compact = false,
 }: {
   cells: readonly { label: string; value: string | number; fmt?: keyof typeof FORMATS; extra?: string; note?: string; good?: boolean; bad?: boolean; info?: boolean }[]
   cols: string
   baseDelay?: number
+  /** En teléfono, sin la nota de abajo: para tres cifras en una fila. */
+  compact?: boolean
 }) {
   return (
     <div className={`glass grid ${cols}`} style={{ borderRadius: 14, overflow: 'hidden' }}>
@@ -335,7 +338,7 @@ export function KpiGrid({
         <Reveal
           key={c.label}
           delay={baseDelay + i * 0.06}
-          className={i >= 4 ? 'hidden sm:block' : undefined}
+          className={[i >= 4 ? 'hidden sm:block' : '', compact ? 'kpi-compact' : ''].join(' ').trim() || undefined}
           style={{ padding: '13px 14px 12px', borderRight: `1px solid ${onDark.lineSoft}`, borderBottom: `1px solid ${onDark.lineSoft}` }}
         >
           <div className="flex items-center justify-between" style={{ gap: 6 }}>
@@ -344,9 +347,9 @@ export function KpiGrid({
           </div>
           <div style={{ ...strong, fontSize: 22, marginTop: 4, color: c.good ? tok.good : c.bad ? tok.bad : onDark.primary }}>
             {typeof c.value === 'number' && c.fmt ? <Count to={c.value} format={FORMATS[c.fmt]} delay={baseDelay + 0.1 + i * 0.06} duration={0.9} /> : c.value}
-            {c.extra && <span style={{ fontSize: 13, fontWeight: 400, color: onDark.tertiary, marginLeft: 6 }}>{c.extra}</span>}
+            {c.extra && <span style={{ fontSize: 13, fontWeight: 400, color: onDark.tertiary, marginLeft: 6, whiteSpace: 'nowrap' }}>{c.extra}</span>}
           </div>
-          {c.note && <div style={{ ...small, fontSize: 11, marginTop: 3 }}>{c.note}</div>}
+          {c.note && <div className={compact ? 'hidden sm:block' : undefined} style={{ ...small, fontSize: 11, marginTop: 3 }}>{c.note}</div>}
         </Reveal>
       ))}
     </div>

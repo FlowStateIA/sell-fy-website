@@ -243,7 +243,7 @@ export function DemoTabBar<Id extends string>({
           onClick={onTogglePlay}
           aria-label={playing ? pauseLabel : playLabel}
           title={playing ? pauseLabel : playLabel}
-          className="flex items-center justify-center flex-shrink-0"
+          className="tap flex items-center justify-center flex-shrink-0"
           style={{
             width: 32,
             height: 32,

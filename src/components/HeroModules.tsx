@@ -164,7 +164,7 @@ export function HeroModules({
                   setGuided(m.set)
                   setPlaying(m.set && !reduceMotion)
                 }}
-                className={`${m.on ? 'demo-tab-on' : ''} inline-flex items-center cursor-pointer transition-colors`}
+                className={`${m.on ? 'demo-tab-on' : ''} tap inline-flex items-center cursor-pointer transition-colors`}
                 style={{
                   gap: 7,
                   padding: '8px 14px',

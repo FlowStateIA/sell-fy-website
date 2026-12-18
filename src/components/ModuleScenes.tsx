@@ -451,7 +451,7 @@ function WebinarScene({ guided = false, onInteract }: SceneProps) {
             />
           </div>
 
-          <div className="flex overflow-x-auto no-scrollbar fade-r flex-shrink-0" role="tablist" style={{ gap: 18, borderBottom: `1px solid ${onDark.lineSoft}`, marginBottom: 10 }}>
+          <div className="tabs-row flex overflow-x-auto no-scrollbar fade-r flex-shrink-0" role="tablist" style={{ gap: 18, borderBottom: `1px solid ${onDark.lineSoft}`, marginBottom: 10 }}>
             {d.sections.map(s => {
               const on = s === view.section
               return (

@@ -448,7 +448,7 @@ export function SaleJourney() {
                   aria-selected={on}
                   aria-label={s.label}
                   onClick={() => goTo(i)}
-                  className="group flex flex-col items-center cursor-pointer"
+                  className="tap group flex flex-col items-center cursor-pointer"
                   style={{ gap: 10, padding: 0, border: 'none', background: 'none' }}
                 >
                   <motion.span
@@ -492,7 +492,7 @@ export function SaleJourney() {
           onClick={() => setAuto(a => !a)}
           aria-label={auto ? 'Pausar el recorrido' : 'Reanudar el recorrido'}
           title={auto ? 'Pausar' : 'Reanudar'}
-          className="absolute flex items-center justify-center cursor-pointer"
+          className="tap absolute flex items-center justify-center cursor-pointer"
           style={{ right: 14, top: 14, zIndex: 3, width: 30, height: 30, borderRadius: '50%', border: `1px solid ${onDark.line}`, backgroundColor: 'rgba(0,0,0,0.25)', color: onDark.secondary }}
         >
           {auto ? <Pause size={12} strokeWidth={2.2} /> : <Play size={12} strokeWidth={2.2} />}

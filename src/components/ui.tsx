@@ -101,7 +101,7 @@ export function Button({
         : {})}
       className={`${skin} ${block ? 'flex w-full' : 'inline-flex'} items-center justify-center gap-2`}
       style={{
-        padding: size === 'lg' ? '14px 24px' : '10px 17px',
+        padding: size === 'lg' ? '14px 24px' : '11px 17px',
         borderRadius: radius.md,
         fontSize: size === 'lg' ? 14.5 : 13,
         fontWeight: 700,

@@ -35,25 +35,25 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col md:items-end" style={{ gap: 14 }}>
-          <nav className="flex flex-wrap items-center" style={{ gap: '10px 22px' }} aria-label="Producto">
+          <nav className="flex flex-wrap items-center" style={{ gap: '0 22px' }} aria-label="Producto">
             {product.map(link => (
               <a
                 key={link.href}
                 href={link.href}
                 style={{ fontSize: 13.5, color: onDark.secondary }}
-                className="hover:!text-[#F6F5F0] transition-colors"
+                className="tap-link hover:!text-[#F6F5F0] transition-colors"
               >
                 {link.label}
               </a>
             ))}
           </nav>
-          <nav className="flex flex-wrap items-center" style={{ gap: '10px 22px' }} aria-label="Legal y acceso">
+          <nav className="flex flex-wrap items-center" style={{ gap: '0 22px' }} aria-label="Legal y acceso">
             {links.map(link => (
               <a
                 key={link.href}
                 href={link.href}
                 style={{ fontSize: 13, color: onDark.tertiary }}
-                className="hover:!text-[#F6F5F0] transition-colors"
+                className="tap-link hover:!text-[#F6F5F0] transition-colors"
               >
                 {link.label}
               </a>

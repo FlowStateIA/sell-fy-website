@@ -62,7 +62,7 @@ export function Navbar() {
       >
         {/* En móvil va el símbolo solo —que es el uso que el manual le da— porque
             la firma completa a su tamaño mínimo (144px) no deja sitio al CTA. */}
-        <a href="/" className="flex items-center" aria-label="SellNode, inicio">
+        <a href="/" className="tap flex items-center" aria-label="SellNode, inicio">
           <img src="/brand/sellnode-simbolo.svg" alt="SellNode" className="sm:hidden" style={{ height: 28 }} />
           <img src="/brand/sellnode-logo.svg" alt="SellNode" className="hidden sm:block" style={{ height: 27 }} />
         </a>
@@ -121,7 +121,7 @@ export function Navbar() {
             aria-label={open ? modulePageCopy.menu.close : modulePageCopy.menu.open}
             aria-expanded={open}
             aria-controls="menu-movil"
-            className="lg:hidden flex items-center justify-center flex-shrink-0 cursor-pointer"
+            className="tap lg:hidden flex items-center justify-center flex-shrink-0 cursor-pointer"
             style={{
               width: 40,
               height: 40,
@@ -198,10 +198,10 @@ export function Navbar() {
 
             <div
               className="flex flex-wrap items-center"
-              style={{ gap: '6px 20px', margin: '6px 12px 0', padding: '13px 0 9px', borderTop: `1px solid ${onDark.line}` }}
+              style={{ gap: '0 20px', margin: '6px 12px 0', padding: '4px 0 0', borderTop: `1px solid ${onDark.line}` }}
             >
               {homeLinks.map(l => (
-                <a key={l.label} href={l.href} onClick={() => setOpen(false)} style={{ fontSize: 13.5, color: onDark.secondary }}>
+                <a key={l.label} href={l.href} onClick={() => setOpen(false)} className="tap-link" style={{ fontSize: 13.5, color: onDark.secondary }}>
                   {l.label}
                 </a>
               ))}

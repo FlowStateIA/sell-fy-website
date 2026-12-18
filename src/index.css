@@ -404,3 +404,33 @@
   /* Abajo, para no tapar el título de la pantalla. */
   .shot-cuadro .sale-toast { top: auto !important; bottom: 10px; right: 10px !important; left: 10px; max-width: none !important; zoom: 0.85; }
 }
+
+/* Zona de toque en teléfono: mínimo 44×44 sin cambiar el dibujo. Se amplía el
+   área que recibe el toque (::after centrado), no el tamaño del botón. */
+@media (pointer: coarse), (max-width: 1023px) {
+  .tap:not(.absolute):not(.fixed),
+  .bezel button:not(.absolute):not(.relative),
+  .bezel [role='button'] { position: relative; }
+  .tap::after,
+  .demo-tab::after,
+  .bezel button::after,
+  .bezel [role='button']::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+  /* Las filas de pestañas se deslizan de lado y por eso recortan lo que sobresale:
+     ahí la pestaña crece de verdad hacia arriba, y la fila lo compensa. */
+  .tabs-row { padding-top: 8px; margin-top: -8px; }
+  .tabs-row > [role='tab'] { padding-top: 8px !important; }
+  /* Enlaces de texto sueltos (pie, menú): más alto de línea para el dedo. */
+  .tap-link { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* Tres cifras en una fila en teléfono: celdas más apretadas. */
+@media (max-width: 639px) {
+  .kpi-compact { padding: 11px 9px 10px !important; }
+}

@@ -32,7 +32,7 @@ function ResultPill({ kind, label }: { kind: CallResult; label: string }) {
     lost: { color: tok.bad, backgroundColor: BAD_BG, border: `1px solid ${BAD_LINE}` },
     pending: { color: onDark.tertiary, border: `1px dashed ${onDark.line}` },
   }
-  return <span style={{ display: 'inline-block', padding: '2px 9px', borderRadius: radius.pill, fontSize: 11, whiteSpace: 'nowrap', ...look[kind] }}>{label}</span>
+  return <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: radius.pill, fontSize: 11, whiteSpace: 'nowrap', ...look[kind] }}>{label}</span>
 }
 
 /** Opción que se elige tocándola. */
@@ -81,7 +81,7 @@ export function InputFace({ children, select = false, muted = false }: { childre
   )
 }
 
-const btn: CSSProperties = { padding: '8px 14px', borderRadius: radius.sm, fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap' }
+const btn: CSSProperties = { padding: '9px 12px', borderRadius: radius.sm, fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap' }
 
 export function PrimaryButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
@@ -120,7 +120,7 @@ export function SceneDialog({ title, desc, onClose, children, footer }: { title:
           <div className="scene-scroll min-h-0" style={{ overflowY: 'auto', padding: '2px 16px 12px' }}>
             {children}
           </div>
-          <div className="flex justify-end" style={{ gap: 8, padding: '10px 16px 14px', borderTop: `1px solid ${onDark.lineSoft}` }}>
+          <div className="flex flex-wrap-reverse justify-end" style={{ gap: 8, padding: '10px 14px 14px', borderTop: `1px solid ${onDark.lineSoft}` }}>
             {footer}
           </div>
         </div>
@@ -190,7 +190,7 @@ export function LlamadasScene({ guided = false, onInteract }: SceneProps) {
 
   const actionIcons = { sale: Check, follow_up: Clock, lost: X } as const
   const actions = (
-    <span className="inline-flex" style={{ gap: 5 }}>
+    <span className="inline-flex" style={{ gap: 4 }}>
       {(['sale', 'follow_up', 'lost'] as const).map(k => {
         const Icon = actionIcons[k]
         return (
@@ -201,7 +201,7 @@ export function LlamadasScene({ guided = false, onInteract }: SceneProps) {
             aria-label={d.actions[k]}
             onClick={() => act({ dialog: k, result: 'pending', note: '' })}
             className="inline-flex items-center cursor-pointer hover:!border-[color:var(--fg-3)] transition-colors"
-            style={{ gap: 5, padding: '4px 8px', borderRadius: 7, fontSize: 11, color: k === 'sale' ? tok.good : k === 'lost' ? tok.bad : onDark.secondary, backgroundColor: tok.surface, border: `1px solid ${onDark.line}` }}
+            style={{ gap: 5, padding: '4px 6px', borderRadius: 7, fontSize: 11, color: k === 'sale' ? tok.good : k === 'lost' ? tok.bad : onDark.secondary, backgroundColor: tok.surface, border: `1px solid ${onDark.line}` }}
           >
             <Icon size={12} strokeWidth={2.4} />
             <span className="hidden lg:inline">{d.actionsShort[k]}</span>
@@ -248,8 +248,8 @@ export function LlamadasScene({ guided = false, onInteract }: SceneProps) {
             const result = i === 0 ? view.result : r.result
             return [
               <span className="block" style={{ whiteSpace: 'normal' }}>
-                <span style={{ fontSize: 12.5, color: onDark.primary }}>{r.client}</span>
-                <span className="block sm:hidden" style={{ ...small, fontSize: 10.5 }}>{r.closer} · {r.date}</span>
+                <span style={{ fontSize: 12.5, color: onDark.primary, whiteSpace: 'nowrap' }}>{r.client}</span>
+                <span className="block sm:hidden" style={{ ...small, fontSize: 10.5 }}><span style={{ whiteSpace: 'nowrap' }}>{r.closer}</span> · <span style={{ whiteSpace: 'nowrap' }}>{r.date}</span></span>
               </span>,
               <span style={{ color: onDark.secondary }}>{r.closer}</span>,
               <span style={{ color: onDark.secondary }}>{r.date}</span>,
@@ -521,7 +521,7 @@ export function AuditoriasScene({ guided = false, onInteract }: SceneProps) {
           <AuditDetail a={audit} phase={view.phase} onPhase={i => act({ open: view.open, phase: i })} onBack={() => act({ open: null, phase: null })} mapRef={mapRef} />
         ) : (
           <>
-            <KpiGrid cells={d.kpis.map(k => ({ ...k, fmt: k.fmt as keyof typeof FORMATS }))} cols="grid-cols-1 sm:grid-cols-3" />
+            <KpiGrid cells={d.kpis.map(k => ({ ...k, fmt: k.fmt as keyof typeof FORMATS }))} cols="grid-cols-3" compact />
             <div style={{ height: 10 }} />
             <DataTable
               cols={[{ label: d.headers[0], left: true }, { label: d.headers[1], mobile: false }, { label: d.headers[2], mobile: false }, { label: d.headers[3], mobile: false }, { label: d.headers[4], mobile: false }, { label: d.headers[5] }, { label: d.headers[6], left: true, mobile: false }]}
