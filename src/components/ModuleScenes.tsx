@@ -278,6 +278,8 @@ function WebinarScene({ guided = false, onInteract }: SceneProps) {
 
   const body = () => {
     if (view.tab === 'Seguimiento') return <WebinarSeguimiento />
+    if (view.tab === 'Resumen') return <WebinarResumen />
+    if (view.tab === 'Resultados') return <WebinarResultados onInteract={onInteract} />
     if (view.tab !== 'Tablero') {
       return (
         <Reveal className="glass flex flex-col items-center justify-center text-center" style={{ borderRadius: 14, padding: '34px 20px', gap: 6 }}>
@@ -499,6 +501,83 @@ function WebinarScene({ guided = false, onInteract }: SceneProps) {
         {body()}
       </div>
     </div>
+  )
+}
+
+/** La pestaña «Resumen»: las cifras del lanzamiento y el camino del registro a la compra. */
+function WebinarResumen() {
+  const r = webinarScene.resumen
+  return (
+    <>
+      <BlockTitle title={r.title} sub={r.sub} />
+      <KpiGrid cells={r.cells.map(c => ({ ...c, fmt: 'fmt' in c ? (c.fmt as keyof typeof FORMATS) : undefined }))} cols="grid-cols-2 sm:grid-cols-3" baseDelay={0.06} />
+      <div style={{ height: 12 }} />
+      <BlockTitle title={r.funnelTitle} />
+      <StepBars steps={r.funnel} />
+    </>
+  )
+}
+
+/** La pestaña «Resultados»: los compradores, o la asistencia por clase cruzada con ellos. */
+function WebinarResultados({ onInteract }: { onInteract?: () => void }) {
+  const r = webinarScene.resultados
+  const [view, setView] = useState(r.views[0])
+  const buyers = r.buyers
+  const sold = buyers.length * r.ticket
+  const collected = buyers.reduce((t, b) => t + b.collected, 0)
+  const sawOffer = buyers.filter(b => b.classes.includes(4)).length
+  const dim = { color: onDark.tertiary }
+  return (
+    <>
+      <KpiGrid
+        cells={[
+          { label: r.kpiLabels.buyers, value: buyers.length, fmt: 'int', note: `${((buyers.length / webinarScene.captacion.cells[0][2].value) * 100).toFixed(1)} % de los registros` },
+          { label: r.kpiLabels.offer, value: sawOffer, fmt: 'int', extra: `${Math.round((sawOffer / buyers.length) * 100)} %`, note: `de los ${buyers.length} compradores` },
+          { label: r.kpiLabels.sold, value: sold, fmt: 'usd', note: `Ticket medio ${fmtMoney(r.ticket)}` },
+          { label: r.kpiLabels.collected, value: collected, fmt: 'usd', extra: `${Math.round((collected / sold) * 100)} %`, note: 'De lo vendido, lo que ya entró', good: true },
+        ]}
+        cols="grid-cols-2 sm:grid-cols-4"
+        baseDelay={0.06}
+      />
+      <div className="flex items-center justify-between" style={{ margin: '12px 0 8px' }}>
+        <BlockTitle title={r.title} sub={r.sub} />
+        <Segmented
+          options={r.views}
+          active={view}
+          onSelect={o => {
+            onInteract?.()
+            setView(o)
+          }}
+        />
+      </div>
+      {view === r.views[0] ? (
+        <DataTable
+          cols={[{ label: r.buyersHeaders[0], left: true }, { label: r.buyersHeaders[1], mobile: false }, { label: r.buyersHeaders[2] }, { label: r.buyersHeaders[3] }]}
+          rows={buyers.map(b => [
+            <RowName name={b.name} sub={`${b.angle} · ${b.day}`} />,
+            <span style={b.classes.length === 4 ? undefined : dim}>{b.classes.length} de 4</span>,
+            fmtMoney(r.ticket),
+            <span style={b.collected === r.ticket ? undefined : dim}>{fmtMoney(b.collected)}</span>,
+          ])}
+          foot={[r.total, '', fmtMoney(sold), fmtMoney(collected)]}
+        />
+      ) : (
+        <DataTable
+          cols={[{ label: r.classHeaders[0], left: true }, { label: r.classHeaders[1] }, { label: r.classHeaders[2] }]}
+          rows={webinarScene.clases.rows.map((c, i) => {
+            const n = buyers.filter(b => b.classes.includes(i + 1)).length
+            return [
+              <RowName name={c.name} sub={c.when} badge={c.offer ? webinarScene.clases.offerLabel : undefined} />,
+              fmtInt(c.attendees),
+              <>
+                <b>{n}</b> <span style={{ ...small, fontSize: 10.5 }}>de {buyers.length} · {Math.round((n / buyers.length) * 100)} %</span>
+              </>,
+            ]
+          })}
+        />
+      )}
+      <FootNote>{r.foot}</FootNote>
+    </>
   )
 }
 

@@ -136,14 +136,10 @@ export const webinarScene = {
   status: 'En evento',
   date: '10–13 nov 2026 · 19:00',
   cancel: 'Cancelar webinar',
-  tabs: ['Resumen', 'Tablero', 'Plan', 'Seguimiento', 'Resultados', 'Informe', 'Configuración'],
+  tabs: ['Resumen', 'Tablero', 'Plan', 'Seguimiento', 'Resultados'],
   /** Las pestañas que no están en la vista de ejemplo dicen qué tienen y remiten a la demo. */
   tabNotes: {
-    Resumen: 'El estado del lanzamiento de un vistazo.',
     Plan: 'El presupuesto por etapa y el CPL objetivo.',
-    Resultados: 'Ventas, compradores y asistencia por clase.',
-    Informe: 'El cierre del lanzamiento, para comparar con el siguiente.',
-    Configuración: 'Los datos del lanzamiento: fechas, formulario y campañas.',
   } as Record<string, string>,
   tabNoteFoot: 'Esta pestaña no está en la vista de ejemplo. La vemos con tus datos en la demo.',
   subtitle: 'El lanzamiento, de principio a fin',
@@ -253,6 +249,56 @@ export const webinarScene = {
     showSales: 'Ver solo los días con ventas',
     total: 'Total',
     foot: 'El ROAS acumulado divide todo lo vendido hasta ese día entre toda la inversión hasta ese día. Lo calcula SellNode con tus ventas.',
+  },
+  resumen: {
+    title: 'Resumen',
+    sub: 'El estado del lanzamiento de un vistazo.',
+    cells: [
+      { label: 'Inversión', value: 5000, fmt: 'usd', note: '83 % del plan de $6,000' },
+      { label: 'Registros', value: 1042, fmt: 'int', note: 'CPL de $4.80 · 316 calificados' },
+      { label: 'Ventas', value: 11, fmt: 'int', note: 'Ticket medio $3,000' },
+      { label: 'Vendido', value: 33000, fmt: 'usd', note: 'Lo acordado con los compradores' },
+      { label: 'Cobrado', value: 24900, fmt: 'usd', extra: '75 %', note: 'De lo vendido, lo que ya entró', good: true },
+      { label: 'ROAS de pauta', value: '6.6×', note: 'Vendido ÷ inversión · lo calcula SellNode' },
+    ],
+    funnelTitle: 'Del registro a la compra',
+    funnel: [
+      { label: 'Registrados', value: 1042 },
+      { label: 'Terminaron la encuesta', value: 884 },
+      { label: 'Entraron al grupo de WhatsApp', value: 655 },
+      { label: 'Entraron a la Clase 1', value: 388 },
+      { label: 'Compraron', value: 11 },
+    ],
+  },
+  /**
+   * Resultados: quién compró. Cada comprador trae las clases que vio en vivo
+   * (de las cuatro) y lo vendido y cobrado; el ángulo es el anuncio del que vino.
+   *   · 11 compradores a $3,000 = $33,000 vendidos; cobrado 13,400 (vie 13) + 11,500 (sáb 14) = 24,900.
+   *   · Por ángulo: 5 Escalar sin caos + 4 Tu primer equipo + 1 Del Excel al control + 1 sin anuncio = 11.
+   */
+  resultados: {
+    title: 'Resultados',
+    sub: 'Quién compró, de qué anuncio vino y qué clases vio.',
+    views: ['Compradores', 'Por clase'],
+    kpiLabels: { buyers: 'Compradores', offer: 'Vieron la oferta en vivo', sold: 'Vendido', collected: 'Cobrado' },
+    buyersHeaders: ['Comprador', 'Clases en vivo', 'Vendido', 'Cobrado'],
+    classHeaders: ['Clase', 'Asistentes', 'Compradores que la vieron'],
+    total: 'Total',
+    foot: 'Cuenta la asistencia en vivo: quien compra viendo la grabación no suma a la clase.',
+    ticket: 3000,
+    buyers: [
+      { name: 'Carolina R.', angle: 'Escalar sin caos', day: 'vie 13 nov', classes: [1, 2, 3, 4], collected: 3000 },
+      { name: 'Julián M.', angle: 'Escalar sin caos', day: 'vie 13 nov', classes: [1, 2, 3, 4], collected: 3000 },
+      { name: 'Paula S.', angle: 'Tu primer equipo', day: 'vie 13 nov', classes: [1, 2, 4], collected: 2400 },
+      { name: 'Alejandro G.', angle: 'Escalar sin caos', day: 'vie 13 nov', classes: [2, 3, 4], collected: 2000 },
+      { name: 'Valeria T.', angle: 'Del Excel al control', day: 'vie 13 nov', classes: [1, 4], collected: 1500 },
+      { name: 'Mateo L.', angle: 'Sin anuncio identificado', day: 'vie 13 nov', classes: [3, 4], collected: 1500 },
+      { name: 'Isabela C.', angle: 'Escalar sin caos', day: 'sáb 14 nov', classes: [1, 2, 3, 4], collected: 3000 },
+      { name: 'Daniel F.', angle: 'Tu primer equipo', day: 'sáb 14 nov', classes: [1, 3, 4], collected: 3000 },
+      { name: 'Lucía H.', angle: 'Escalar sin caos', day: 'sáb 14 nov', classes: [2, 4], collected: 2500 },
+      { name: 'Esteban B.', angle: 'Tu primer equipo', day: 'sáb 14 nov', classes: [1, 2, 3], collected: 1500 },
+      { name: 'Marina V.', angle: 'Tu primer equipo', day: 'sáb 14 nov', classes: [4], collected: 1500 },
+    ] as { name: string; angle: string; day: string; classes: number[]; collected: number }[],
   },
   seguimiento: {
     bannerTitle: 'El gasto lo trae Meta',

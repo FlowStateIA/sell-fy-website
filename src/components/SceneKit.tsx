@@ -452,11 +452,11 @@ export function StepBars({ steps }: { steps: readonly { label: string; value: nu
   )
 }
 
-export function BlockTitle({ title, sub }: { title: string; sub: string }) {
+export function BlockTitle({ title, sub }: { title: string; sub?: string }) {
   return (
     <Reveal style={{ marginBottom: 8 }}>
       <div style={{ ...strong, fontSize: 14 }}>{title}</div>
-      <div style={{ ...small, fontSize: 11 }}>{sub}</div>
+      {sub && <div style={{ ...small, fontSize: 11 }}>{sub}</div>}
     </Reveal>
   )
 }
