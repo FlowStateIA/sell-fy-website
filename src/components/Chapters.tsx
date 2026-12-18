@@ -1,4 +1,4 @@
-import { jarvisChapter, mechanism, method, problem } from '../content/home'
+import { jarvisChapter, mechanism, method } from '../content/home'
 import { Chapter, ChapterGrid } from './ChapterKit'
 import { JarvisDemo } from './JarvisDemo'
 import { SaleJourney } from './SaleJourney'
@@ -11,7 +11,7 @@ import { SaleJourney } from './SaleJourney'
  * marfil y en tinta caen donde el argumento cambia de tema.
  */
 
-/** 02 — qué hace: una venta, del anuncio al tablero. En tinta. */
+/** Qué hace: una venta, del anuncio al tablero. En tinta. */
 export function HowItConnects() {
   return (
     <Chapter id="recorrido" shadeIndex={1} eyebrow={mechanism.eyebrow} title={mechanism.title}>
@@ -20,16 +20,7 @@ export function HowItConnects() {
   )
 }
 
-/** 03 — por qué importa: el dolor como cadena, que termina en la tarjeta roja. */
-export function Problem() {
-  return (
-    <Chapter tone="light" eyebrow={problem.eyebrow} title={problem.title} body={problem.body}>
-      <ChapterGrid items={problem.steps} cols={4} accentLast />
-    </Chapter>
-  )
-}
-
-/** 04 — Jarvis: preguntas en español, respuestas con los datos de la operación. */
+/** Jarvis: preguntas en español, respuestas con los datos de la operación. */
 export function AskJarvis() {
   return (
     <Chapter eyebrow={jarvisChapter.eyebrow} title={jarvisChapter.title} body={jarvisChapter.body}>
@@ -38,7 +29,7 @@ export function AskJarvis() {
   )
 }
 
-/** 05 — Control Comercial 360. Mantener el orden: comprender, implementar, acompañar. */
+/** Control Comercial 360. Mantener el orden: comprender, implementar, acompañar. */
 export function Method() {
   return (
     <Chapter tone="light" eyebrow={method.eyebrow} title={method.title}>

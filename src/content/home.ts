@@ -22,6 +22,9 @@
  *    «ROAS según Meta»: el retorno se calcula con lo cobrado en SellNode.
  *  - Que Webinars no crea la página de inscripción ni envía WhatsApp: no
  *    afirmarlo (Mapa del producto, 15-dic).
+ *  - Orden de la home (decisión del dueño, 2026-12-18): «una sola herramienta»
+ *    sube al primer capítulo y sale «Dónde se pierde la respuesta». Tampoco hay
+ *    rótulos de «vistas de ejemplo»: la ventana ya lleva la marca «Demo».
  *  - La página es corta a propósito (decisión del dueño, 2026-12-17): cada
  *    capítulo dice una cosa. Si hay que sumar algo, primero se busca qué quitar.
  */
@@ -66,7 +69,6 @@ export type HeroModuleId = 'agendas' | 'crm' | 'webinars' | 'anuncios' | 'finanz
 
 export const heroModules = {
   badge: 'Demo',
-  caption: 'Vistas de ejemplo de cada módulo. Datos de ejemplo, del 1 al 14 de noviembre.',
   /**
    * Las vistas navegables (`interactive` en su pestaña) traen este interruptor:
    * el recorrido avanza solo hasta que el visitante toca algo.
@@ -87,7 +89,8 @@ export const heroModules = {
     },
     {
       id: 'crm' as HeroModuleId,
-      label: 'CRM alto ticket',
+      // «CRM HT» es el nombre que usa el dueño (2026-12-18); antes decía «CRM alto ticket».
+      label: 'CRM HT',
       url: 'app.sell-node.com/ventas/cobros',
       blurb: 'Llamadas, ventas y cobros: lo acordado y lo que entró, en dos números.',
       toast: { title: 'Cuota cobrada', body: 'Carla P. pagó Mentoría', amount: '+$800', at: 1900 },
@@ -176,6 +179,8 @@ export const heroModules = {
  */
 export type ModuleDetail = {
   title: string
+  /** Una línea: lo que se lee en las páginas por área, antes de abrir el detalle. */
+  short: string
   body: string
   specs: { label: string; value: string }[]
 }
@@ -183,6 +188,7 @@ export type ModuleDetail = {
 export const moduleDetails: Record<string, ModuleDetail> = {
   'Anuncios y creativos': {
     title: 'Anuncios y creativos',
+    short: 'Cada anuncio de Meta, medido por registros o por ventas.',
     body:
       'La pauta de Meta entra sola y se cruza con los registros de tus formularios y con las ventas de SellNode. Puedes medir cada anuncio por registros, mientras captas, o por ventas, cuando ya cobraste.',
     specs: [
@@ -196,6 +202,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Tracking': {
     title: 'Tracking',
+    short: 'Cada registro guarda su anuncio, y Meta se entera de quién compra.',
     body:
       'Cada registro guarda de qué anuncio y de qué página llegó. Cuando esa persona califica, agenda o compra, SellNode se lo avisa a Meta, para que tus campañas aprendan de quien sí compra y no solo de quien llena el formulario.',
     specs: [
@@ -208,6 +215,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Tablero del lanzamiento': {
     title: 'Tablero del lanzamiento',
+    short: 'El lanzamiento entero en una pestaña, con los números de tus formularios y tu pauta.',
     body:
       'Una sola pestaña cuenta el lanzamiento entero, con los mismos números de tus formularios y de tu pauta. Si un dato todavía no se midió, dice «—» y no un cero.',
     specs: [
@@ -221,6 +229,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Asistencia a las clases': {
     title: 'Asistencia a las clases',
+    short: 'Quién entró a cada clase, cuánto se quedó y quién compró.',
     body:
       'La asistencia de cada clase llega sola desde Zoom o desde tu sala propia en SellNode, y se cruza con los registros: sabes qué parte de los inscritos asistió, cuánto se quedó y quién de ellos compró.',
     specs: [
@@ -232,6 +241,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Formularios': {
     title: 'Formularios',
+    short: 'Califican cada respuesta y guardan de qué anuncio y página llegó.',
     body:
       'Un formulario de varios pasos que pegas en cualquier página. Cada respuesta queda con su anuncio, su página y su nivel, y ves en qué paso se queda la gente y qué respondió.',
     specs: [
@@ -244,6 +254,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Páginas': {
     title: 'Páginas',
+    short: 'Tu landing publicada, con HTTPS y tu formulario adentro.',
     body:
       'Sube tu landing y queda publicada, con HTTPS y con tu formulario adentro. Con el conector de SellNode, la editas y la publicas conversando con tu propio Claude. Cada página es un ángulo: su inversión y sus registros se miden por separado.',
     specs: [
@@ -255,6 +266,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Email': {
     title: 'Email',
+    short: 'Secuencias que arrancan al registrarse y paran cuando la persona agenda o compra.',
     body:
       'Secuencias que arrancan cuando alguien llena el formulario y se detienen cuando agenda o compra, y campañas a segmentos de tus registros. Cada correo dice cuántos lo abrieron, hicieron clic y después agendaron o compraron.',
     specs: [
@@ -266,6 +278,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Reparto automático': {
     title: 'Reparto automático',
+    short: 'Cada llamada se asigna sola, según la regla que elijas.',
     body:
       'En un evento de equipo, cada llamada se asigna sola según la regla que elijas, y la app explica por qué le tocó a cada closer. Al lead solo se le muestran horas en las que de verdad hay alguien libre.',
     specs: [
@@ -278,6 +291,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Avisos y recordatorios': {
     title: 'Avisos y recordatorios',
+    short: 'Confirmación y recordatorios al lead, sin mandarlos a mano.',
     body:
       'El lead recibe la confirmación y los recordatorios sin que nadie los mande a mano, y puede cambiar la hora o cancelar desde su enlace. Cada llamada entra a SellNode como una agenda más, con su embudo, su setter y sus UTM.',
     specs: [
@@ -289,6 +303,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Perfil del cliente': {
     title: 'Perfil del cliente',
+    short: 'El dolor, la aspiración y la urgencia que tu cliente dice en la llamada.',
     body:
       'Cada llamada de ventas contiene lo que tu cliente dice en voz alta: el problema que lo trajo, el resultado que espera, su disposición y su urgencia. Jarvis lo extrae y lo agrupa por oferta.',
     specs: [
@@ -300,6 +315,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Patrones de compra': {
     title: 'Patrones de compra',
+    short: 'Las objeciones y las señales de cierre que se repiten entre llamadas.',
     body:
       'SellNode agrupa las objeciones y las señales de cierre que se repiten entre llamadas, para que sepas qué objeción aparece antes de la oferta y en qué etapa se cae.',
     specs: [
@@ -311,6 +327,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Score por fase': {
     title: 'Score por fase',
+    short: 'Cada llamada evaluada en siete fases, con un score de 0 a 100.',
     body:
       'Jarvis evalúa cada llamada en siete fases: apertura, descubrimiento, presentación, objeciones, cierre, control y evaluación de la oferta. Cada fase recibe su puntaje y la llamada un score general de 0 a 100.',
     specs: [
@@ -322,6 +339,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Seguimiento por closer': {
     title: 'Seguimiento por closer',
+    short: 'Qué le funciona a cada closer y qué conviene revisar.',
     body:
       'Cada closer tiene un perfil armado con sus auditorías: qué le funciona, qué conviene revisar y cómo se mueve su score entre períodos. El plan de mejora sale de sus propias llamadas, no de una plantilla.',
     specs: [
@@ -333,6 +351,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Ventas y cobros': {
     title: 'Ventas y cobros',
+    short: 'Lo acordado y lo que entró, cada uno en su fecha.',
     body:
       'La venta guarda lo acordado; los pagos guardan lo que entró, cada uno en su fecha. Así la cartera es la diferencia entre los dos, y no una estimación.',
     specs: [
@@ -344,6 +363,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Comisiones': {
     title: 'Comisiones',
+    short: 'Se calculan con cada venta y se liberan con cada pago.',
     body:
       'Cada venta genera la comisión del closer y la del setter al registrarse. Una comisión puede liquidarse en partes, y queda el registro de cuánto se pagó en cada liquidación.',
     specs: [
@@ -355,6 +375,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Tablero y métricas': {
     title: 'Tablero y métricas',
+    short: 'Cada cifra se abre hasta la venta o la llamada que la originó.',
     body:
       'El período que elijas, con el mismo corte en todas las pantallas. Cada cifra se puede abrir hasta la venta o la llamada que la originó.',
     specs: [
@@ -366,6 +387,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
   },
   'Agendas': {
     title: 'Agendas',
+    short: 'Cada llamada con su embudo, su setter y sus seguimientos.',
     body:
       'Las llamadas entran desde Calend-Fy, desde Google Calendar o desde Calendly, cada una con su embudo y su setter. Los seguimientos quedan programados con su canal, y las ausencias se registran para poder comparar setters.',
     specs: [
@@ -388,7 +410,7 @@ export type ModuleIcon =
   | 'bot' | 'receipt' | 'wallet' | 'graduation' | 'chart'
 
 export const modulesOverview = {
-  eyebrow: '01 — Qué incluye',
+  eyebrow: '02 — Qué incluye',
   title: '11 módulos.\nUn solo negocio conectado.',
   newLabel: 'Nuevo',
   detailLabel: 'Ver detalle',
@@ -439,22 +461,8 @@ export const modulesOverview = {
  * pasos los cuenta el recorrido interactivo (journey, en productDemo.ts).
  */
 export const mechanism = {
-  eyebrow: '02 — Cómo se conecta',
+  eyebrow: '03 — Cómo se conecta',
   title: 'Conecta el origen, la llamada\ny el cobro de cada venta.',
-}
-
-/** Capítulo 03 — el dolor como cadena causal, no como lista de quejas. */
-export const problem = {
-  eyebrow: '03 — Dónde se pierde la respuesta',
-  title: 'Tener datos no es tener control.',
-  body:
-    'Meta tiene el gasto, el formulario los registros, el calendario las llamadas, la hoja las comisiones y el procesador los pagos. Para saber qué pasó, alguien tiene que reunirlos.',
-  steps: [
-    { tag: '01', title: 'Herramientas separadas', body: 'Cada una registra los eventos y las cifras a su manera.' },
-    { tag: '02', title: 'Consolidación a mano', body: 'Alguien cruza los registros cada semana.' },
-    { tag: '03', title: 'Reportes que llegan tarde', body: 'El número aparece cuando la decisión ya se tomó.' },
-    { tag: '04', title: 'Decisiones incompletas', body: 'Escalas el anuncio que llena el formulario, no el que cobra.' },
-  ],
 }
 
 /**
@@ -466,7 +474,7 @@ export const problem = {
  * tus datos y decir qué midió.
  */
 export const jarvisChapter = {
-  eyebrow: '04 — Pregúntale a tus datos',
+  eyebrow: '05 — Pregúntale a tus datos',
   title: 'Pregunta en español.\nJarvis responde con tus números.',
   body:
     'Consulta tus ventas, tus llamadas auditadas y tu equipo, y contesta diciendo qué midió y sobre qué período.',
@@ -474,7 +482,7 @@ export const jarvisChapter = {
 
 /** Capítulo 05 — la metodología. Mantener siempre el orden: comprender, implementar, acompañar. */
 export const method = {
-  eyebrow: '05 — Cómo trabajamos',
+  eyebrow: '04 — Cómo trabajamos',
   title: 'Control Comercial 360: comprende tu operación, organiza tus datos y acompaña a tu equipo para gestionar con mayor claridad.',
   pillars: [
     {
@@ -507,7 +515,7 @@ export const method = {
  * terceros y se citan solo para comparar.
  */
 export const oneTool = {
-  eyebrow: '06 — Todo en una sola herramienta',
+  eyebrow: '01 — Todo en una sola herramienta',
   title: 'Lo que hoy cruzas entre seis herramientas,\nen una sola.',
   /** Pie de la animación: antes y después de juntarlas. */
   before: '6 herramientas, 6 lugares donde buscar',
@@ -534,7 +542,7 @@ export const oneTool = {
  * puede cubrir, sin juzgar a nadie.
  */
 export const fit = {
-  eyebrow: '07 — Para quién es',
+  eyebrow: '06 — Para quién es',
   title: '¿Esto es para ti?\nConviene saberlo antes de la llamada.',
   yes: {
     title: 'Es para ti si',
@@ -641,7 +649,7 @@ export const savings = {
 
 /** Cierre. Acá sí va el lema, que es donde la guía lo quiere en piezas institucionales. */
 export const finalCta = {
-  title: 'Sigue cada venta hasta el cobro.',
+  title: 'Del anuncio hasta el cobro.',
   subtitle:
     'Por infoproductores, para infoproductores. En la demo vemos tu propio negocio: tu pauta, tus embudos y tu equipo. Si no encaja, es mejor saberlo en esa llamada.',
   ctaSub: ctaDiagnostic,

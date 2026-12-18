@@ -1,7 +1,7 @@
 /**
  * Las páginas por área del producto (decisión del dueño, 2026-12-17): la home
- * queda corta y cada área tiene su página, con la vista de la app arriba y el
- * detalle de sus módulos abajo.
+ * queda corta y cada área tiene su página, con la vista navegable de la app
+ * arriba y, abajo, una tarjeta por pieza (el detalle se abre al tocarla).
  *
  * Reglas, las mismas de home.ts:
  *  - El detalle de cada módulo NO se escribe acá: sale de `moduleDetails`
@@ -24,9 +24,8 @@ export type ModulePageFeature = 'jarvis' | 'recorrido'
 export type ModulePageGroup = {
   /** Ancla dentro de la página, para enlazar desde la home. */
   id: string
+  /** Rótulo de la fila de tarjetas. */
   eyebrow: string
-  /** Con salto de línea: la primera línea va en tinta plena y el resto un tono abajo. */
-  title: string
   /** Claves de `moduleDetails` (home.ts). */
   details: string[]
 }
@@ -55,29 +54,27 @@ export const modulePages: ModulePage[] = [
   {
     id: 'ventas',
     path: '/ventas-high-ticket',
-    // «HT» y no «high ticket» (decisión del dueño, 2026-12-17). La ruta y el título para buscadores sí lo dicen completo.
-    navLabel: 'Ventas HT',
+    // «CRM HT» es el nombre (decisión del dueño, 2026-12-18). La ruta y el título para buscadores dicen «high ticket» completo.
+    navLabel: 'CRM HT',
     navBlurb: 'Agenda propia, llamadas con su resultado, auditorías y métricas del equipo.',
     metaTitle: 'Ventas high ticket: agenda, CRM de llamadas y auditorías — SellNode',
     metaDescription:
-      'Calend-Fy reparte las llamadas entre tus closers, cada llamada queda con su resultado y Jarvis la evalúa en siete fases. Arriba ves al equipo entero; abajo, cada conversación.',
-    eyebrow: 'Ventas HT',
+      'Calend-Fy reparte las llamadas entre tus closers, cada llamada queda con su resultado y Jarvis la evalúa en siete fases.',
+    eyebrow: 'CRM HT',
     headline: 'Cada llamada, de la agenda al cierre',
     headlineEmphasis: 'Cada llamada',
     subheadline:
-      'Calend-Fy reparte las llamadas entre tus closers, cada llamada queda con su resultado y Jarvis la evalúa en siete fases. Arriba ves al equipo entero; abajo, cada conversación.',
+      'Calend-Fy reparte las llamadas entre tus closers, cada llamada queda con su resultado y Jarvis la evalúa en siete fases.',
     scenes: ['agendas', 'llamadas', 'auditorias', 'equipo'],
     groups: [
       {
         id: 'agenda',
         eyebrow: 'Calend-Fy y CRM de llamadas',
-        title: 'La llamada le llega al closer que toca,\ny queda registrada sin que nadie la pase a mano.',
         details: ['Reparto automático', 'Avisos y recordatorios', 'Agendas'],
       },
       {
         id: 'auditorias',
         eyebrow: 'Auditorías e inteligencia',
-        title: 'Qué pasó en cada llamada,\nfase por fase.',
         details: ['Score por fase', 'Seguimiento por closer', 'Perfil del cliente', 'Patrones de compra'],
       },
     ],
@@ -101,13 +98,11 @@ export const modulePages: ModulePage[] = [
       {
         id: 'tablero',
         eyebrow: 'Webinars',
-        title: 'Del primer registro a la última venta,\ncontado en una pestaña.',
         details: ['Tablero del lanzamiento', 'Asistencia a las clases'],
       },
       {
         id: 'captacion',
         eyebrow: 'Formularios, páginas y email',
-        title: 'La captación del lanzamiento,\ncon el anuncio guardado en cada registro.',
         details: ['Formularios', 'Páginas', 'Email'],
       },
     ],
@@ -130,7 +125,6 @@ export const modulePages: ModulePage[] = [
       {
         id: 'anuncios',
         eyebrow: 'Anuncios y tracking',
-        title: 'Cada anuncio, medido por registros\ny por lo que cobraste.',
         details: ['Anuncios y creativos', 'Tracking'],
       },
     ],
@@ -154,7 +148,6 @@ export const modulePages: ModulePage[] = [
       {
         id: 'cobros',
         eyebrow: 'Cobros, comisiones y analítica',
-        title: 'La venta guarda lo acordado.\nLos pagos, lo que entró.',
         details: ['Ventas y cobros', 'Comisiones', 'Tablero y métricas'],
       },
     ],
@@ -165,8 +158,16 @@ export const modulePageByPath = (path: string) => modulePages.find(p => p.path =
 
 /** Rótulos compartidos por las cuatro páginas. */
 export const modulePageCopy = {
-  /** Pie de la vista de la app. */
-  sceneCaption: 'Vista de ejemplo del módulo. Datos de ejemplo, del 1 al 14 de noviembre.',
+  /**
+   * El único bloque de texto de cada página (decisión del dueño, 2026-12-18: las
+   * páginas tenían demasiado texto). Una tarjeta por pieza, con una línea; el
+   * detalle entero se abre al tocarla.
+   */
+  includes: {
+    eyebrow: 'Qué incluye',
+    title: 'Lo que hay adentro.\nToca cualquiera para ver el detalle.',
+    open: 'Ver detalle',
+  },
   /** Bloque que cierra cada página con las otras tres. */
   next: {
     eyebrow: 'Sigue con',

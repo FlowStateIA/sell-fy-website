@@ -49,12 +49,10 @@ const ALL_TABS: readonly Tab[] = [...heroModules.tabs, ...heroModules.pageTabs]
 
 export function HeroModules({
   ids,
-  caption = heroModules.caption,
   layoutId = 'hero-tab',
 }: {
   /** Qué vistas mostrar y en qué orden. Sin esto, las cinco de la home. */
   ids?: readonly HeroModuleId[]
-  caption?: string
   /** Distinto por cada barra de pestañas que haya en pantalla. */
   layoutId?: string
 }) {
@@ -189,7 +187,6 @@ export function HeroModules({
       <p style={{ marginTop: anyInteractive ? 12 : 18, fontSize: 14, color: onDark.secondary, textAlign: 'center' }}>
         {navigating ? heroModules.modes.freeHint : tab.blurb}
       </p>
-      <p style={{ marginTop: 6, fontSize: 12.5, color: onDark.faint, textAlign: 'center' }}>{caption}</p>
     </div>
   )
 }

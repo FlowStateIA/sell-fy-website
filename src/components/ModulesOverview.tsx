@@ -52,7 +52,7 @@ type Open = { name: string; details: ModuleDetail[] }
  * la página se animan con transform, y un elemento fijo dentro de un transform
  * se posiciona respecto de ese elemento y no de la ventana.
  */
-function DetailPanel({ open, onClose }: { open: Open; onClose: () => void }) {
+export function DetailPanel({ open, onClose }: { open: Open; onClose: () => void }) {
   const page = moduleHref(open.name)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()

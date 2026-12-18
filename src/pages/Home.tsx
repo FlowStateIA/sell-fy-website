@@ -1,7 +1,7 @@
 import { Navbar } from '../components/Navbar'
 import { Hero } from '../components/Hero'
 import { IntegrationsMarquee } from '../components/IntegrationsMarquee'
-import { AskJarvis, HowItConnects, Method, Problem } from '../components/Chapters'
+import { AskJarvis, HowItConnects, Method } from '../components/Chapters'
 import { OneTool } from '../components/OneTool'
 import { ModulesOverview } from '../components/ModulesOverview'
 import { Fit } from '../components/Fit'
@@ -18,9 +18,12 @@ import { lightShade, onDark, shade, tok } from '../lib/theme'
  *
  * Cada sección declara su tono con `data-tone` y los componentes toman sus
  * colores de ahí (ver lib/theme.ts). Alternan así:
- *   hero (marfil) → módulos (marfil) → recorrido de una venta (tinta) →
- *   problema (marfil) → Jarvis (tinta) → método (marfil) → una sola herramienta (tinta) →
+ *   hero (marfil) → una sola herramienta (tinta) → módulos (marfil) →
+ *   recorrido de una venta (tinta) → método (marfil) → Jarvis (tinta) →
  *   para quién es (marfil) → cierre (tinta).
+ *
+ * «Una sola herramienta» va primero y «Dónde se pierde la respuesta» salió
+ * (decisión del dueño, 2026-12-18).
  *
  * La home no menciona precios (decisión del dueño, 2026-12-17): el precio se
  * habla en la llamada. La landing /demo sí lo muestra.
@@ -37,12 +40,11 @@ export function Home() {
         <IntegrationsMarquee label={integrationsLabel} />
       </div>
 
+      <OneTool />
       <ModulesOverview />
       <HowItConnects />
-      <Problem />
-      <AskJarvis />
       <Method />
-      <OneTool />
+      <AskJarvis />
       <Fit />
 
       {/* Cierre, en tinta: abre y cierra la página con el mismo resplandor. */}

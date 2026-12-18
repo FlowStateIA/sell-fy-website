@@ -39,6 +39,7 @@ export function Navbar() {
   }, [open])
 
   const homeLinks = [
+    { label: modulePageCopy.menu.home, href: '/' },
     { label: nav.modulos, href: '/#modulos' },
     { label: nav.como, href: '/#recorrido' },
     { label: nav.entrar, href: APP_URL },
@@ -67,7 +68,8 @@ export function Navbar() {
         </a>
 
         <nav className="hidden lg:flex items-center" style={{ gap: 28 }} aria-label={modulePageCopy.menu.product}>
-          {modulePages.map(p => {
+          {/* «Inicio» primero: desde una página por área no había cómo volver salvo por el logo. */}
+          {[{ id: 'inicio', path: '/', navLabel: modulePageCopy.menu.home }, ...modulePages].map(p => {
             const current = p.path === path
             return (
               <a

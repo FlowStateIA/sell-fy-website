@@ -1,18 +1,18 @@
 import type { CSSProperties } from 'react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 
 import { Navbar } from '../components/Navbar'
 import { HeroModules } from '../components/HeroModules'
-import { DetailExplorer } from '../components/DetailExplorer'
+import { DetailPanel } from '../components/ModulesOverview'
 import { Chapter } from '../components/ChapterKit'
 import { JarvisDemo } from '../components/JarvisDemo'
 import { SaleJourney } from '../components/SaleJourney'
 import { FinalCta } from '../components/FinalCta'
 import { Footer } from '../components/Footer'
-import { Pill } from '../components/ui'
+import { Label, Pill } from '../components/ui'
 
-import { jarvisChapter, mechanism, moduleDetails } from '../content/home'
+import { jarvisChapter, mechanism, moduleDetails, type ModuleDetail } from '../content/home'
 import { modulePageCopy, modulePages, type ModulePage as Page } from '../content/modulePages'
 import { MODULE_PAGE_ICONS } from '../lib/modulePageIcons'
 import { motion as mo, onDark, radius, shade, space, tok, type } from '../lib/theme'
@@ -22,8 +22,9 @@ import type { Tone } from '../lib/tone'
  * Página de un área del producto (ventas high ticket, webinars, atribución,
  * finanzas). Todas salen de esta plantilla y de content/modulePages.ts:
  *
- *   hero (sin botón: «Agendar demo» ya está en la barra) con la vista de la app → el detalle de sus módulos → (una pieza de la
- *   home, si aplica) → las otras tres páginas → cierre.
+ *   hero (sin botón: «Agendar demo» ya está en la barra) con la vista navegable
+ *   de la app → «Qué incluye», una tarjeta por pieza con una línea → (una pieza
+ *   de la home, si aplica) → las otras tres páginas → cierre.
  *
  * Los tonos alternan como en la home y se asignan desde el final: la última
  * sección antes de «Sigue con» va en tinta, y hacia arriba se alterna. Así el
@@ -131,10 +132,65 @@ function PageHero({ page }: { page: Page }) {
           className="w-full"
           style={{ marginTop: 'clamp(28px, 4.2vw, 44px)' }}
         >
-          <HeroModules ids={page.scenes} caption={modulePageCopy.sceneCaption} layoutId={`page-tab-${page.id}`} />
+          <HeroModules ids={page.scenes} layoutId={`page-tab-${page.id}`} />
         </motion.div>
       </div>
     </section>
+  )
+}
+
+const COLS: Record<number, string> = { 1: 'lg:grid-cols-2', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' }
+
+/**
+ * Lo que incluye el área: una tarjeta por pieza, con una sola línea. Al tocarla
+ * se abre el detalle entero en el mismo panel lateral de la home. Antes cada
+ * grupo era una sección con su texto y su tabla de datos, y la página se leía
+ * como un documento (decisión del dueño, 2026-12-18: menos texto).
+ */
+function Includes({ page, tone, eyebrow }: { page: Page; tone: Tone; eyebrow: string }) {
+  const [open, setOpen] = useState<{ name: string; details: ModuleDetail[] } | null>(null)
+  return (
+    <Chapter tone={tone} shadeIndex={1} eyebrow={eyebrow} title={modulePageCopy.includes.title}>
+      <div className="flex flex-col" style={{ gap: 22, marginTop: space.chapterBlock }}>
+        {page.groups.map(g => {
+          const details = g.details.map(k => moduleDetails[k]).filter(Boolean)
+          return (
+            <div key={g.id} id={g.id} style={{ scrollMarginTop: 96 }}>
+              <Label tone="muted" style={{ marginBottom: 10 }}>
+                {g.eyebrow}
+              </Label>
+              <div className={`grid grid-cols-1 sm:grid-cols-2 ${COLS[Math.min(4, details.length)]}`} style={{ gap: 10 }}>
+                {details.map((d, i) => (
+                  <motion.button
+                    key={d.title}
+                    type="button"
+                    onClick={() => setOpen({ name: d.title, details: [d] })}
+                    aria-label={`${modulePageCopy.includes.open}: ${d.title}`}
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-40px' }}
+                    transition={{ duration: mo.fast, delay: i * 0.05, ease: mo.ease }}
+                    className="glass group text-left cursor-pointer hover:!border-[color:var(--fg-4)] transition-colors"
+                    style={{ padding: '14px 16px 15px', borderRadius: radius.lg }}
+                  >
+                    <span className="flex items-start justify-between" style={{ gap: 10 }}>
+                      <span style={{ ...(type.h3 as CSSProperties), fontSize: 15.5, color: onDark.primary }}>{d.title}</span>
+                      <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" style={{ color: onDark.faint, fontSize: 14 }}>
+                        →
+                      </span>
+                    </span>
+                    <span className="block" style={{ ...(type.body as CSSProperties), fontSize: 13, color: onDark.secondary, marginTop: 5 }}>
+                      {d.short}
+                    </span>
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      {open && <DetailPanel open={open} onClose={() => setOpen(null)} />}
+    </Chapter>
   )
 }
 
@@ -210,7 +266,7 @@ export function ModulePage({ page }: { page: Page }) {
   }, [])
 
   // Las secciones entre el hero y «Sigue con», con su tono asignado desde el final.
-  const count = page.groups.length + (page.feature ? 1 : 0)
+  const count = 1 + (page.feature ? 1 : 0)
   const toneAt = (i: number): Tone => ((count - 1 - i) % 2 === 0 ? 'dark' : 'light')
 
   return (
@@ -218,18 +274,7 @@ export function ModulePage({ page }: { page: Page }) {
       <Navbar />
       <PageHero page={page} />
 
-      {page.groups.map((g, i) => (
-        <Chapter
-          key={g.id}
-          id={g.id}
-          tone={toneAt(i)}
-          shadeIndex={1}
-          eyebrow={`${two(i + 1)} — ${g.eyebrow}`}
-          title={g.title}
-        >
-          <DetailExplorer details={g.details.map(k => moduleDetails[k]).filter(Boolean)} />
-        </Chapter>
-      ))}
+      <Includes page={page} tone={toneAt(0)} eyebrow={`${two(1)} — ${modulePageCopy.includes.eyebrow}`} />
 
       {page.feature === 'jarvis' && (
         <Chapter

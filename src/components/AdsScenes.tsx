@@ -367,15 +367,15 @@ function ResultadosTab() {
 
 /* ─────────────────────────── La escena ─────────────────────────── */
 
-type AdsView = { tab: string; measure: Measure }
+type AdsView = { tab: string; measure: Measure; ficha?: string }
 
-/** El recorrido guiado: las piezas por registros y por ventas, la tabla y el día a día. */
-const ADS_STEPS = [2400, 2200, 2200, 2200] as const
+/** El recorrido guiado: las piezas por registros y por ventas, la tabla y el detalle de un anuncio. */
+const ADS_STEPS = [2400, 2000, 1800, 2800] as const
 const ADS_GUIDE: readonly AdsView[] = [
   { tab: 'Creativos', measure: 1 },
   { tab: 'Creativos', measure: 0 },
-  { tab: 'Anuncios', measure: 0 },
-  { tab: 'Resultados', measure: 0 },
+  { tab: 'Anuncios', measure: 1 },
+  { tab: 'Anuncios', measure: 1, ficha: 'escalar' },
 ]
 
 export function AnunciosScene({ guided = false, onInteract }: SceneProps) {
@@ -387,7 +387,9 @@ export function AnunciosScene({ guided = false, onInteract }: SceneProps) {
     onInteract?.()
     setFree({ ...view, ...next })
   }
-  const touch = () => go({})
+  const touch = () => go({ ficha: undefined })
+  // En el recorrido guiado la ficha la abre el guion; navegando, quien toca un anuncio.
+  const shown = guided ? d.ads.find(a => a.id === view.ficha) : ficha
 
   return (
     <div className="relative flex flex-col h-full">
@@ -423,7 +425,15 @@ export function AnunciosScene({ guided = false, onInteract }: SceneProps) {
         )}
       </div>
 
-      {ficha && !guided && <AdFicha ad={ficha} onClose={() => setFicha(null)} />}
+      {shown && (
+        <AdFicha
+          ad={shown}
+          onClose={() => {
+            touch()
+            setFicha(null)
+          }}
+        />
+      )}
     </div>
   )
 }
