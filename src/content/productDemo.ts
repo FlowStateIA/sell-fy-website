@@ -26,14 +26,18 @@ export const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
 /* ═══════════════════════════════════════════════════════════════════════════
    El recorrido de una venta, paso a paso (capítulo «Cómo se conecta»).
 
-   Es la misma venta que aparece en el hero: Carla P., embudo Webinar, setter
-   Dani V., closer Laura M., Mentoría 12 semanas por 3.000 en tres cuotas.
+   Es la misma venta de las vistas navegables (salesPanels.ts): Carla P.,
+   embudo Webinar, setter Camila V., closer Laura M., agendada el viernes a las
+   10:15, llamada de 41 minutos con score 78, Mentoría por 4.000 en dos cuotas
+   (2.000 cobrados) y comisión del closer de 400 (10 %).
    ═══════════════════════════════════════════════════════════════════════════ */
 
 export type JourneyStepId = 'anuncio' | 'agenda' | 'llamada' | 'auditoria' | 'venta' | 'cobro' | 'tablero'
 
 export const journey = {
   stepsLabel: 'Pasos de la venta',
+  /** La venta que viaja por la línea de nodos. */
+  token: 'Carla P.',
   steps: [
     {
       id: 'anuncio' as JourneyStepId,
@@ -86,64 +90,63 @@ export const journey = {
   agenda: {
     title: 'Llamada de diagnóstico',
     lead: 'Carla P.',
-    when: 'Jueves · 2:30 p. m.',
+    when: 'Viernes · 10:15 a. m.',
     fields: [
       { label: 'Embudo', value: 'Webinar' },
-      { label: 'Setter', value: 'Dani V.' },
+      { label: 'Setter', value: 'Camila V.' },
       { label: 'Closer', value: 'Laura M.' },
     ],
     status: 'Agendada',
   },
   llamada: {
     title: 'Carla P. · Llamada de diagnóstico',
-    meta: 'Asistió · 46 min · grabación adjunta',
+    meta: 'Asistió · 41 min · grabación adjunta',
     question: 'Resultado de la llamada',
     outcomes: ['Venta', 'Seguimiento', 'No cerró', 'No asistió'],
     selected: 'Venta',
   },
   auditoria: {
     title: 'Auditoría',
-    score: 82,
+    score: 78,
     scoreLabel: 'de 100',
     phases: [
-      { label: 'Descubrimiento', value: 85 },
-      { label: 'Presentación', value: 88 },
+      { label: 'Descubrimiento', value: 84 },
+      { label: 'Presentación', value: 81 },
       { label: 'Objeciones', value: 62 },
-      { label: 'Cierre', value: 80 },
+      { label: 'Cierre', value: 76 },
     ],
     reviewBelow: 70,
-    momentLabel: 'Momento a revisar · 18:42',
-    moment: 'El presupuesto apareció después de la oferta.',
+    momentLabel: 'Momento a revisar · 24:52',
+    moment: 'Se ofreció un descuento antes de entender la objeción.',
   },
   venta: {
     title: 'Venta registrada',
     offer: 'Mentoría 12 semanas',
-    amount: 3000,
+    amount: 4000,
     rows: [
-      { label: 'Plan de pagos', value: '3 cuotas' },
-      { label: 'Primer pago', value: '$1,000 · Stripe' },
-      { label: 'Comisión de Laura M.', value: '$300 · bloqueada hasta el cobro' },
+      { label: 'Plan de pagos', value: '2 cuotas' },
+      { label: 'Primer pago', value: '$2,000 · Stripe' },
+      { label: 'Comisión de Laura M.', value: '$400 · bloqueada hasta el cobro' },
     ],
   },
   cobro: {
     title: 'Cobros de la venta',
     collectedLabel: 'Cobrado',
-    collected: 1800,
-    total: 3000,
+    collected: 2000,
+    total: 4000,
     rows: [
-      { label: 'Cuota 1', amount: 1000, status: 'Cobrada', good: true },
-      { label: 'Cuota 2', amount: 800, status: 'Cobrada', good: true },
-      { label: 'Cuota 3', amount: 1200, status: 'Por venir', good: false },
+      { label: 'Cuota 1', amount: 2000, status: 'Cobrada', good: true },
+      { label: 'Cuota 2 · 14 dic', amount: 2000, status: 'Por venir', good: false },
     ],
-    commission: 'Comisión liberada: $180 de $300',
+    commission: 'Comisión liberada: $200 de $400',
   },
   tablero: {
     title: 'Dónde suma esta venta',
     rows: [
       { label: 'Anuncio', value: 'Escalar sin caos', detail: '5 ventas · $11,600 cobrados' },
       { label: 'Embudo', value: 'Webinar', detail: '11 ventas · $24,900 cobrados' },
-      { label: 'Closer', value: 'Laura M.', detail: '9 ventas · $19,800 cobrados' },
-      { label: 'Dupla', value: 'Dani V. + Laura M.', detail: '33% de cierre · $13,400 cobrados' },
+      { label: 'Closer', value: 'Laura M.', detail: '12 ventas · $27,100 cobrados' },
+      { label: 'Dupla', value: 'Camila V. + Laura M.', detail: '33% de cierre · $13,400 cobrados' },
     ],
   },
 }
