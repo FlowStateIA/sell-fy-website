@@ -507,8 +507,8 @@ export const method = {
  * Capítulo 06 — todo en una sola herramienta. Reemplaza al capítulo de
  * objeciones (decisión del dueño, 2026-12-17: las frases entre comillas
  * «Ya usamos GoHighLevel» sonaban a discusión). En vez de rebatir, se muestra:
- * las herramientas que hoy se cruzan a mano se juntan en SellNode (animación en
- * components/OneTool.tsx).
+ * las herramientas que hoy se cruzan a mano viajan al centro y de ahí salen los
+ * módulos que quedan adentro (animación en components/OneTool.tsx).
  *
  * ⚠️ Meta no se reemplaza: SellNode se conecta con ella y le devuelve los
  * eventos. Las demás sí las cubre un módulo propio. Los logos son marcas de
@@ -520,19 +520,32 @@ export const oneTool = {
   /** Pie de la animación: antes y después de juntarlas. */
   before: '6 herramientas, 6 lugares donde buscar',
   after: '1 herramienta. Del anuncio al pago, todo atribuido.',
-  /** Cada herramienta con el módulo de SellNode que la cubre. */
+  /** Las herramientas sueltas que hoy se cruzan a mano. */
   tools: [
-    { id: 'meta', name: 'Meta', module: 'Anuncios y tracking', keeps: true },
-    { id: 'ghl', name: 'GoHighLevel', module: 'CRM de llamadas', keeps: false },
-    { id: 'airtable', name: 'Airtable', module: 'Analítica', keeps: false },
-    { id: 'notion', name: 'Notion', module: 'Entrega de servicio', keeps: false },
-    { id: 'excel', name: 'Excel', module: 'Finanzas y comisiones', keeps: false },
-    { id: 'calendly', name: 'Calendly', module: 'Calend-Fy', keeps: false },
-  ] as { id: 'meta' | 'ghl' | 'airtable' | 'notion' | 'excel' | 'calendly'; name: string; module: string; keeps: boolean }[],
-  /** Rótulos de las dos etiquetas que acompañan a cada herramienta. */
-  keepsLabel: 'Se conecta',
-  replacesLabel: 'Lo cubre',
-  note: 'Los logos son marcas de sus dueños y se citan solo para comparar.',
+    { id: 'meta', name: 'Meta' },
+    { id: 'ghl', name: 'GoHighLevel' },
+    { id: 'airtable', name: 'Airtable' },
+    { id: 'notion', name: 'Notion' },
+    { id: 'excel', name: 'Excel' },
+    { id: 'calendly', name: 'Calendly' },
+  ] as { id: 'meta' | 'ghl' | 'airtable' | 'notion' | 'excel' | 'calendly'; name: string }[],
+  /** Lo que queda adentro de SellNode: un ícono y una palabra, sin más texto. */
+  modules: [
+    { id: 'agendas', label: 'Agendas' },
+    { id: 'crm', label: 'CRM HT' },
+    { id: 'llamadas', label: 'Llamadas' },
+    { id: 'auditorias', label: 'Auditorías' },
+    { id: 'equipo', label: 'Equipo' },
+    { id: 'webinars', label: 'Webinars' },
+    { id: 'anuncios', label: 'Anuncios' },
+    { id: 'finanzas', label: 'Finanzas' },
+    { id: 'cobros', label: 'Cobros' },
+    { id: 'comisiones', label: 'Comisiones' },
+  ] as {
+    id: 'agendas' | 'crm' | 'llamadas' | 'auditorias' | 'equipo' | 'webinars' | 'anuncios' | 'finanzas' | 'cobros' | 'comisiones'
+    label: string
+  }[],
+  note: 'Meta se conecta con SellNode; no se reemplaza. Los logos son marcas de sus dueños y se citan solo para comparar.',
 }
 
 /**

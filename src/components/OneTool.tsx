@@ -1,7 +1,7 @@
-import { useRef } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
-import { Check } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
+import { AudioLines, CalendarDays, Kanban, Megaphone, MonitorPlay, Percent, PhoneCall, Receipt, Users, Wallet, type LucideIcon } from 'lucide-react'
 
 import { oneTool } from '../content/home'
 import { color, motion as mo, onDark, radius, space, tok, type } from '../lib/theme'
@@ -9,17 +9,19 @@ import { AirtableLogo, CalendlyLogo, ExcelLogo, GoHighLevelLogo, MetaLogo, Notio
 import { Chapter } from './ChapterKit'
 
 /**
- * Capítulo 06 — todo en una sola herramienta. Las herramientas que hoy se
- * cruzan a mano (Meta, GoHighLevel, Airtable, Notion, Excel, Calendly) están a
- * la izquierda, separadas. Al entrar en pantalla, de cada una sale una línea
- * hacia SellNode y, cuando llega, se enciende el módulo que la cubre. Al final,
- * el pie pasa de «6 herramientas» a «1 herramienta».
+ * Capítulo 01 — todo en una sola herramienta.
  *
- * En teléfono no hay líneas (no caben): las herramientas se juntan en una fila
- * y los módulos aparecen debajo, en el mismo orden. Con «reducir movimiento»
- * todo sale ya armado.
+ * Una sola escena que se repite: las seis herramientas que hoy se cruzan a mano
+ * (Meta, GoHighLevel, Airtable, Notion, Excel, Calendly) están sueltas alrededor
+ * de SellNode → viajan hacia el centro y se juntan → del centro salen, en el
+ * mismo anillo, los diez módulos que quedan adentro. Casi sin texto: logos,
+ * íconos y una frase al pie que pasa de «6 herramientas» a «1 herramienta».
  *
- * Meta no se reemplaza: SellNode se conecta con ella. Es la única que lo dice.
+ * En escritorio es un anillo; en teléfono (no cabe) las herramientas y los
+ * módulos comparten la misma celda y se cruzan. Con «reducir movimiento» se ve
+ * directo el resultado, sin repetir.
+ *
+ * Meta no se reemplaza: SellNode se conecta con ella. Lo dice la nota al pie.
  */
 
 const LOGOS = {
@@ -31,122 +33,166 @@ const LOGOS = {
   calendly: CalendlyLogo,
 } as const
 
-const ROW = 56
-const GAP = 10
-const N = oneTool.tools.length
-const TOTAL_H = N * ROW + (N - 1) * GAP
-const MID = TOTAL_H / 2
+const MODULE_ICONS: Record<(typeof oneTool.modules)[number]['id'], LucideIcon> = {
+  agendas: CalendarDays,
+  crm: Kanban,
+  llamadas: PhoneCall,
+  auditorias: AudioLines,
+  equipo: Users,
+  webinars: MonitorPlay,
+  anuncios: Megaphone,
+  finanzas: Wallet,
+  cobros: Receipt,
+  comisiones: Percent,
+}
 
-/** Cuándo (en segundos) arranca la línea de cada herramienta y cuánto tarda. */
-const LINE_START = 0.9
-const LINE_STEP = 0.28
-const LINE_DUR = 0.8
+type Phase = 'tools' | 'merge' | 'modules'
+/** Cuánto dura cada momento (ms): sueltas → se juntan → módulos a la vista. */
+const HOLD: Record<Phase, number> = { tools: 2200, merge: 1500, modules: 7500 }
+const NEXT: Record<Phase, Phase> = { tools: 'merge', merge: 'modules', modules: 'tools' }
+
+/** Posición (en %) de `n` puntos sobre una elipse centrada en el escenario. */
+function ring(n: number, rx: number, ry: number, start = 0) {
+  return Array.from({ length: n }, (_, i) => {
+    const a = ((start + (360 / n) * i) * Math.PI) / 180
+    return { x: 50 + rx * Math.cos(a), y: 50 + ry * Math.sin(a) }
+  })
+}
+
+const TOOL_POS = ring(oneTool.tools.length, 33, 34, -90)
+const MODULE_POS = ring(oneTool.modules.length, 41, 40, -72)
 
 export function OneTool() {
   const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-15% 0px' })
-  const reduce = useReducedMotion()
-  const go = inView || !!reduce
-  const t = (s: number) => (reduce ? 0 : s)
-  const doneAt = LINE_START + (N - 1) * LINE_STEP + LINE_DUR
+  const inView = useInView(ref, { margin: '-12% 0px' })
+  const reduce = !!useReducedMotion()
+  const [phase, setPhase] = useState<Phase>(reduce ? 'modules' : 'tools')
+
+  useEffect(() => {
+    if (reduce || !inView) return
+    const id = window.setTimeout(() => setPhase(NEXT[phase]), HOLD[phase])
+    return () => window.clearTimeout(id)
+  }, [phase, inView, reduce])
+
+  const show = inView || reduce
+  const done = phase === 'modules'
 
   return (
     <Chapter id="una-herramienta" shadeIndex={2} eyebrow={oneTool.eyebrow} title={oneTool.title}>
       <div ref={ref} style={{ marginTop: space.chapterBlock }}>
-        <div className="grid grid-cols-1 lg:grid-cols-[250px_minmax(80px,1fr)_380px] items-stretch" style={{ gap: 0 }}>
-          {/* Las herramientas, separadas */}
-          <div className="grid grid-cols-2 lg:flex lg:flex-col" style={{ gap: GAP }}>
-            {oneTool.tools.map((tool, i) => {
-              const Logo = LOGOS[tool.id]
-              return (
-                <motion.div
-                  key={tool.id}
-                  initial={{ opacity: reduce ? 1 : 0, x: reduce ? 0 : -14 }}
-                  animate={go ? { opacity: 1, x: 0 } : undefined}
-                  transition={{ duration: 0.45, delay: t(i * 0.08), ease: mo.ease }}
-                  className="glass flex items-center min-w-0"
-                  style={{ gap: 10, padding: '0 14px', minHeight: ROW, borderRadius: radius.md }}
-                >
-                  <Logo size={26} />
-                  <span style={{ ...(type.h3 as CSSProperties), fontSize: 15, color: onDark.primary }}>{tool.name}</span>
-                </motion.div>
-              )
-            })}
-          </div>
+        {/* Escritorio: anillo con SellNode al centro */}
+        <div className="relative hidden lg:block" style={{ height: 470 }}>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
+            <ellipse cx={50} cy={50} rx={33} ry={34} fill="none" stroke={tok.tint3} strokeWidth={1} strokeDasharray="2 5" vectorEffect="non-scaling-stroke" />
+            <ellipse cx={50} cy={50} rx={41} ry={40} fill="none" stroke={tok.tint2} strokeWidth={1} strokeDasharray="2 5" vectorEffect="non-scaling-stroke" />
+            <Spokes points={TOOL_POS} on={phase === 'tools' && show} />
+            <Spokes points={MODULE_POS} on={done} hot />
+          </svg>
 
-          {/* Las líneas: de cada herramienta al nodo */}
-          <div className="relative hidden lg:block" aria-hidden="true">
-            <svg viewBox={`0 0 100 ${TOTAL_H}`} preserveAspectRatio="none" width="100%" height="100%" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
-              {oneTool.tools.map((tool, i) => {
-                const y = i * (ROW + GAP) + ROW / 2
+          {oneTool.tools.map((tool, i) => {
+            const Logo = LOGOS[tool.id]
+            const p = TOOL_POS[i]
+            const away = phase !== 'tools' || !show
+            return (
+              <motion.div
+                key={tool.id}
+                className="glass flex items-center"
+                initial={{ left: `${p.x}%`, top: `${p.y}%`, opacity: 0, scale: 0.9 }}
+                animate={
+                  away
+                    ? { left: phase === 'tools' ? `${p.x}%` : '50%', top: phase === 'tools' ? `${p.y}%` : '50%', opacity: 0, scale: phase === 'tools' ? 0.9 : 0.22 }
+                    : { left: `${p.x}%`, top: `${p.y}%`, opacity: 1, scale: 1 }
+                }
+                transition={away && phase !== 'tools' ? { duration: 0.95, delay: i * 0.09, ease: [0.5, 0, 0.75, 0.2] } : { duration: 0.55, delay: i * 0.07, ease: mo.ease }}
+                style={{ position: 'absolute', x: '-50%', y: '-50%', gap: 10, padding: '0 16px', height: 52, borderRadius: radius.md, whiteSpace: 'nowrap' }}
+              >
+                <Logo size={26} />
+                <span style={{ ...(type.h3 as CSSProperties), fontSize: 15, color: onDark.primary }}>{tool.name}</span>
+              </motion.div>
+            )
+          })}
+
+          {oneTool.modules.map((m, i) => {
+            const Icon = MODULE_ICONS[m.id]
+            const p = MODULE_POS[i]
+            return (
+              <motion.div
+                key={m.id}
+                className="glass flex items-center"
+                initial={{ left: '50%', top: '50%', opacity: 0, scale: 0.3 }}
+                animate={
+                  done
+                    ? { left: `${p.x}%`, top: `${p.y}%`, opacity: 1, scale: 1 }
+                    : { left: '50%', top: '50%', opacity: 0, scale: 0.3 }
+                }
+                transition={done ? { type: 'spring', stiffness: 120, damping: 17, delay: 0.15 + i * 0.08 } : { duration: 0.35 }}
+                style={{ position: 'absolute', x: '-50%', y: '-50%', gap: 10, padding: '0 16px 0 10px', height: 46, borderRadius: radius.md, whiteSpace: 'nowrap' }}
+              >
+                <ModuleIcon Icon={Icon} />
+                <span style={{ ...(type.h3 as CSSProperties), fontSize: 14.5, color: onDark.primary }}>{m.label}</span>
+              </motion.div>
+            )
+          })}
+
+          <div className="absolute" style={{ left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }}>
+            <Hub phase={phase} size={150} />
+          </div>
+        </div>
+
+        {/* Teléfono y tableta: SellNode arriba; abajo, herramientas y módulos se cruzan en la misma celda */}
+        <div className="lg:hidden flex flex-col items-center" style={{ gap: 20 }}>
+          <Hub phase={phase} size={104} />
+          <div className="grid w-full" style={{ gridTemplateAreas: '"cell"' }}>
+            <motion.div
+              className="grid grid-cols-2 sm:grid-cols-3 content-start"
+              style={{ gridArea: 'cell', gap: 10 }}
+              animate={{ opacity: phase === 'tools' && show ? 1 : 0, scale: phase === 'tools' ? 1 : 0.9, y: phase === 'tools' ? 0 : -48 }}
+              transition={{ duration: phase === 'tools' ? 0.5 : 0.8, ease: mo.ease }}
+            >
+              {oneTool.tools.map(tool => {
+                const Logo = LOGOS[tool.id]
                 return (
-                  <g key={tool.id}>
-                    <path d={`M0 ${y} C 55 ${y}, 45 ${MID}, 100 ${MID}`} fill="none" stroke={tok.tint3} strokeWidth={1} strokeDasharray="0.5 1.4" />
-                    <motion.path
-                      d={`M0 ${y} C 55 ${y}, 45 ${MID}, 100 ${MID}`}
-                      fill="none"
-                      stroke={color.red}
-                      strokeWidth={1.6}
-                      strokeLinecap="round"
-                      initial={{ pathLength: reduce ? 1 : 0, opacity: reduce ? 1 : 0 }}
-                      animate={go ? { pathLength: 1, opacity: 1 } : undefined}
-                      transition={{ duration: reduce ? 0 : LINE_DUR, delay: t(LINE_START + i * LINE_STEP), ease: mo.ease }}
-                    />
-                  </g>
+                  <div key={tool.id} className="glass flex items-center min-w-0" style={{ gap: 10, padding: '0 14px', height: 50, borderRadius: radius.md }}>
+                    <Logo size={24} />
+                    <span className="truncate" style={{ ...(type.h3 as CSSProperties), fontSize: 14, color: onDark.primary }}>{tool.name}</span>
+                  </div>
                 )
               })}
-            </svg>
+            </motion.div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 content-start" style={{ gridArea: 'cell', gap: 10, pointerEvents: done ? 'auto' : 'none' }}>
+              {oneTool.modules.map((m, i) => {
+                const Icon = MODULE_ICONS[m.id]
+                return (
+                  <motion.div
+                    key={m.id}
+                    className="glass flex items-center min-w-0"
+                    animate={done ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.8, y: -30 }}
+                    transition={done ? { type: 'spring', stiffness: 140, damping: 18, delay: 0.1 + i * 0.07 } : { duration: 0.3 }}
+                    style={{ gap: 10, padding: '0 12px 0 8px', height: 46, borderRadius: radius.md }}
+                  >
+                    <ModuleIcon Icon={Icon} />
+                    <span className="truncate" style={{ ...(type.h3 as CSSProperties), fontSize: 14, color: onDark.primary }}>{m.label}</span>
+                  </motion.div>
+                )
+              })}
+            </div>
           </div>
-
-          {/* SellNode, con los módulos que se van encendiendo */}
-          <motion.div
-            initial={{ opacity: reduce ? 1 : 0, scale: reduce ? 1 : 0.97 }}
-            animate={go ? { opacity: 1, scale: 1 } : undefined}
-            transition={{ duration: 0.5, delay: t(0.5), ease: mo.ease }}
-            className="mt-4 lg:mt-0 flex flex-col"
-            style={{
-              borderRadius: radius.lg,
-              padding: '16px 18px 18px',
-              minHeight: TOTAL_H,
-              border: '1px solid rgba(236,60,50,0.35)',
-              backgroundImage: 'linear-gradient(160deg, rgba(236,60,50,0.12), rgba(236,60,50,0.03))',
-              boxShadow: '0 30px 70px -34px rgba(236,60,50,0.55)',
-            }}
-          >
-            <div className="flex items-center justify-between" style={{ paddingBottom: 14, borderBottom: `1px solid ${onDark.line}` }}>
-              <img src="/brand/sellnode-logo-inversa.svg" alt="SellNode" style={{ height: 22 }} />
-              <span style={{ ...(type.label as CSSProperties), fontSize: 9.5, color: onDark.tertiary }}>Una sola base</span>
-            </div>
-            <div className="flex flex-col flex-1 justify-between" style={{ gap: 6, paddingTop: 14 }}>
-              {oneTool.tools.map((tool, i) => (
-                <Module key={tool.id} go={go} reduce={!!reduce} delay={t(LINE_START + i * LINE_STEP + LINE_DUR - 0.15)} sub={tool.keeps ? `${oneTool.keepsLabel}: ${tool.name}` : `${oneTool.replacesLabel}: ${tool.name}`}>
-                  {tool.module}
-                </Module>
-              ))}
-            </div>
-          </motion.div>
         </div>
 
         {/* Antes y después */}
         <div className="relative text-center" style={{ marginTop: 26, minHeight: 24 }}>
-          {!reduce && (
+          <AnimatePresence mode="wait" initial={false}>
             <motion.p
-              initial={{ opacity: 1 }}
-              animate={go ? { opacity: [1, 1, 0] } : undefined}
-              transition={{ duration: 0.5, delay: doneAt + 0.2, times: [0, 0.01, 1] }}
-              style={{ ...(type.lead as CSSProperties), fontSize: 15, color: onDark.tertiary, margin: 0, position: 'absolute', inset: 0 }}
+              key={done ? 'after' : 'before'}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.3 }}
+              style={{ ...(type.lead as CSSProperties), fontSize: 15, color: done ? onDark.primary : onDark.tertiary, margin: 0 }}
             >
-              {oneTool.before}
+              {done ? oneTool.after : oneTool.before}
             </motion.p>
-          )}
-          <motion.p
-            initial={{ opacity: reduce ? 1 : 0 }}
-            animate={go ? { opacity: 1 } : undefined}
-            transition={{ duration: 0.5, delay: t(doneAt + 0.5) }}
-            style={{ ...(type.lead as CSSProperties), fontSize: 15, color: onDark.primary, margin: 0 }}
-          >
-            {oneTool.after}
-          </motion.p>
+          </AnimatePresence>
         </div>
         <p style={{ marginTop: 14, fontSize: 11.5, color: onDark.faint, textAlign: 'center' }}>{oneTool.note}</p>
       </div>
@@ -154,26 +200,61 @@ export function OneTool() {
   )
 }
 
-/** Un módulo de SellNode: aparece cuando llega la línea de la herramienta que cubre. */
-function Module({ go, reduce, delay, sub, children }: { go: boolean; reduce: boolean; delay: number; sub: string; children: ReactNode }) {
+/** Líneas del centro a cada punto. En rojo cuando son los módulos. */
+function Spokes({ points, on, hot = false }: { points: { x: number; y: number }[]; on: boolean; hot?: boolean }) {
+  return (
+    <motion.g initial={{ opacity: 0 }} animate={{ opacity: on ? 1 : 0 }} transition={{ duration: 0.6, delay: on && hot ? 0.3 : 0 }}>
+      {points.map((p, i) => (
+        <line
+          key={i}
+          x1={50}
+          y1={50}
+          x2={p.x}
+          y2={p.y}
+          stroke={hot ? 'rgba(236,60,50,0.38)' : tok.tint3}
+          strokeWidth={1}
+          strokeDasharray={hot ? '1 5' : '2 5'}
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </motion.g>
+  )
+}
+
+function ModuleIcon({ Icon }: { Icon: LucideIcon }) {
+  return (
+    <span
+      className="flex items-center justify-center flex-shrink-0"
+      style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: 'rgba(236,60,50,0.14)', border: '1px solid rgba(236,60,50,0.3)' }}
+    >
+      <Icon size={15} strokeWidth={2} color={color.red} />
+    </span>
+  )
+}
+
+/** SellNode al centro: late cuando le llegan las herramientas y queda encendido. */
+function Hub({ phase, size }: { phase: Phase; size: number }) {
+  const merging = phase === 'merge'
+  const lit = phase === 'modules'
   return (
     <motion.div
-      initial={{ opacity: reduce ? 1 : 0.18, x: reduce ? 0 : 10 }}
-      animate={go ? { opacity: 1, x: 0 } : undefined}
-      transition={{ duration: 0.45, delay, ease: mo.ease }}
-      className="flex items-center"
-      style={{ gap: 12, minHeight: 44, padding: '0 12px', borderRadius: radius.sm, backgroundColor: tok.tint1, border: `1px solid ${onDark.line}` }}
+      className="relative flex items-center justify-center"
+      animate={{ scale: merging ? [1, 1.1, 1.04, 1.1] : 1 }}
+      transition={{ duration: 1.4, ease: 'easeInOut' }}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: '50%',
+        backgroundColor: '#17191a',
+        border: `1px solid ${lit || merging ? 'rgba(236,60,50,0.6)' : onDark.line}`,
+        backgroundImage: 'radial-gradient(circle at 50% 38%, rgba(236,60,50,0.22), rgba(236,60,50,0.04) 70%)',
+        boxShadow: lit || merging ? '0 0 0 8px rgba(236,60,50,0.07), 0 30px 80px -20px rgba(236,60,50,0.6)' : '0 20px 50px -30px rgba(236,60,50,0.4)',
+        transition: 'box-shadow 0.6s, border-color 0.6s',
+        zIndex: 2,
+      }}
     >
-      <span
-        className="flex items-center justify-center flex-shrink-0"
-        style={{ width: 20, height: 20, borderRadius: '50%', backgroundColor: 'rgba(132,169,140,0.16)' }}
-      >
-        <Check size={12} strokeWidth={2.8} color={tok.good} />
-      </span>
-      <span className="min-w-0">
-        <span className="block" style={{ fontSize: 14, color: onDark.primary, lineHeight: '18px' }}>{children}</span>
-        <span className="block" style={{ fontSize: 11, color: onDark.tertiary, lineHeight: '15px' }}>{sub}</span>
-      </span>
+      <img src="/brand/sellnode-logo-inversa.svg" alt="SellNode" style={{ width: size * 0.62, height: 'auto' }} />
     </motion.div>
   )
 }
