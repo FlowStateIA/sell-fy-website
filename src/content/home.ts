@@ -54,7 +54,6 @@ export const hero = {
   headlineEmphasis: 'Todo tu negocio de infoproductos',
   subheadline:
     'Anuncios, formularios, webinars, agenda, llamadas, cobros y comisiones, en la misma base. Cada venta queda atribuida al anuncio que la trajo y al pago que entró.',
-  ctaSub: 'Implementación acompañada. Tu equipo registrando su operación en menos de 8 días.',
 }
 
 /**
