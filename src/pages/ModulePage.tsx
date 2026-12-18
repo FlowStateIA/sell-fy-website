@@ -5,12 +5,13 @@ import { motion } from 'framer-motion'
 import { Navbar } from '../components/Navbar'
 import { HeroModules } from '../components/HeroModules'
 import { DetailPanel } from '../components/ModulesOverview'
+import { IncludeNodes } from '../components/IncludeNodes'
 import { Chapter } from '../components/ChapterKit'
 import { JarvisDemo } from '../components/JarvisDemo'
 import { SaleJourney } from '../components/SaleJourney'
 import { FinalCta } from '../components/FinalCta'
 import { Footer } from '../components/Footer'
-import { Label, Pill } from '../components/ui'
+import { Pill } from '../components/ui'
 
 import { jarvisChapter, mechanism, moduleDetails, type ModuleDetail } from '../content/home'
 import { modulePageCopy, modulePages, type ModulePage as Page } from '../content/modulePages'
@@ -139,10 +140,8 @@ function PageHero({ page }: { page: Page }) {
   )
 }
 
-const COLS: Record<number, string> = { 1: 'lg:grid-cols-2', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' }
-
 /**
- * Lo que incluye el área: una tarjeta por pieza, con una sola línea. Al tocarla
+ * Lo que incluye el área, con el diseño de nodos de la home: una pieza por línea que va hacia SellNode. Al tocarla
  * se abre el detalle entero en el mismo panel lateral de la home. Antes cada
  * grupo era una sección con su texto y su tabla de datos, y la página se leía
  * como un documento (decisión del dueño, 2026-12-18: menos texto).
@@ -156,35 +155,12 @@ function Includes({ page, tone, eyebrow }: { page: Page; tone: Tone; eyebrow: st
           const details = g.details.map(k => moduleDetails[k]).filter(Boolean)
           return (
             <div key={g.id} id={g.id} style={{ scrollMarginTop: 96 }}>
-              <Label tone="muted" style={{ marginBottom: 10 }}>
-                {g.eyebrow}
-              </Label>
-              <div className={`grid grid-cols-1 sm:grid-cols-2 ${COLS[Math.min(4, details.length)]}`} style={{ gap: 10 }}>
-                {details.map((d, i) => (
-                  <motion.button
-                    key={d.title}
-                    type="button"
-                    onClick={() => setOpen({ name: d.title, details: [d] })}
-                    aria-label={`${modulePageCopy.includes.open}: ${d.title}`}
-                    initial={{ opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-40px' }}
-                    transition={{ duration: mo.fast, delay: i * 0.05, ease: mo.ease }}
-                    className="glass group text-left cursor-pointer hover:!border-[color:var(--fg-4)] transition-colors"
-                    style={{ padding: '14px 16px 15px', borderRadius: radius.lg }}
-                  >
-                    <span className="flex items-start justify-between" style={{ gap: 10 }}>
-                      <span style={{ ...(type.h3 as CSSProperties), fontSize: 15.5, color: onDark.primary }}>{d.title}</span>
-                      <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" style={{ color: onDark.faint, fontSize: 14 }}>
-                        →
-                      </span>
-                    </span>
-                    <span className="block" style={{ ...(type.body as CSSProperties), fontSize: 13, color: onDark.secondary, marginTop: 5 }}>
-                      {d.short}
-                    </span>
-                  </motion.button>
-                ))}
-              </div>
+              <IncludeNodes
+                label={g.eyebrow}
+                details={details}
+                openLabel={modulePageCopy.includes.open}
+                onOpen={d => setOpen({ name: d.title, details: [d] })}
+              />
             </div>
           )
         })}
