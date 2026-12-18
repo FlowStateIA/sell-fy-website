@@ -663,7 +663,7 @@ function AgendaGeneral() {
   const t = (s: number) => (reduce ? 0 : s)
 
   return (
-      <div className="grid grid-cols-1 md:grid-cols-[1.4fr_minmax(0,270px)]" style={{ gap: 14 }}>
+      <div className="grid grid-cols-1 md:grid-cols-[1.4fr_minmax(0,270px)] max-md:min-h-full max-md:content-center" style={{ gap: 14 }}>
         {/* Disponibilidad de la semana */}
         <div className="hidden md:block">
           <div className="glass flex items-center justify-between" style={{ borderRadius: 14, padding: '10px 14px', gap: 12 }}>

@@ -152,8 +152,8 @@ function CreativosTab({ measure, touch }: { measure: Measure; touch: () => void 
             }}
           />
         </div>
-        <div className="flex flex-wrap items-center" style={{ gap: 5 }}>
-          <span style={{ ...small, fontSize: 11, marginRight: 2 }}>{c.barsLabel}</span>
+        <div className="flex items-center overflow-x-auto no-scrollbar fade-r sm:flex-wrap sm:overflow-visible" style={{ gap: 5 }}>
+          <span className="flex-shrink-0" style={{ ...small, fontSize: 11, marginRight: 2 }}>{c.barsLabel}</span>
           {c.bars.map(b => {
             const on = bars.includes(b)
             return (
@@ -165,8 +165,8 @@ function CreativosTab({ measure, touch }: { measure: Measure; touch: () => void 
                   touch()
                   setBars(on ? bars.filter(x => x !== b) : c.bars.filter(x => x === b || bars.includes(x)))
                 }}
-                className="cursor-pointer transition-colors"
-                style={{ padding: '4px 9px', borderRadius: 7, fontSize: 11, color: on ? onDark.primary : onDark.tertiary, backgroundColor: on ? tok.surface : 'transparent', border: `1px solid ${on ? onDark.line : 'transparent'}` }}
+                className="cursor-pointer transition-colors flex-shrink-0"
+                style={{ padding: '4px 9px', borderRadius: 7, fontSize: 11, whiteSpace: 'nowrap', color: on ? onDark.primary : onDark.tertiary, backgroundColor: on ? tok.surface : 'transparent', border: `1px solid ${on ? onDark.line : 'transparent'}` }}
               >
                 {b}
               </button>

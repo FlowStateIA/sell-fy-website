@@ -499,7 +499,7 @@ export function SaleJourney() {
         </button>
 
         <div className="relative grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <div className="flex flex-col justify-start lg:justify-center min-h-[236px] lg:min-h-0" style={{ padding: 'clamp(18px, 3vw, 36px)' }}>
+          <div className="flex flex-col justify-start lg:justify-center min-h-[246px] min-[360px]:min-h-[236px] lg:min-h-0" style={{ padding: 'clamp(18px, 3vw, 36px)' }}>
             <div className="flex items-end" style={{ gap: 8 }}>
               {/* El número del paso rueda hacia arriba al cambiar */}
               <span className="relative overflow-hidden" style={{ width: 62, height: 46 }}>
@@ -535,7 +535,7 @@ export function SaleJourney() {
             </AnimatePresence>
           </div>
 
-          <div className="relative flex items-start lg:items-center justify-center min-h-[358px] lg:min-h-[370px]" style={{ padding: '0 clamp(14px, 2.4vw, 28px) clamp(14px, 2.4vw, 28px)' }}>
+          <div className="relative flex items-center justify-center min-h-[380px] min-[360px]:min-h-[358px] lg:min-h-[370px]" style={{ padding: '0 clamp(14px, 2.4vw, 28px) clamp(14px, 2.4vw, 28px)' }}>
             <AnimatePresence mode="popLayout" custom={dir} initial={false}>
               <motion.div
                 key={step.id}
