@@ -279,16 +279,8 @@ function WebinarScene({ guided = false, onInteract }: SceneProps) {
   const body = () => {
     if (view.tab === 'Seguimiento') return <WebinarSeguimiento />
     if (view.tab === 'Resumen') return <WebinarResumen />
+    if (view.tab === 'Plan') return <WebinarPlan />
     if (view.tab === 'Resultados') return <WebinarResultados onInteract={onInteract} />
-    if (view.tab !== 'Tablero') {
-      return (
-        <Reveal className="glass flex flex-col items-center justify-center text-center" style={{ borderRadius: 14, padding: '34px 20px', gap: 6 }}>
-          <span style={{ ...strong, fontSize: 15 }}>{view.tab}</span>
-          <span style={{ fontSize: 12.5, color: onDark.secondary }}>{d.tabNotes[view.tab]}</span>
-          <span style={{ ...small, fontSize: 11, marginTop: 6, maxWidth: 320 }}>{d.tabNoteFoot}</span>
-        </Reveal>
-      )
-    }
     switch (view.section) {
       case 'Ángulos': {
         const a = d.angulos
@@ -501,6 +493,41 @@ function WebinarScene({ guided = false, onInteract }: SceneProps) {
         {body()}
       </div>
     </div>
+  )
+}
+
+/** La pestaña «Plan»: el presupuesto por etapa, la meta de registros y el CPL objetivo, contra lo que va. */
+function WebinarPlan() {
+  const r = webinarScene.plan
+  const total = r.stages.reduce((t, x) => t + x.budget, 0)
+  return (
+    <>
+      <BlockTitle title={r.title} sub={r.sub} />
+      <KpiGrid cells={r.cells.map(c => ({ ...c, fmt: c.fmt as keyof typeof FORMATS }))} cols="grid-cols-3" baseDelay={0.06} />
+      <div style={{ height: 12 }} />
+      <BlockTitle title={r.stagesTitle} />
+      <DataTable
+        cols={[{ label: r.headers[0], left: true }, { label: r.headers[1] }, { label: r.headers[2] }]}
+        rows={r.stages.map(x => [<RowName name={x.name} sub={x.dates} />, fmtMoney(x.budget), `${Math.round((x.budget / total) * 100)} %`])}
+        foot={[r.total, fmtMoney(total), '100 %']}
+      />
+      <div style={{ height: 12 }} />
+      <BlockTitle title={r.progressTitle} />
+      <div className="glass" style={{ borderRadius: 14, padding: '4px 14px' }}>
+        {r.progress.map((x, i) => (
+          <Reveal key={x.label} delay={0.07 * i} style={{ padding: '10px 0', borderBottom: i < r.progress.length - 1 ? `1px solid ${onDark.lineSoft}` : undefined }}>
+            <div className="flex items-baseline justify-between" style={{ gap: 10, marginBottom: 6 }}>
+              <span style={{ fontSize: 12.5, color: onDark.primary }}>{x.label}</span>
+              <span style={{ ...small, fontSize: 11.5 }}>
+                <b style={{ ...strong, fontSize: 13 }}>{x.pct} %</b> · {x.note}
+              </span>
+            </div>
+            <Meter pct={x.pct} delay={0.12 + 0.07 * i} tone={x.good ? 'good' : 'neutral'} />
+          </Reveal>
+        ))}
+      </div>
+      <FootNote>{r.foot}</FootNote>
+    </>
   )
 }
 

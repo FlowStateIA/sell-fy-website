@@ -137,11 +137,6 @@ export const webinarScene = {
   date: '10–13 nov 2026 · 19:00',
   cancel: 'Cancelar webinar',
   tabs: ['Resumen', 'Tablero', 'Plan', 'Seguimiento', 'Resultados'],
-  /** Las pestañas que no están en la vista de ejemplo dicen qué tienen y remiten a la demo. */
-  tabNotes: {
-    Plan: 'El presupuesto por etapa y el CPL objetivo.',
-  } as Record<string, string>,
-  tabNoteFoot: 'Esta pestaña no está en la vista de ejemplo. La vemos con tus datos en la demo.',
   subtitle: 'El lanzamiento, de principio a fin',
   source: 'Formulario «Lanzamiento noviembre — registro» · la captación va del 1 al 7 de nov',
   scope: ['Todo el formulario', 'Solo captación'],
@@ -249,6 +244,35 @@ export const webinarScene = {
     showSales: 'Ver solo los días con ventas',
     total: 'Total',
     foot: 'El ROAS acumulado divide todo lo vendido hasta ese día entre toda la inversión hasta ese día. Lo calcula SellNode con tus ventas.',
+  },
+  /**
+   * Plan: lo que se planeó para la captación. Las etapas salen del plan diario de
+   * «Seguimiento» (mil dólares por día del 1 al 6 de nov): 3 + 2 + 1 = 6,000. El
+   * CPL objetivo es presupuesto ÷ meta de registros: 6,000 ÷ 1,200 = 5.
+   */
+  plan: {
+    title: 'Plan',
+    sub: 'Lo que se planeó para traer gente y cómo va contra eso.',
+    cells: [
+      { label: 'Presupuesto', value: 6000, fmt: 'usd', note: 'Para la captación' },
+      { label: 'Meta de registros', value: 1200, fmt: 'int', note: 'Personas a registrar' },
+      { label: 'CPL objetivo', value: 5, fmt: 'usd2', note: '$6,000 ÷ 1,200 registros' },
+    ],
+    stagesTitle: 'Presupuesto por etapa',
+    headers: ['Etapa', 'Presupuesto', '% del total'],
+    stages: [
+      { name: 'Calentamiento', dates: '1–3 nov', budget: 3000 },
+      { name: 'Aceleración', dates: '4–5 nov', budget: 2000 },
+      { name: 'Cierre de captación', dates: '6 nov', budget: 1000 },
+    ],
+    total: 'Total',
+    progressTitle: 'Cómo va contra el plan',
+    progress: [
+      { label: 'Presupuesto usado', note: '$5,000 de $6,000', pct: 83, good: false },
+      { label: 'Meta de registros', note: '1,042 de 1,200', pct: 87, good: false },
+      { label: 'CPL contra el objetivo', note: '$4.80 de $5 · 4 % por debajo', pct: 96, good: true },
+    ],
+    foot: 'Lo que no se usó del presupuesto queda libre: la captación cerró el 7 de nov con $5,000.',
   },
   resumen: {
     title: 'Resumen',
