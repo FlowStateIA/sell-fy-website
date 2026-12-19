@@ -12,8 +12,10 @@ y la música son de ElevenLabs.
 - `src/kit.tsx`: las piezas de animación. Todo se amarra a la voz: `useAt` da
   el cuadro en que se dice una palabra; con eso entran los textos (`Say`), se
   mueve la cámara sobre la app (`AppShot`) y cambian las escenas (`Scene`).
-- `src/blocks/c<N>.tsx`: un archivo por bloque ya dirigido frase por frase.
-  Los bloques que aún no lo están usan el montaje simple de `src/shots.ts`.
+- `src/blocks/c<N>.tsx`: un archivo por bloque, con textos y cámara amarrados
+  a la voz. Las reglas que cumplen todos están en `ESTANDAR.md`.
+- `src/harness.tsx` y `src/wip/entry<N>.ts`: banco de pruebas para trabajar un
+  bloque suelto sin depender de los demás.
 - `src/Vsl.tsx`: junta los bloques, la música (baja cuando hay voz) y, si se
   pide con `subs`, la barra de subtítulos. Va apagada: el texto en pantalla ya
   es parte de cada escena y no debe haber dos textos a la vez.
