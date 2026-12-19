@@ -18,7 +18,7 @@ VOICE_SPEED = 1.07  # 1 = la voz tal como salió de ElevenLabs
 HERE = os.path.dirname(os.path.abspath(__file__))
 FPS = 30
 WPS = 2.9
-GAP = 0.6       # silencio entre bloques
+GAP = 1.0       # silencio entre bloques (cada bloque entra 0,8 s antes de su voz)
 TAIL = 4.0      # la tarjeta final se queda un poco después de la voz
 
 script = json.load(open(os.path.join(HERE, 'script.json')))
