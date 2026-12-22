@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 
-import { CTA_LABEL, nav } from '../content/home'
+import { CTA_LABEL, CTA_LABEL_SHORT, nav } from '../content/home'
 import { modulePageCopy, modulePages } from '../content/modulePages'
 import { APP_URL, DEMO_URL } from '../content/site'
 import { MODULE_PAGE_ICONS } from '../lib/modulePageIcons'
@@ -114,7 +114,11 @@ export function Navbar() {
           >
             {nav.entrar}
           </a>
-          <Button href={DEMO_URL}>{CTA_LABEL}</Button>
+          <Button href={DEMO_URL}>
+            <span className="hidden min-[360px]:inline sm:hidden whitespace-nowrap">{CTA_LABEL_SHORT}</span>
+            <span className="min-[360px]:hidden">{CTA_LABEL_SHORT.split(' ')[0]}</span>
+            <span className="hidden sm:inline whitespace-nowrap">{CTA_LABEL}</span>
+          </Button>
           <button
             type="button"
             onClick={() => setOpen(o => !o)}

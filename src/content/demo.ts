@@ -226,13 +226,13 @@ export const pricing: {
     {
       ...PLANS.marketing,
       highlight: true,
-      tagline: 'Todo Pro, más tu marketing: del anuncio al cobro.',
+      tagline: 'Todo lo de Pro, más tu marketing: del anuncio al cobro.',
       featured: {
         icon: 'megaphone',
         title: 'Atribución de anuncios',
         desc: 'Cada venta queda unida al anuncio que la trajo.',
       },
-      listTitle: 'Todo lo de Pro, más',
+      listTitle: 'Además incluye',
       items: [
         'Anuncios y tracking con Meta',
         'Webinars y lanzamientos',
@@ -312,5 +312,5 @@ export const guarantee: { title: string; body: string } | null = null
 export const finalCta = {
   title: 'Veamos cómo se adapta SellNode a tu operación',
   subtitle:
-    'Agenda una demo. Primero entendemos tu operación; si encaja, la configuramos contigo en 7 días y capacitamos a tu equipo por rol.',
+    'Primero entendemos tu operación; si encaja, la configuramos contigo en 7 días y capacitamos a tu equipo por rol.',
 }

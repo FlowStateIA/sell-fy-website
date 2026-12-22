@@ -9,7 +9,7 @@
  * repo de la app, rama develop):
  *  - Voz de tú, verbos concretos, nunca juzgar personas.
  *  - Venta (lo acordado) y cobro (lo que entró) no se mezclan nunca.
- *  - Un solo CTA en toda la página: agendar demo. Decidido por David el 2026-11-13.
+ *  - Un solo CTA en toda la página: agendar la llamada de diagnóstico.
  *  - Ninguna cifra sin decir qué se midió y en qué período.
  *  - Sin prueba social en esta página: decisión de David del 2026-11-14.
  *  - El lema cierra la página, no la abre: el competidor usa un titular casi
@@ -17,8 +17,8 @@
  *  - Posicionamiento (decisión del dueño, 2026-12-17): ya no solo «CRM por
  *    llamada», sino todo el negocio de infoproductos en un solo lugar, del
  *    anuncio al cobro. Desde el 2026-12-22 son dos planes: anuncios y
- *    tracking, webinars, formularios, páginas y email van sólo en Pro +
- *    Marketing; Calend-Fy va en los dos.
+ *    tracking, webinars, formularios, páginas y email van sólo en SellNode
+ *    Max; Calend-Fy va en los dos.
  *  - De anuncios, solo Meta: no nombrar Google Ads ni TikTok Ads. No escribir
  *    «ROAS según Meta»: el retorno se calcula con lo cobrado en SellNode.
  *  - Que Webinars no crea la página de inscripción ni envía WhatsApp: no
@@ -33,7 +33,9 @@
 import { ctaDiagnostic } from './shared'
 
 /** El único CTA de la página. Si cambia, cambia en un solo lugar. */
-export const CTA_LABEL = 'Agendar demo'
+export const CTA_LABEL = 'Agenda tu llamada de diagnóstico'
+/** En la barra, en celular, no cabe el rótulo completo junto al símbolo y al menú. */
+export const CTA_LABEL_SHORT = 'Agendar llamada'
 
 /** Rótulo de la cinta de herramientas que cruza la página debajo del hero. */
 export const integrationsLabel = 'Se conecta con lo que ya usas'
@@ -661,6 +663,6 @@ export const savings = {
 export const finalCta = {
   title: 'Del anuncio hasta el cobro.',
   subtitle:
-    'Por infoproductores, para infoproductores. En la demo vemos tu propio negocio: tu pauta, tus embudos y tu equipo. Si no encaja, es mejor saberlo en esa llamada.',
+    'Por infoproductores, para infoproductores. En la llamada vemos tu propio negocio: tu pauta, tus embudos y tu equipo. Si no encaja, es mejor saberlo en esa llamada.',
   ctaSub: ctaDiagnostic,
 }

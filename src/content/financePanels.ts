@@ -156,7 +156,7 @@ export const cobrosScene = {
     Reservas: 'Las ventas apartadas con un pago inicial, por convertir.',
     Renovaciones: 'Los programas que se renuevan, y cuándo.',
   } as Record<string, string>,
-  tabNoteFoot: 'Esta pestaña no está en la vista de ejemplo. La vemos con tus datos en la demo.',
+  tabNoteFoot: 'Esta pestaña no está en la vista de ejemplo. La vemos con tus datos en la llamada.',
   kpiLabels: ['Cobrado', 'Pendiente', 'En mora', 'Al día'],
   /** Totales del período antes de registrar pagos en esta vista. */
   base: { collected: 52300, pending: 32200, late: 4100, lateCount: 3 },

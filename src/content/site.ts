@@ -29,8 +29,8 @@ export const COPYRIGHT = `${LEGAL_ENTITY} — © ${new Date().getFullYear()}`
 /**
  * Los planes publicados. Una sola fuente para las cifras de /demo.
  *
- * Decisión del dueño, 2026-12-22: son dos planes. «Pro» es la plataforma sin la
- * parte de marketing; el otro la suma (anuncios y atribución, webinars,
+ * Decisión del dueño, 2026-12-22: son dos planes. «SellNode Pro» es la plataforma sin la
+ * parte de marketing; «SellNode Max» la suma (anuncios y atribución, webinars,
  * formularios, páginas y email). El pago inicial de implementación NO se
  * publica: se explica en la llamada de diagnóstico.
  *
@@ -44,6 +44,6 @@ export type Plan = {
 }
 
 export const PLANS: { pro: Plan; marketing: Plan } = {
-  pro: { name: 'Pro', monthly: '$297', monthlyPeriod: '/ mes' },
-  marketing: { name: 'Pro + Marketing', monthly: '$497', monthlyPeriod: '/ mes' },
+  pro: { name: 'SellNode Pro', monthly: '$297', monthlyPeriod: '/ mes' },
+  marketing: { name: 'SellNode Max', monthly: '$497', monthlyPeriod: '/ mes' },
 }

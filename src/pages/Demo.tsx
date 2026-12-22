@@ -20,7 +20,7 @@ import { SavingsTable } from '../components/SavingsTable'
 import { ReplaceGrid } from '../components/ReplaceGrid'
 import { Button, Label, TwoTone } from '../components/ui'
 import { DEMO_URL, COPYRIGHT } from '../content/site'
-import { CTA_LABEL } from '../content/home'
+import { CTA_LABEL, CTA_LABEL_SHORT } from '../content/home'
 import { ctaDiagnostic } from '../content/shared'
 import type { PainIcon, PlanOffer } from '../content/demo'
 import {
@@ -43,7 +43,7 @@ import { ToneContext, palette, type Tone } from '../lib/tone'
 
 /**
  * Landing de embudo (/demo). Página de conversión: sin navegación, un solo
- * objetivo — agendar. Igual que la home, todo botón lleva a agendar demo
+ * objetivo — agendar. Igual que la home, todo botón lleva a agendar la llamada
  * (Calend-Fy); la página no enlaza a ningún checkout.
  *
  * Usa el mismo sistema visual que la home (src/lib/theme.ts): paleta del manual,
@@ -199,7 +199,11 @@ function DemoHeader() {
           className="hidden sm:block flex-shrink-0"
           style={{ height: 27 }}
         />
-        <Button href={DEMO_URL}>{CTA_LABEL}</Button>
+        <Button href={DEMO_URL}>
+            <span className="hidden min-[360px]:inline sm:hidden whitespace-nowrap">{CTA_LABEL_SHORT}</span>
+            <span className="min-[360px]:hidden">{CTA_LABEL_SHORT.split(' ')[0]}</span>
+            <span className="hidden sm:inline whitespace-nowrap">{CTA_LABEL}</span>
+          </Button>
       </div>
     </header>
   )

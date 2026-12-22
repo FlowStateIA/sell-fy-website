@@ -106,11 +106,12 @@ export function Button({
         fontSize: size === 'lg' ? 14.5 : 13,
         fontWeight: 700,
         letterSpacing: '-0.015em',
-        whiteSpace: 'nowrap',
+        textAlign: 'center',
+        textWrap: 'balance',
       }}
     >
       {children}
-      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <svg className="shrink-0" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path
           d="M4.5 11.5l7-7M6 4.5h5.5V10"
           stroke="currentColor"

@@ -181,7 +181,7 @@ export function ChapterClose({ children }: { children: ReactNode }) {
   )
 }
 
-/** El único CTA de la página: agendar demo. */
+/** El único CTA de la página: agendar la llamada de diagnóstico. */
 export function DemoCta({
   size = 'md',
   center = false,

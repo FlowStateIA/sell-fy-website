@@ -148,13 +148,8 @@ export function SavingsTable() {
               className={`flex items-center justify-center text-center ${column === 1 ? 'md:mt-4' : ''}`}
               style={{ height: ROW_H, borderBottom: column === 1 ? INK_LINE : cellBorder }}
             >
-              <span>
-                <span className="block" style={{ ...(type.label as CSSProperties), fontSize: 9.5, color: column === 1 ? '#121415' : onDark.tertiary }}>
-                  SellNode
-                </span>
-                <span className="block whitespace-nowrap" style={{ fontSize: 'clamp(12.5px, 3.8vw, 15px)', fontWeight: 700, letterSpacing: '-0.02em' }}>
-                  {plan.name}
-                </span>
+              <span className="whitespace-nowrap" style={{ fontSize: 'clamp(13px, 3.8vw, 15px)', fontWeight: 700, letterSpacing: '-0.02em' }}>
+                {plan.name}
               </span>
             </div>
 
