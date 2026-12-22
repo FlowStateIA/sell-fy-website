@@ -6,6 +6,7 @@ import {
   Check,
   Clock,
   GraduationCap,
+  Megaphone,
   Puzzle,
   Radar,
   Users,
@@ -21,7 +22,7 @@ import { Button, Label, TwoTone } from '../components/ui'
 import { DEMO_URL, COPYRIGHT } from '../content/site'
 import { CTA_LABEL } from '../content/home'
 import { ctaDiagnostic } from '../content/shared'
-import type { PainIcon } from '../content/demo'
+import type { PainIcon, PlanOffer } from '../content/demo'
 import {
   LOOM_VIDEO_ID,
   hero,
@@ -32,7 +33,6 @@ import {
   centralize,
   how,
   pricing,
-  nextTier,
   costComparison,
   testimonials,
   guarantee,
@@ -44,7 +44,7 @@ import { ToneContext, palette, type Tone } from '../lib/tone'
 /**
  * Landing de embudo (/demo). Página de conversión: sin navegación, un solo
  * objetivo — agendar. Igual que la home, todo botón lleva a agendar demo
- * (Calendly); la página no enlaza a ningún checkout.
+ * (Calend-Fy); la página no enlaza a ningún checkout.
  *
  * Usa el mismo sistema visual que la home (src/lib/theme.ts): paleta del manual,
  * dos pesos de fuente, y secciones que alternan tinta y marfil.
@@ -242,12 +242,18 @@ function VideoEmbed() {
 /** Rótulo chico de cada bloque de precio dentro de una tarjeta de plan. */
 const PLAN_LABEL: CSSProperties = { ...(type.label as CSSProperties), color: onDark.tertiary }
 
-function PlanCard() {
-  const plan = pricing.plan
+const PLAN_ICONS = { calendar: CalendarCheck, megaphone: Megaphone } as const
+
+function PlanCard({ plan }: { plan: PlanOffer }) {
+  const Icon = PLAN_ICONS[plan.featured.icon]
   return (
     <div
       className="glass flex flex-col p-6 sm:p-8"
-      style={{ borderRadius: radius.lg, backgroundColor: 'rgba(236,60,50,0.05)' }}
+      style={{
+        borderRadius: radius.lg,
+        backgroundColor: plan.highlight ? 'rgba(236,60,50,0.07)' : 'rgba(246,245,240,0.02)',
+        border: plan.highlight ? '1px solid rgba(236,60,50,0.45)' : undefined,
+      }}
     >
       <span
         style={{
@@ -259,11 +265,13 @@ function PlanCard() {
       >
         {plan.name}
       </span>
-      <p style={{ ...type.body, color: onDark.secondary, marginTop: 8 }}>{plan.tagline}</p>
+      {/* Alto mínimo de dos líneas: así el precio queda a la misma altura en las dos tarjetas. */}
+      <p className="md:min-h-[52px]" style={{ ...type.body, color: onDark.secondary, marginTop: 8 }}>
+        {plan.tagline}
+      </p>
 
-      {/* Implementación: pago inicial que ya incluye el primer mes */}
       <div style={{ marginTop: 24 }}>
-        <div style={PLAN_LABEL}>{pricing.setupLabel}</div>
+        <div style={PLAN_LABEL}>{pricing.monthlyLabel}</div>
         <div className="flex items-baseline gap-2" style={{ marginTop: 10 }}>
           <span style={{ fontSize: 13, color: onDark.tertiary }}>USD</span>
           <span
@@ -275,42 +283,15 @@ function PlanCard() {
               color: onDark.primary,
             }}
           >
-            {plan.setup}
-          </span>
-        </div>
-        <p style={{ fontSize: 13, lineHeight: '20px', color: onDark.tertiary, marginTop: 8 }}>
-          {pricing.setupNote}
-        </p>
-      </div>
-
-      {/* Mensualidad, desde el segundo mes */}
-      <div
-        style={{
-          marginTop: 20,
-          paddingTop: 20,
-          borderTop: `1px solid ${onDark.line}`,
-        }}
-      >
-        <div style={PLAN_LABEL}>{pricing.monthlyLabel}</div>
-        <div className="flex items-baseline gap-2" style={{ marginTop: 10 }}>
-          <span style={{ fontSize: 13, color: onDark.tertiary }}>USD</span>
-          <span
-            style={{
-              ...type.figure,
-              fontSize: 26,
-              fontWeight: 700,
-              lineHeight: 1,
-              color: onDark.primary,
-            }}
-          >
             {plan.monthly}
           </span>
           <span style={{ fontSize: 14, color: onDark.tertiary }}>{plan.monthlyPeriod}</span>
         </div>
       </div>
 
-      {/* El booking nativo va aparte: es lo que más pesa en la decisión */}
+      {/* Lo que más pesa en la decisión de cada plan, aparte de la lista. */}
       <div
+        className="md:min-h-[104px]"
         style={{
           marginTop: 22,
           padding: 16,
@@ -323,7 +304,7 @@ function PlanCard() {
           className="flex items-center gap-2"
           style={{ ...type.h3, fontSize: 14.5, color: onDark.primary }}
         >
-          <CalendarCheck size={16} strokeWidth={1.8} color={color.red} />
+          <Icon size={16} strokeWidth={1.8} color={color.red} />
           {plan.featured.title}
         </div>
         <p style={{ fontSize: 13, lineHeight: '20px', color: onDark.secondary, marginTop: 6 }}>
@@ -331,7 +312,8 @@ function PlanCard() {
         </p>
       </div>
 
-      <ul className="flex flex-col gap-3" style={{ marginTop: 22 }}>
+      <div style={{ ...PLAN_LABEL, marginTop: 24 }}>{plan.listTitle}</div>
+      <ul className="flex flex-col gap-3" style={{ marginTop: 14 }}>
         {plan.items.map(item => (
           <li key={item} className="flex items-start gap-3">
             <Check
@@ -349,13 +331,83 @@ function PlanCard() {
         <Button href={DEMO_URL} size="lg" block>
           {CTA_LABEL}
         </Button>
-        <p
-          className="text-center"
-          style={{ fontSize: 13, lineHeight: '20px', color: onDark.tertiary, marginTop: 12 }}
-        >
-          {ctaDiagnostic}
-        </p>
       </div>
+    </div>
+  )
+}
+
+/** «Lo que cuesta seguir como estás»: cada dolor junto a lo que cambia. */
+function CostComparison() {
+  const line = `1px solid ${onDark.lineSoft}`
+  const afterBg = 'rgba(236,60,50,0.08)'
+  return (
+    <div
+      className="mx-auto w-full overflow-hidden"
+      style={{ marginTop: 48, maxWidth: 940, borderRadius: radius.lg, border: `1px solid ${onDark.line}` }}
+    >
+      <div className="hidden md:grid grid-cols-2">
+        <div style={{ padding: '16px 24px' }}>
+          <Label tone="muted">{costComparison.beforeLabel}</Label>
+        </div>
+        <div style={{ padding: '16px 24px', backgroundColor: afterBg, borderLeft: line }}>
+          <Label>{costComparison.afterLabel}</Label>
+        </div>
+      </div>
+
+      <ul>
+        {costComparison.rows.map((row, i) => (
+          <li
+            key={row.before}
+            className={`grid grid-cols-1 md:grid-cols-2 ${i === 0 ? 'md:border-t' : 'border-t'}`}
+            style={{ borderColor: onDark.lineSoft }}
+          >
+            <div className="flex items-start gap-3 px-5 pt-3 pb-1 md:px-6 md:py-4">
+              <X
+                size={16}
+                strokeWidth={2.4}
+                color={color.red}
+                aria-hidden="true"
+                style={{ flexShrink: 0, marginTop: 4 }}
+              />
+              <span style={{ ...type.body, color: onDark.secondary }}>
+                <span className="sr-only">{costComparison.beforeLabel}: </span>
+                {row.before}
+              </span>
+            </div>
+            <div
+              className="flex items-start gap-3 px-5 pt-2 pb-3 md:px-6 md:py-4 md:border-l"
+              style={{ backgroundColor: afterBg, borderColor: onDark.lineSoft }}
+            >
+              <Check
+                size={16}
+                strokeWidth={2.6}
+                color={onDark.primary}
+                aria-hidden="true"
+                style={{ flexShrink: 0, marginTop: 4 }}
+              />
+              <span style={{ ...type.body, color: onDark.primary }}>
+                <span className="sr-only">{costComparison.afterLabel}: </span>
+                {row.after}{' '}
+                {row.plan && (
+                  <span
+                    className="inline-block"
+                    style={{
+                      padding: '1px 8px',
+                      borderRadius: radius.pill,
+                      border: '1px solid rgba(236,60,50,0.5)',
+                      fontSize: 11,
+                      color: onDark.secondary,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {row.plan}
+                  </span>
+                )}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -582,7 +634,7 @@ export function Demo() {
         <ChapterGrid items={how.steps} cols={3} />
       </Section>
 
-      {/* Precio y costo de oportunidad */}
+      {/* Costo de oportunidad */}
       <Section>
         <div className="text-center mx-auto" style={{ maxWidth: 760 }}>
           <SectionTitle center>{costComparison.title}</SectionTitle>
@@ -590,52 +642,14 @@ export function Demo() {
             {costComparison.subtitle}
           </p>
         </div>
-
-        {/* Una sola tarjeta: el costo de seguir igual. El contrapeso es el
-            bloque de precio que va justo debajo. Va en línea punteada y sin
-            relleno a propósito: es lo que se deja atrás, no una oferta. */}
-        <div className="mx-auto w-full" style={{ marginTop: 56, maxWidth: 460 }}>
-          <div
-            className="p-6 sm:p-8"
-            style={{
-              borderRadius: radius.lg,
-              border: `1px dashed rgba(246,245,240,0.16)`,
-            }}
-          >
-            <span
-              className="inline-block"
-              style={{
-                padding: '6px 12px',
-                borderRadius: radius.pill,
-                border: `1px solid ${onDark.line}`,
-              }}
-            >
-              <Label tone="muted">{costComparison.human.label}</Label>
-            </span>
-
-            <ul className="flex flex-col gap-3" style={{ marginTop: 24 }}>
-              {costComparison.human.items.map(item => (
-                <li key={item} className="flex items-start gap-3">
-                  <X
-                    size={15}
-                    strokeWidth={2.2}
-                    color={onDark.faint}
-                    style={{ flexShrink: 0, marginTop: 4 }}
-                  />
-                  <span style={{ ...type.body, color: onDark.tertiary }}>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
+        <CostComparison />
       </Section>
 
-      {/* Lo que cuesta armar lo mismo con herramientas sueltas. Misma tabla que la home. */}
+      {/* Lo que se deja de pagar en herramientas sueltas. */}
       <SavingsTable />
 
       <Section shadeIndex={2}>
-        {/* El plan. Un solo bloque de precio; todos los botones de la página agendan. */}
+        {/* Los dos planes; todos los botones de la página agendan. */}
         <div id="precio" style={{ scrollMarginTop: 96 }}>
           <div className="text-center mx-auto" style={{ maxWidth: 640 }}>
             <SectionTitle center>{pricing.title}</SectionTitle>
@@ -644,73 +658,25 @@ export function Demo() {
             </p>
           </div>
 
-          <div className="mx-auto w-full" style={{ marginTop: 44, maxWidth: 520 }}>
-            <PlanCard />
+          <div
+            className="mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-4"
+            style={{ marginTop: 44, maxWidth: 920 }}
+          >
+            {pricing.plans.map(plan => (
+              <PlanCard key={plan.name} plan={plan} />
+            ))}
           </div>
 
           <p className="text-center" style={{ fontSize: 13, color: onDark.tertiary, marginTop: 24 }}>
             {pricing.note}
           </p>
-        </div>
-
-        {/* Siguiente escalón. Ancla de precio y destino del upsell — deliberadamente
-            sin CTA: todavía dependen de él los módulos que faltan.
-            Apagado con nextTier.visible mientras no esté listo. */}
-        {nextTier.visible && (
-          <div
-            className="mx-auto w-full"
-            style={{
-              marginTop: 48,
-              maxWidth: 680,
-              padding: 28,
-              borderRadius: radius.lg,
-              border: '1px dashed rgba(246,245,240,0.16)',
-            }}
+          <p
+            className="text-center mx-auto"
+            style={{ fontSize: 13, lineHeight: '20px', color: onDark.tertiary, marginTop: 6, maxWidth: 520 }}
           >
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-              <Label tone="muted">{nextTier.label}</Label>
-              <span
-                style={{
-                  padding: '4px 10px',
-                  borderRadius: radius.pill,
-                  border: `1px solid ${onDark.line}`,
-                  fontSize: 11,
-                  color: onDark.tertiary,
-                }}
-              >
-                {nextTier.badge}
-              </span>
-            </div>
-
-            <div className="flex items-baseline gap-2" style={{ marginTop: 14 }}>
-              <span style={{ fontSize: 13, color: onDark.tertiary }}>{nextTier.unit}</span>
-              <span
-                style={{
-                  ...type.figure,
-                  fontSize: 30,
-                  fontWeight: 700,
-                  lineHeight: 1,
-                  color: onDark.secondary,
-                }}
-              >
-                {nextTier.amount}
-              </span>
-              <span style={{ fontSize: 14, color: onDark.tertiary }}>{nextTier.period}</span>
-            </div>
-
-            <p style={{ fontSize: 13, lineHeight: '20px', color: onDark.tertiary, marginTop: 12 }}>
-              {nextTier.note}
-            </p>
-
-            <ul className="flex flex-wrap gap-x-5 gap-y-2" style={{ marginTop: 18 }}>
-              {nextTier.items.map(item => (
-                <li key={item} style={{ fontSize: 13, color: onDark.tertiary }}>
-                  · {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+            {ctaDiagnostic}
+          </p>
+        </div>
       </Section>
 
       {/* Testimonios — sólo si hay reales */}

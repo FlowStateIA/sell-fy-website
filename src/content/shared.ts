@@ -24,19 +24,22 @@ export const ctaDiagnostic =
   'Empezamos con un diagnóstico de 30 minutos: vemos cómo SellNode se adapta a tu operación.'
 
 /** Mapeo uno a uno. Cada fila es una herramienta que el cliente deja de pagar. */
-export const replaceRows: { icon: ReplaceIcon; inside: string; outside: string }[] = [
+export const replaceRows: { icon: ReplaceIcon; inside: string; outside: string; marketing?: boolean }[] = [
   {
     icon: 'megaphone',
+    marketing: true,
     inside: 'Anuncios y tracking',
     outside: 'Un tracker de atribución aparte y el reporte de pauta a mano',
   },
   {
     icon: 'webinar',
+    marketing: true,
     inside: 'Webinars y lanzamientos',
     outside: 'El Excel del lanzamiento, armado cada día',
   },
   {
     icon: 'form',
+    marketing: true,
     inside: 'Formularios, páginas y email',
     outside: 'Typeform, un constructor de landings y una herramienta de correo',
   },
@@ -73,13 +76,13 @@ export const replaceRows: { icon: ReplaceIcon; inside: string; outside: string }
 ]
 
 /**
- * Lo que sigue conectado. Calendly aparece aquí Y tachado arriba: no es
- * contradicción. El agendamiento propio reemplaza la suscripción, pero importa
- * los datos desde Calendly para que nadie pierda su historial al migrar.
+ * Lo que sigue conectado. Calendly NO va aquí ni en la cinta: SellNode tiene su
+ * propio agendador (Calend-Fy) y no se promociona el de otro. Calendly sólo
+ * aparece como algo que se deja de pagar (decisión del dueño, 2026-12-22).
  */
 export const connectsWith = {
   title: 'Se conecta con',
-  items: ['Google Calendar', 'Google Meet', 'Calendly'],
+  items: ['Google Calendar', 'Google Meet'],
 }
 
 /**
@@ -88,10 +91,6 @@ export const connectsWith = {
  *
  * Los logos se resuelven por nombre en src/components/brandLogoMaps.ts:
  * agregar una marca aquí sin logo allá la deja sin icono.
- *
- * ⚠️ Calendly aparece aquí Y tachado en las tarjetas de reemplazo. No es
- * contradicción: el agendamiento propio reemplaza la suscripción, pero importa
- * los datos desde Calendly para que nadie pierda su historial al migrar.
  */
 export const integrations = [
   'Meta',
@@ -102,7 +101,6 @@ export const integrations = [
   'WhatsApp',
   'Google Calendar',
   'Google Meet',
-  'Calendly',
   'Fathom',
   'Skool',
 ]

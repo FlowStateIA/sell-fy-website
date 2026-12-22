@@ -16,8 +16,9 @@
  *    idéntico arriba, y abrir con el nuestro nos haría parecer la copia.
  *  - Posicionamiento (decisión del dueño, 2026-12-17): ya no solo «CRM por
  *    llamada», sino todo el negocio de infoproductos en un solo lugar, del
- *    anuncio al cobro. Anuncios y tracking, formularios, páginas, webinars y
- *    Calend-Fy van en la misma oferta que el resto.
+ *    anuncio al cobro. Desde el 2026-12-22 son dos planes: anuncios y
+ *    tracking, webinars, formularios, páginas y email van sólo en Pro +
+ *    Marketing; Calend-Fy va en los dos.
  *  - De anuncios, solo Meta: no nombrar Google Ads ni TikTok Ads. No escribir
  *    «ROAS según Meta»: el retorno se calcula con lo cobrado en SellNode.
  *  - Que Webinars no crea la página de inscripción ni envía WhatsApp: no
@@ -388,7 +389,7 @@ export const moduleDetails: Record<string, ModuleDetail> = {
     title: 'Agendas',
     short: 'Cada llamada con su embudo, su setter y sus seguimientos.',
     body:
-      'Las llamadas entran desde Calend-Fy, desde Google Calendar o desde Calendly, cada una con su embudo y su setter. Los seguimientos quedan programados con su canal, y las ausencias se registran para poder comparar setters.',
+      'Las llamadas entran desde Calend-Fy o desde Google Calendar, cada una con su embudo y su setter. Los seguimientos quedan programados con su canal, y las ausencias se registran para poder comparar setters.',
     specs: [
       { label: 'Google Calendar', value: 'Sincronización en los dos sentidos' },
       { label: 'Seguimientos', value: 'Programados por canal: WhatsApp, llamada o correo' },
@@ -577,30 +578,36 @@ export const fit = {
  * compras a Meta sí existe desde diciembre de 2026 (formularios: píxel y API
  * de conversiones), que es lo que justifica la fila de Hyros.
  *
- * El total y el ahorro se calculan en el componente a partir de estas filas y
- * del plan de site.ts; no se escriben a mano en ningún lado.
+ * El total y el ahorro de cada plan se calculan en el componente a partir de
+ * estas filas y de site.ts; no se escriben a mano en ningún lado. `marketing`
+ * marca las herramientas que sólo cubre el plan con marketing: al plan Pro no se
+ * le puede contar ese ahorro.
  */
 export const savings = {
-  eyebrow: '09 — Lo que te ahorras',
+  eyebrow: 'Lo que dejas de pagar',
   /** {total} se reemplaza por la suma de las filas. */
   title: 'Lo mismo, por separado,\ncuesta {total} al mes.',
   body: 'Para un equipo de 5 personas —un director, 2 closers y 2 setters—, con el plan de cada herramienta que haría el mismo trabajo.',
   headers: { tool: 'Por separado', price: 'Al mes' },
   included: 'Incluido',
-  planLabel: 'Plan único',
+  notIncluded: 'No incluye',
+  /** Marca en celular las filas que sólo cubre el plan con marketing. */
+  marketingOnly: 'Solo {plan}',
   totalLabel: 'Total',
   /** {n} se reemplaza por la cantidad de filas. */
   totalNote: '{n} herramientas, {n} facturas',
-  ourNote: 'al mes, usuarios ilimitados',
-  /** {month} y {year} se reemplazan por el ahorro calculado. */
+  ourNote: 'al mes',
+  /** {plan}, {month}, {year} y {replaced} salen del cálculo del componente. */
+  savingPlan: 'Con {plan}',
   savingLine: 'Te ahorras {month} al mes',
-  savingYear: '{year} al año',
+  savingDetail: '{year} al año en mensualidades · dejas de pagar {replaced} al mes en herramientas',
   checkedOn: '14 de noviembre de 2026',
   rows: [
     {
       name: 'QuotaPath',
       does: 'Comisiones',
       price: 525,
+      marketing: false,
       plan: 'Growth, cuota de plataforma que cubre 5 usuarios, pago anual',
       source: 'https://www.quotapath.com/pricing/',
     },
@@ -608,6 +615,7 @@ export const savings = {
       name: 'Hyros',
       does: 'Atribución de anuncios',
       price: 230,
+      marketing: true,
       plan: 'precio de entrada, hasta 20.000 USD rastreados al mes, pago anual',
       source: 'https://hyros.com/pricing-ai-tracking',
     },
@@ -615,6 +623,7 @@ export const savings = {
       name: 'GoHighLevel',
       does: 'CRM',
       price: 97,
+      marketing: false,
       plan: 'Starter',
       source: 'https://www.gohighlevel.com/pricing',
     },
@@ -622,6 +631,7 @@ export const savings = {
       name: 'Calendly',
       does: 'Agenda',
       price: 80,
+      marketing: false,
       plan: 'Teams, 16 USD × 5, pago anual',
       source: 'https://calendly.com/pricing',
     },
@@ -629,6 +639,7 @@ export const savings = {
       name: 'Typeform',
       does: 'Cuestionarios',
       price: 79,
+      marketing: true,
       plan: 'Plus, pago mensual',
       source: 'https://www.typeform.com/pricing',
     },
@@ -636,13 +647,14 @@ export const savings = {
       name: 'Notion',
       does: 'Entrega del servicio',
       price: 50,
+      marketing: false,
       plan: 'Plus, 10 USD × 5',
       source: 'https://www.notion.com/pricing',
     },
   ],
-  /** {date}, {sources} y {setup} se arman en el componente. */
+  /** {date} y {sources} se arman en el componente. */
   footnote:
-    'Precios públicos en USD, consultados el {date} en la página de cada proveedor: {sources}. Pueden cambiar. De SellNode se compara la mensualidad; la implementación es un pago único de {setup} USD que incluye el primer mes. Las marcas son de sus dueños y se citan solo para comparar.',
+    'Precios públicos en USD, consultados el {date} en la página de cada proveedor: {sources}. Pueden cambiar. De SellNode se compara la mensualidad. Las marcas son de sus dueños y se citan solo para comparar.',
 }
 
 /** Cierre. Acá sí va el lema, que es donde la guía lo quiere en piezas institucionales. */

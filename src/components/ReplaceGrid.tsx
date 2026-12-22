@@ -12,6 +12,7 @@ import {
 
 import { CONNECT_LOGOS } from './brandLogoMaps'
 import { connectsWith, insteadOfLabel, replaceRows, type ReplaceIcon } from '../content/shared'
+import { PLANS } from '../content/site'
 import { color, onDark, radius, tok, type } from '../lib/theme'
 
 /**
@@ -72,6 +73,22 @@ export function ReplaceGrid() {
               <div style={{ ...type.h3, fontSize: 14.5, lineHeight: '20px', color: onDark.primary }}>
                 {row.inside}
               </div>
+              {row.marketing && (
+                <span
+                  className="inline-block"
+                  style={{
+                    marginTop: 5,
+                    padding: '1px 8px',
+                    borderRadius: radius.pill,
+                    border: '1px solid rgba(236,60,50,0.5)',
+                    fontSize: 11,
+                    color: onDark.secondary,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  Solo {PLANS.marketing.name}
+                </span>
+              )}
               {/* En móvil el rótulo va en la misma línea que la herramienta:
                   en línea aparte sumaba 18px por tarjeta y eran siete. */}
               <div className="mt-1.5 sm:mt-[7px] flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:block">

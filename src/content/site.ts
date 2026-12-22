@@ -27,28 +27,23 @@ export const LEGAL_ENTITY = 'Flow State IA SAS'
 export const COPYRIGHT = `${LEGAL_ENTITY} — © ${new Date().getFullYear()}`
 
 /**
- * El plan publicado. Una sola fuente para la home y /demo.
+ * Los planes publicados. Una sola fuente para las cifras de /demo.
  *
- * Modelo (decisión de producto, 2026-11-07; el dueño confirmó las cifras el
- * 2026-11-18): la implementación es un pago inicial que INCLUYE el primer mes;
- * la mensualidad se paga desde el segundo mes. Hay un solo plan: la plataforma
- * completa.
+ * Decisión del dueño, 2026-12-22: son dos planes. «Pro» es la plataforma sin la
+ * parte de marketing; el otro la suma (anuncios y atribución, webinars,
+ * formularios, páginas y email). El pago inicial de implementación NO se
+ * publica: se explica en la llamada de diagnóstico.
  *
- * ⚠️ La página ya no enlaza a ningún checkout: todo botón lleva a agendar
- * (DEMO_URL) y el cobro se acuerda en la llamada. Los links de Whop se
- * quitaron el 2026-11-18, así que la página no puede prometer un precio que un
- * checkout cobre distinto.
+ * ⚠️ La página no enlaza a ningún checkout: todo botón lleva a agendar
+ * (DEMO_URL) y el cobro se acuerda en la llamada.
  */
 export type Plan = {
   name: string
-  setup: string
   monthly: string
   monthlyPeriod: string
 }
 
-export const PLAN: Plan = {
-  name: 'SellNode',
-  setup: '$997',
-  monthly: '$297',
-  monthlyPeriod: '/ mes',
+export const PLANS: { pro: Plan; marketing: Plan } = {
+  pro: { name: 'Pro', monthly: '$297', monthlyPeriod: '/ mes' },
+  marketing: { name: 'Pro + Marketing', monthly: '$497', monthlyPeriod: '/ mes' },
 }

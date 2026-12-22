@@ -11,7 +11,7 @@
  * social inventada. Llénalas con datos reales cuando los tengas.
  */
 
-import { PLAN } from './site'
+import { PLANS, type Plan } from './site'
 import { method } from './home'
 
 /** Reexportado para no romper los imports que ya apuntaban a este archivo. */
@@ -121,7 +121,7 @@ export const includes = {
     },
     {
       title: 'Inteligencia de clientes',
-      desc: 'El perfil psicológico de cada cliente, armado desde sus llamadas: dolores, aspiraciones y objeciones, por oferta.',
+      desc: 'El avatar real de tu cliente, armado desde sus llamadas: dolores, aspiraciones y objeciones, por oferta.',
     },
     {
       title: 'Embudos en un tablero',
@@ -173,82 +173,123 @@ export const how = {
   steps: method.pillars,
 }
 
+/** Claves de icono del recuadro destacado de cada plan. Se mapean en Demo.tsx. */
+export type PlanIcon = 'calendar' | 'megaphone'
+
+export type PlanOffer = Plan & {
+  tagline: string
+  featured: { icon: PlanIcon; title: string; desc: string }
+  listTitle: string
+  items: string[]
+  /** El plan que se levanta visualmente sobre el otro. */
+  highlight?: boolean
+}
+
 /**
- * Un solo plan: la plataforma completa. La implementación incluye el primer mes;
- * la mensualidad empieza el segundo mes. Las cifras salen de PLAN (site.ts).
+ * Dos planes (decisión del dueño, 2026-12-22). Las cifras salen de PLANS
+ * (site.ts). No se publica el pago inicial de implementación.
  *
- * El booking nativo va destacado aparte (`featured`): es lo que más pesa en la
- * decisión, porque le ahorra al cliente Calendly.
+ * Lo que es marketing —anuncios y atribución, webinars, formularios, páginas y
+ * email— va sólo en el segundo. Si una pieza cambia de plan, revisar también
+ * `savings.rows` (home.ts) y `costComparison` (abajo).
  */
-export const pricing = {
-  title: 'Un plan, con la implementación contigo',
+export const pricing: {
+  title: string
+  subtitle: string
+  monthlyLabel: string
+  plans: PlanOffer[]
+  note: string
+} = {
+  title: 'Dos planes, con la implementación contigo',
   subtitle:
-    'La plataforma completa y nuestro equipo trabajando con el tuyo para dejarla funcionando.',
-  setupLabel: 'Implementación',
-  setupNote: 'Pago inicial. Incluye tu primer mes.',
-  monthlyLabel: 'Desde el segundo mes',
-  plan: {
-    ...PLAN,
-    tagline: 'Ventas, cobros, equipo, finanzas y entrega del servicio en un solo lugar.',
-    featured: {
-      title: 'Booking nativo incluido',
-      desc: 'Tu página de agendamiento propia. Te ahorras Calendly.',
+    'Con o sin tu marketing adentro. En los dos, nuestro equipo trabaja con el tuyo para dejar todo funcionando.',
+  monthlyLabel: 'Mensualidad',
+  plans: [
+    {
+      ...PLANS.pro,
+      tagline: 'Ventas, cobros, equipo, finanzas y entrega del servicio en un solo lugar.',
+      featured: {
+        icon: 'calendar',
+        title: 'Booking nativo incluido',
+        desc: 'Calend-Fy, tu propia página de agendamiento. Dejas de pagar Calendly.',
+      },
+      listTitle: 'Incluye',
+      items: [
+        'CRM, ventas, comisiones y cobros',
+        'Auditoría de llamadas con IA y avatar real de tu cliente',
+        'Agendas, analítica e informes',
+        'Finanzas: caja, gastos, nómina y recurrencia',
+        'Entrega de Servicio: programas, alumnos y mentorías',
+        'Implementación en 7 días y soporte por WhatsApp',
+      ],
     },
-    items: [
-      'CRM, ventas, comisiones y cobros',
-      'Auditoría de llamadas con IA e inteligencia de clientes',
-      'Agendas, analítica e informes',
-      'Finanzas: caja, gastos, nómina y recurrencia',
-      'Entrega de Servicio: programas, alumnos y mentorías',
-      'Implementación en 7 días y soporte por WhatsApp',
-    ],
-  },
+    {
+      ...PLANS.marketing,
+      highlight: true,
+      tagline: 'Todo Pro, más tu marketing: del anuncio al cobro.',
+      featured: {
+        icon: 'megaphone',
+        title: 'Atribución de anuncios',
+        desc: 'Cada venta queda unida al anuncio que la trajo.',
+      },
+      listTitle: 'Todo lo de Pro, más',
+      items: [
+        'Anuncios y tracking con Meta',
+        'Webinars y lanzamientos',
+        'Formularios y páginas',
+        'Email',
+      ],
+    },
+  ],
   note: 'Usuarios ilimitados. Sin permanencia.',
 }
 
 /**
- * Siguiente escalón. Se muestra como ancla y destino del upsell, nunca como
- * algo comprable hoy. `available: false` apaga cualquier CTA.
+ * Lo que cuesta seguir como estás. No es una cifra: es cada cosa que pasa hoy
+ * junto a lo que cambia. Antes llevaba el sueldo de quien audita y un rango en
+ * dólares sin fuente; salieron los dos (decisión del dueño, 2026-11-18). La
+ * cuenta de las herramientas sueltas la hace la tabla de ahorro, justo debajo.
  *
- * ⚠️ `visible: false` lo saca de la página por ahora. El contenido se queda
- * aquí listo para encenderlo cuando cierren las ocho piezas que faltan.
+ * `plan` marca lo que sólo trae el plan con marketing.
  */
-export const nextTier = {
-  visible: false,
-  label: 'Plan completo',
-  badge: 'Próximamente',
-  available: false,
-  unit: 'USD',
-  amount: '$497',
-  period: '/ mes',
-  note: 'Se habilita cuando cierren los módulos que faltan. Es el upgrade natural del plan actual, no un plan paralelo.',
-  items: [
-    'Todo lo del plan actual',
-    'Instagram, Meta y métricas de campaña',
-    'WooCommerce y BCL',
-    'Chat de setters y módulo de lanzamientos',
-  ] as string[],
-}
-
-/**
- * Lo que cuesta seguir como estás. No es una cifra: es la lista de lo que pasa
- * mientras la operación sigue repartida. Antes llevaba el sueldo de quien audita
- * y un rango en dólares sin fuente; salieron los dos (decisión del dueño,
- * 2026-11-18). Lo de las herramientas sueltas ya lo cubre la tabla de ahorro.
- */
-export const costComparison = {
+export const costComparison: {
+  title: string
+  subtitle: string
+  beforeLabel: string
+  afterLabel: string
+  rows: { before: string; after: string; plan?: string }[]
+} = {
   title: 'Lo que cuesta seguir como estás',
-  subtitle:
-    'Lo caro no es una herramienta: es la falta de datos, las horas armando reportes y áreas que no se hablan entre sí.',
-  human: {
-    label: 'Seguir como estás',
-    items: [
-      'Las llamadas no se auditan',
-      'Nadie extrae el perfil psicológico de tu cliente en cada llamada',
-      'Tu equipo no trabaja en un solo ecosistema',
-      'Horas a la semana armando reportes',
-    ],
-  },
+  subtitle: 'No es solo lo que pagas en herramientas: es lo que no alcanzas a ver.',
+  beforeLabel: 'Seguir como estás',
+  afterLabel: 'Con SellNode',
+  rows: [
+    {
+      before: 'Las llamadas no se auditan',
+      after: 'Cada llamada se audita con IA, con plan de mejora por closer',
+    },
+    {
+      before: 'Lo que tu cliente dice en la llamada se pierde',
+      after: 'Su avatar real se arma solo, desde esas llamadas',
+    },
+    {
+      before: 'Cada área trabaja en su propia herramienta',
+      after: 'Ventas, cobros y entrega en un solo lugar',
+    },
+    {
+      before: 'Horas a la semana armando reportes',
+      after: 'Las métricas se actualizan cuando tu equipo registra',
+    },
+    {
+      before: 'No sabes qué anuncio te trae dinero cobrado',
+      after: 'Cada venta queda unida a su anuncio',
+      plan: PLANS.marketing.name,
+    },
+    {
+      before: 'Una factura por cada herramienta',
+      after: 'Una sola mensualidad',
+    },
+  ],
 }
 
 /**
