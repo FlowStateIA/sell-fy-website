@@ -1,9 +1,10 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import {
   Brain,
   CalendarCheck,
   Check,
+  ChevronDown,
   Clock,
   GraduationCap,
   Megaphone,
@@ -248,11 +249,11 @@ const PLAN_LABEL: CSSProperties = { ...(type.label as CSSProperties), color: onD
 
 const PLAN_ICONS = { calendar: CalendarCheck, megaphone: Megaphone } as const
 
-function PlanCard({ plan }: { plan: PlanOffer }) {
+function PlanCard({ plan, active }: { plan: PlanOffer; active: boolean }) {
   const Icon = PLAN_ICONS[plan.featured.icon]
   return (
     <div
-      className="glass flex flex-col p-6 sm:p-8"
+      className={`glass flex-col p-5 sm:p-8 ${active ? 'flex' : 'hidden md:flex'}`}
       style={{
         borderRadius: radius.lg,
         backgroundColor: plan.highlight ? 'rgba(236,60,50,0.07)' : 'rgba(246,245,240,0.02)',
@@ -274,7 +275,7 @@ function PlanCard({ plan }: { plan: PlanOffer }) {
         {plan.tagline}
       </p>
 
-      <div style={{ marginTop: 24 }}>
+      <div className="mt-4 md:mt-6">
         <div style={PLAN_LABEL}>{pricing.monthlyLabel}</div>
         <div className="flex items-baseline gap-2" style={{ marginTop: 10 }}>
           <span style={{ fontSize: 13, color: onDark.tertiary }}>USD</span>
@@ -295,10 +296,9 @@ function PlanCard({ plan }: { plan: PlanOffer }) {
 
       {/* Lo que más pesa en la decisión de cada plan, aparte de la lista. */}
       <div
-        className="md:min-h-[104px]"
+        className="md:min-h-[104px] mt-4 md:mt-[22px]"
         style={{
-          marginTop: 22,
-          padding: 16,
+          padding: 14,
           borderRadius: radius.md,
           border: '1px solid rgba(236,60,50,0.3)',
           backgroundColor: 'rgba(236,60,50,0.08)',
@@ -317,7 +317,7 @@ function PlanCard({ plan }: { plan: PlanOffer }) {
       </div>
 
       <div style={{ ...PLAN_LABEL, marginTop: 24 }}>{plan.listTitle}</div>
-      <ul className="flex flex-col gap-3" style={{ marginTop: 14 }}>
+      <ul className="flex flex-col gap-2 md:gap-3" style={{ marginTop: 14 }}>
         {plan.items.map(item => (
           <li key={item} className="flex items-start gap-3">
             <Check
@@ -331,7 +331,7 @@ function PlanCard({ plan }: { plan: PlanOffer }) {
         ))}
       </ul>
 
-      <div className="mt-auto" style={{ paddingTop: 28 }}>
+      <div className="mt-auto pt-5 md:pt-7">
         <Button href={DEMO_URL} size="lg" block>
           {CTA_LABEL}
         </Button>
@@ -365,31 +365,31 @@ function CostComparison() {
             className={`grid grid-cols-1 md:grid-cols-2 ${i === 0 ? 'md:border-t' : 'border-t'}`}
             style={{ borderColor: onDark.lineSoft }}
           >
-            <div className="flex items-start gap-3 px-5 pt-3 pb-1 md:px-6 md:py-4">
+            <div className="flex items-start gap-3 px-4 pt-2.5 pb-0.5 md:px-6 md:py-4">
               <X
                 size={16}
                 strokeWidth={2.4}
                 color={color.red}
                 aria-hidden="true"
-                style={{ flexShrink: 0, marginTop: 4 }}
+                className="shrink-0 mt-px md:mt-1"
               />
-              <span style={{ ...type.body, color: onDark.secondary }}>
+              <span className="text-[12.5px] leading-[18px] md:text-[14px] md:leading-[22px]" style={{ color: onDark.secondary }}>
                 <span className="sr-only">{costComparison.beforeLabel}: </span>
                 {row.before}
               </span>
             </div>
             <div
-              className="flex items-start gap-3 px-5 pt-2 pb-3 md:px-6 md:py-4 md:border-l"
-              style={{ backgroundColor: afterBg, borderColor: onDark.lineSoft }}
+              className="flex items-start gap-3 px-4 pt-0.5 pb-2.5 md:px-6 md:py-4 md:border-l md:bg-[rgba(236,60,50,0.08)]"
+              style={{ borderColor: onDark.lineSoft }}
             >
               <Check
                 size={16}
                 strokeWidth={2.6}
                 color={onDark.primary}
                 aria-hidden="true"
-                style={{ flexShrink: 0, marginTop: 4 }}
+                className="shrink-0 mt-0.5 md:mt-1"
               />
-              <span style={{ ...type.body, color: onDark.primary }}>
+              <span className="text-[14px] leading-[20px] md:leading-[22px]" style={{ color: onDark.primary }}>
                 <span className="sr-only">{costComparison.afterLabel}: </span>
                 {row.after}{' '}
                 {row.plan && (
@@ -413,6 +413,51 @@ function CostComparison() {
         ))}
       </ul>
     </div>
+  )
+}
+
+/** Los dos planes. En celular se ve uno a la vez, con los dos precios en el selector. */
+function Plans() {
+  const [active, setActive] = useState(0)
+  return (
+    <>
+      <div
+        className="md:hidden grid grid-cols-2 gap-1 mx-auto"
+        style={{ marginTop: 28, padding: 4, borderRadius: radius.lg, border: `1px solid ${onDark.line}`, maxWidth: 420 }}
+      >
+        {pricing.plans.map((plan, i) => (
+          <button
+            key={plan.name}
+            type="button"
+            aria-pressed={active === i}
+            onClick={() => setActive(i)}
+            className="cursor-pointer"
+            style={{
+              padding: '9px 6px',
+              borderRadius: radius.md,
+              backgroundColor: active === i ? color.red : 'transparent',
+              color: active === i ? '#121415' : onDark.secondary,
+              fontWeight: 700,
+              lineHeight: '18px',
+            }}
+          >
+            <span className="block" style={{ fontSize: 13.5 }}>{plan.name}</span>
+            <span className="block" style={{ ...type.figure, fontSize: 13 }}>
+              {plan.monthly} {plan.monthlyPeriod}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div
+        className="mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 md:mt-11"
+        style={{ maxWidth: 920 }}
+      >
+        {pricing.plans.map((plan, i) => (
+          <PlanCard key={plan.name} plan={plan} active={active === i} />
+        ))}
+      </div>
+    </>
   )
 }
 
@@ -565,8 +610,38 @@ export function Demo() {
           </p>
         </div>
 
+        {/* Celular: sólo los titulares; el detalle se abre al tocar. */}
+        <div className="paper md:hidden" style={{ marginTop: 28, borderRadius: radius.lg }}>
+          {forWho.cards.map((card, i) => (
+            <details
+              key={card.title}
+              className="group"
+              style={{ borderTop: i ? '1px solid rgba(18,20,21,0.08)' : undefined }}
+            >
+              <summary
+                className="flex items-center gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+                style={{ padding: '11px 14px' }}
+              >
+                <PainIconChip name={card.icon} />
+                <span className="flex-1" style={{ ...type.h3, fontSize: 14.5, lineHeight: '20px', color: onLight.primary }}>
+                  {card.title}
+                </span>
+                <ChevronDown
+                  size={17}
+                  color={onLight.secondary}
+                  aria-hidden="true"
+                  className="shrink-0 transition-transform group-open:rotate-180"
+                />
+              </summary>
+              <p style={{ ...type.body, fontSize: 14, color: onLight.secondary, padding: '0 14px 13px 64px' }}>
+                {card.desc}
+              </p>
+            </details>
+          ))}
+        </div>
+
         <div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4"
+          className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-4"
           style={{ marginTop: 56 }}
         >
           {forWho.cards.map(card => (
@@ -599,7 +674,10 @@ export function Demo() {
       {/* Centralización — reemplaza vs se conecta */}
       <Section shadeIndex={1}>
         <SectionTitle max={680}>{centralize.title}</SectionTitle>
-        <SectionLead>{centralize.subtitle}</SectionLead>
+        <SectionLead>
+          {centralize.subtitle}
+          <span className="hidden sm:inline"> {centralize.subtitleMore}</span>
+        </SectionLead>
         <ReplaceGrid />
       </Section>
 
@@ -662,14 +740,7 @@ export function Demo() {
             </p>
           </div>
 
-          <div
-            className="mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-4"
-            style={{ marginTop: 44, maxWidth: 920 }}
-          >
-            {pricing.plans.map(plan => (
-              <PlanCard key={plan.name} plan={plan} />
-            ))}
-          </div>
+          <Plans />
 
           <p className="text-center" style={{ fontSize: 13, color: onDark.tertiary, marginTop: 24 }}>
             {pricing.note}

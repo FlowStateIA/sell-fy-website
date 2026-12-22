@@ -24,54 +24,63 @@ export const ctaDiagnostic =
   'Empezamos con un diagnóstico de 30 minutos: vemos cómo SellNode se adapta a tu operación.'
 
 /** Mapeo uno a uno. Cada fila es una herramienta que el cliente deja de pagar. */
-export const replaceRows: { icon: ReplaceIcon; inside: string; outside: string; marketing?: boolean }[] = [
+export const replaceRows: { icon: ReplaceIcon; inside: string; outside: string; short: string; marketing?: boolean }[] = [
   {
     icon: 'megaphone',
     marketing: true,
     inside: 'Anuncios y tracking',
     outside: 'Un tracker de atribución aparte y el reporte de pauta a mano',
+    short: 'Tracker y reportes a mano',
   },
   {
     icon: 'webinar',
     marketing: true,
     inside: 'Webinars y lanzamientos',
     outside: 'El Excel del lanzamiento, armado cada día',
+    short: 'El Excel del lanzamiento',
   },
   {
     icon: 'form',
     marketing: true,
     inside: 'Formularios, páginas y email',
     outside: 'Typeform, un constructor de landings y una herramienta de correo',
+    short: 'Typeform, landings y correo',
   },
   {
     icon: 'calendar',
     inside: 'Calend-Fy',
     outside: 'Calendly o similar para agendar llamadas',
+    short: 'Calendly o similar',
   },
   {
     icon: 'kanban',
     inside: 'CRM + Ventas',
     outside: 'Un CRM genérico para el pipeline comercial',
+    short: 'Un CRM genérico',
   },
   {
     icon: 'wallet',
     inside: 'Finanzas y comisiones',
     outside: 'Hojas de gastos, nómina, comisiones y caja del negocio',
+    short: 'Hojas de gastos y comisiones',
   },
   {
     icon: 'graduation',
     inside: 'Entrega de Servicio',
     outside: 'Notion o un tablero suelto para la entrega del programa',
+    short: 'Notion o un tablero suelto',
   },
   {
     icon: 'audio',
     inside: 'Auditorías + Inteligencia',
     outside: 'Una herramienta de grabación y auditoría de llamadas',
+    short: 'Grabar y auditar aparte',
   },
   {
     icon: 'chart',
     inside: 'Analítica + Informes',
     outside: 'Dashboards armados a mano cada semana',
+    short: 'Dashboards a mano',
   },
 ]
 

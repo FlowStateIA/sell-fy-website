@@ -57,8 +57,8 @@ export function SavingsTable() {
           style={{ borderRadius: radius.xl, padding: '8px clamp(16px, 4vw, 26px) 0' }}
         >
           <div
-            className="flex items-center justify-between"
-            style={{ height: ROW_H, borderBottom: cellBorder }}
+            className="flex items-center justify-between h-11 md:h-[58px]"
+            style={{ borderBottom: cellBorder }}
           >
             <Label tone="muted">{savings.headers.tool}</Label>
             <Label tone="muted">{savings.headers.price}</Label>
@@ -67,17 +67,15 @@ export function SavingsTable() {
           {savings.rows.map(row => (
             <div
               key={row.name}
-              className="flex items-center justify-between"
-              style={{ minHeight: ROW_H, padding: '9px 0', borderBottom: cellBorder, gap: 14 }}
+              className="flex items-center justify-between min-h-[46px] py-1.5 md:min-h-[58px] md:py-[9px]"
+              style={{ borderBottom: cellBorder, gap: 14 }}
             >
               <span className="flex items-center min-w-0" style={{ gap: 14 }}>
                 {/* Inicial en vez de logo: son marcas de terceros. */}
                 <span
-                  className="flex items-center justify-center flex-shrink-0"
+                  className="flex items-center justify-center flex-shrink-0 w-7 h-7 md:w-[34px] md:h-[34px]"
                   aria-hidden="true"
                   style={{
-                    width: 34,
-                    height: 34,
                     borderRadius: radius.sm,
                     border: `1px solid ${onDark.line}`,
                     backgroundColor: tok.tint1,
@@ -108,7 +106,7 @@ export function SavingsTable() {
             </div>
           ))}
 
-          <div className="flex items-center justify-between" style={{ height: 88 }}>
+          <div className="flex items-center justify-between h-16 md:h-[88px]">
             <span>
               <span className="block" style={{ fontSize: 15, fontWeight: 700, color: onDark.primary }}>
                 {savings.totalLabel}
@@ -132,15 +130,15 @@ export function SavingsTable() {
         </div>
 
         {/* Una columna por plan. En móvil van juntas debajo de la tabla, sólo con su precio. */}
-        {quotes.map(({ plan, covers }, column) => (
+        {quotes.map(({ plan, covers, monthly }, column) => (
           <div
             key={plan.name}
             className={`${column === 1 ? 'glass-accent mt-3 md:-my-4' : 'glass mt-3 md:mt-0 md:!rounded-none'} relative flex flex-col px-2 sm:px-3.5`}
             style={{ borderRadius: radius.xl, paddingTop: 8 }}
           >
             <div
-              className={`flex items-center justify-center text-center ${column === 1 ? 'md:mt-4' : ''}`}
-              style={{ height: ROW_H, borderBottom: column === 1 ? INK_LINE : cellBorder }}
+              className={`flex items-center justify-center text-center h-11 md:h-[58px] ${column === 1 ? 'md:mt-4' : ''}`}
+              style={{ borderBottom: column === 1 ? INK_LINE : cellBorder }}
             >
               <span className="whitespace-nowrap" style={{ fontSize: 'clamp(13px, 3.8vw, 15px)', fontWeight: 700, letterSpacing: '-0.02em' }}>
                 {plan.name}
@@ -168,8 +166,7 @@ export function SavingsTable() {
             ))}
 
             <div
-              className="flex-1 flex flex-col items-center justify-center text-center"
-              style={{ minHeight: 88, padding: '14px 0 18px' }}
+              className="flex-1 flex flex-col items-center justify-center text-center pt-2.5 pb-3 md:min-h-[88px] md:pt-3.5 md:pb-[18px]"
             >
               <span style={{ ...type.figure, fontSize: 32, fontWeight: 700, lineHeight: 1 }}>
                 {plan.monthly}
@@ -184,13 +181,19 @@ export function SavingsTable() {
               >
                 {savings.ourNote}
               </span>
+              <span className="md:hidden block" style={{ marginTop: 10, fontSize: 13.5, fontWeight: 700 }}>
+                {savings.savingShort.replace('{month}', usd(monthly))}
+              </span>
+              <span className="md:hidden block" style={{ fontSize: 11.5 }}>
+                {savings.savingYearShort.replace('{year}', usd(monthly * 12))}
+              </span>
             </div>
           </div>
         ))}
       </motion.div>
 
       {/* El ahorro de cada plan, calculado */}
-      <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: '20px 32px', marginTop: 44 }}>
+      <div className="hidden md:grid md:grid-cols-2" style={{ gap: '20px 32px', marginTop: 44 }}>
         {quotes.map(({ plan, replaced, monthly }) => (
           <div key={plan.name}>
             <Label tone="muted">{savings.savingPlan.replace('{plan}', plan.name)}</Label>

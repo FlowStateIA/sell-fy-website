@@ -56,8 +56,57 @@ export function ReplaceIconChip({ name }: { name: ReplaceIcon }) {
 export function ReplaceGrid() {
   return (
     <>
+      {/* Celular: nueve tarjetas apiladas eran casi tres pantallas. Va como una
+          sola lista, con la herramienta que se cae en versión corta. */}
+      <ul
+        className="glass sm:hidden"
+        style={{ marginTop: 28, borderRadius: radius.lg, padding: '4px 14px' }}
+      >
+        {replaceRows.map((row, i) => (
+          <li
+            key={row.inside}
+            className="flex items-center gap-3"
+            style={{ padding: '9px 0', borderTop: i ? `1px solid ${onDark.lineSoft}` : undefined }}
+          >
+            <ReplaceIconChip name={row.icon} />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ ...type.h3, fontSize: 14, lineHeight: '19px', color: onDark.primary }}>
+                {row.inside}
+                {row.marketing && (
+                  <span
+                    style={{
+                      marginLeft: 6,
+                      padding: '0 6px',
+                      borderRadius: radius.pill,
+                      border: '1px solid rgba(236,60,50,0.5)',
+                      fontSize: 10,
+                      color: onDark.secondary,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Max
+                  </span>
+                )}
+              </div>
+              <div
+                style={{
+                  fontSize: 12,
+                  lineHeight: '17px',
+                  color: onDark.tertiary,
+                  textDecoration: 'line-through',
+                  textDecorationColor: 'rgba(236,60,50,0.5)',
+                }}
+              >
+                <span className="sr-only">{insteadOfLabel} </span>
+                {row.short}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
       <div
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4"
+        className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4"
         style={{ marginTop: 48 }}
       >
         {replaceRows.map(row => (

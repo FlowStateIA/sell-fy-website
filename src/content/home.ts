@@ -603,6 +603,9 @@ export const savings = {
   /** {plan}, {month}, {year} y {replaced} salen del cálculo del componente. */
   savingPlan: 'Con {plan}',
   savingLine: 'Te ahorras {month} al mes',
+  /** En celular el ahorro va dentro de la tarjeta de cada plan. */
+  savingShort: 'Ahorras {month}',
+  savingYearShort: '{year} al año',
   savingDetail: '{year} al año en mensualidades · dejas de pagar {replaced} al mes en herramientas',
   checkedOn: '14 de noviembre de 2026',
   rows: [

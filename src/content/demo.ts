@@ -158,8 +158,10 @@ export const includes = {
  */
 export const centralize = {
   title: 'Reemplaza y centraliza lo que ya usas',
-  subtitle:
-    'Hoy lo manejas con cinco o seis herramientas que no se hablan. SellNode es el CRM hecho por infoproductores, para infoproductores: no un CRM genérico adaptado, sino uno diseñado para tu modelo y para crecer sin sumar caos.',
+  subtitle: 'Hoy lo manejas con cinco o seis herramientas que no se hablan.',
+  /** La segunda parte no sale en celular: alargaba la sección. */
+  subtitleMore:
+    'SellNode es el CRM hecho por infoproductores, para infoproductores: no un CRM genérico adaptado, sino uno diseñado para tu modelo y para crecer sin sumar caos.',
 }
 
 /**
