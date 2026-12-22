@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react'
-import { Fragment } from 'react'
 import { Check, Minus } from 'lucide-react'
 import { motion } from 'framer-motion'
 
@@ -13,8 +12,8 @@ import { Label } from './ui'
  * Lo que se deja de pagar: lo que cuesta armar lo mismo con herramientas
  * sueltas, contra la mensualidad de cada plan.
  *
- * El total, el ahorro y la lista de fuentes del pie salen de las filas de
- * home.ts y de los planes de site.ts. Nada se escribe a mano acá, para que la
+ * El total y el ahorro salen de las filas de home.ts y de los planes de
+ * site.ts. Nada se escribe a mano acá, para que la
  * tabla no pueda decir una cifra y el plan otra.
  */
 
@@ -40,11 +39,6 @@ export function SavingsTable() {
   const quotes = [quote(PLANS.pro, false), quote(PLANS.marketing, true)]
 
   const title = savings.title.replace('{total}', usd(total))
-  const footnote = savings.footnote.replace('{date}', savings.checkedOn)
-
-  // El pie se parte en «{sources}» para poder enlazar cada proveedor a su página.
-  const [noteBefore, noteAfter] = footnote.split('{sources}')
-
   const cellBorder = `1px solid ${onDark.lineSoft}`
 
   return (
@@ -210,23 +204,6 @@ export function SavingsTable() {
         ))}
       </div>
 
-      <p style={{ fontSize: 12, lineHeight: '19px', color: onDark.faint, marginTop: 18, maxWidth: 860 }}>
-        {noteBefore}
-        {savings.rows.map((row, i) => (
-          <Fragment key={row.name}>
-            <a
-              href={row.source}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: onDark.tertiary, textDecoration: 'underline', textUnderlineOffset: 3 }}
-            >
-              {row.name}
-            </a>{' '}
-            ({row.plan}){i < savings.rows.length - 1 ? ', ' : ''}
-          </Fragment>
-        ))}
-        {noteAfter}
-      </p>
     </Chapter>
   )
 }

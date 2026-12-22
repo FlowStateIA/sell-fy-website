@@ -573,7 +573,8 @@ export const fit = {
  * ⚠️ Cada precio se consultó en la página del propio proveedor el día que dice
  * `checkedOn`. Si se actualiza una fila, se actualiza esa fecha. Es una
  * comparación pública contra terceros: no puede llevar una cifra que no esté
- * en la fuente enlazada.
+ * en la fuente de `source`. El pie con las fuentes ya NO se muestra (decisión
+ * del dueño, 2026-12-22); `source`, `plan` y `checkedOn` quedan como respaldo.
  *
  * ⚠️ Sólo van herramientas cuyo trabajo SellNode hace de verdad. No está
  * PandaDoc (firma de contratos): la app no tiene eso. El envío de agendas y
@@ -654,9 +655,6 @@ export const savings = {
       source: 'https://www.notion.com/pricing',
     },
   ],
-  /** {date} y {sources} se arman en el componente. */
-  footnote:
-    'Precios públicos en USD, consultados el {date} en la página de cada proveedor: {sources}. Pueden cambiar. De SellNode se compara la mensualidad. Las marcas son de sus dueños y se citan solo para comparar.',
 }
 
 /** Cierre. Acá sí va el lema, que es donde la guía lo quiere en piezas institucionales. */
