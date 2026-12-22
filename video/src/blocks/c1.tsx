@@ -41,16 +41,21 @@ export function ToolCard({ tag, title, logo, extra }: { tag: string; title: stri
 }
 
 const REGS = [412, 298, 241, 54, 187]
+/** El orden en que el aro visita los anuncios. */
+const HOP_ORDER = [1, 3, 0, 4, 2]
 const TILE_W = 300
 const TILE_GAP = 45
 
 /** Un anuncio, en gris: su creativo, el logo de Meta y sus registros. */
-function AdTile({ i, scale = 1, regFrom, strike = 0, money = 0, pulse = 0 }: { i: number; scale?: number; regFrom?: number; strike?: number; money?: number; pulse?: number }) {
+function AdTile({ i, scale = 1, regFrom, strike = 0, money = 0, pulse = 0, hot = 0 }: { i: number; scale?: number; regFrom?: number; strike?: number; money?: number; pulse?: number; hot?: number }) {
   const frame = useCurrentFrame()
   return (
     <div style={{ width: TILE_W, height: 340, borderRadius: 26, backgroundColor: '#1B1D1F', border: '2px solid #34383B', boxSizing: 'border-box', position: 'relative', transform: `scale(${scale})`, transformOrigin: 'top left', fontFamily: FONT }}>
-      <div style={{ height: 186, borderRadius: '24px 24px 0 0', backgroundColor: '#26292C', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ width: 64, height: 64, borderRadius: '50%', border: '3px solid #5C605F', color: '#5C605F', fontSize: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>▶</div>
+      <div style={{ height: 186, borderRadius: '24px 24px 0 0', backgroundColor: '#26292C', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0, backgroundColor: '#fff', opacity: hot * 0.2 }} />
+        <div style={{ width: 64, height: 64, borderRadius: '50%', border: `3px solid ${hot > 0.5 ? '#fff' : '#5C605F'}`, color: hot > 0.5 ? '#fff' : '#5C605F', fontSize: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${1 + hot * 0.3})` }}>▶</div>
+        {/* Cada anuncio «se está reproduciendo», a su propio ritmo */}
+        <div style={{ position: 'absolute', left: 0, bottom: 0, height: 7, width: `${(frame * (0.9 + i * 0.23) + i * 37) % 100}%`, backgroundColor: hot > 0.5 ? '#fff' : '#5C605F' }} />
       </div>
       <div style={{ padding: '14px 20px', color: '#fff' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, ...bold(38), whiteSpace: 'nowrap' }}>
@@ -121,6 +126,7 @@ export function C1({ words, dur }: BlockProps) {
   /* ── Tiempos, todos tomados de la voz ── */
   const tAd = at('anuncio')
   const tDin = at('dinero')
+  const tCash = at('cobraste')
   const tMes = at('mes') + 6
   const tNoW = at('no')
   const tStrike = endOf('registros')
@@ -144,11 +150,17 @@ export function C1({ words, dur }: BlockProps) {
   const tSure = at('verdad')
 
   /* ── Escena 1 ── */
-  const hops = frame < tAd ? Math.floor(Math.max(0, frame - 2) / 5) : Math.floor(Math.max(0, tAd - 2) / 5) + Math.floor((frame - tAd) / 3)
-  const ringIdx = hops % 5
-  const settle = spring({ frame: frame - tMes, fps, config: { damping: 7, mass: 0.6 } })
-  const ringX = frame < tMes ? ringIdx : ringIdx + (1.5 - ringIdx) * settle
-  const ringWobble = frame >= tMes ? Math.sin((frame - tMes) / 2.6) * 4 * Math.max(0, 1 - (frame - tMes) / 60) : 0
+  // El aro salta en desorden y desliza entre saltos: busca y no se decide.
+  const hopAt = (f: number) => HOP_ORDER[(f < tAd ? Math.floor(Math.max(0, f - 2) / 5) : Math.floor(Math.max(0, tAd - 2) / 5) + Math.floor((f - tAd) / 3)) % 5]
+  const ringPos = (hopAt(frame) * 2 + hopAt(frame - 1)) / 3
+  const speed = Math.abs(hopAt(frame) - hopAt(frame - 1))
+  // En «mes» el aro deja de buscar y se abre hasta abrazar los cinco: «¿cuál?».
+  const all = spring({ frame: frame - tMes, fps, config: { damping: 11, mass: 0.6 } })
+  const asking = Math.max(0, Math.min(1, all))
+  const ringLeft = interpolate(all, [0, 1], [ringPos * (TILE_W + TILE_GAP) - 11 - speed * 14, -24])
+  const ringTop = interpolate(all, [0, 1], [-37, -84])
+  const ringW = interpolate(all, [0, 1], [TILE_W + 22 + speed * 28, 5 * TILE_W + 4 * TILE_GAP + 48])
+  const ringH = interpolate(all, [0, 1], [388, 448])
   const shrink = interpolate(frame, [tNoW - 2, tNoW + 8], [0, 1], ease)
   const strike = interpolate(frame, [tStrike, tStrike + 8], [0, 1], { ...clamp, easing: Easing.out(Easing.exp) })
   const elIn = interpolate(frame, [tEl - 2, tEl + 4], [0, 1], easeOut)
@@ -205,7 +217,7 @@ export function C1({ words, dur }: BlockProps) {
     <AbsoluteFill style={{ fontFamily: FONT }}>
       {/* ── 1 · Los anuncios y la pregunta ── */}
       <Scene from={-99} to={tWho + 7} cut>
-        <Impact hits={[tMoney]} punches={[tDin]}>
+        <Impact hits={[tMoney]} punches={[tAd, tDin, tMes]}>
           <AbsoluteFill style={{ backgroundColor: C.black, color: '#fff' }}>
             <AbsoluteFill style={{ backgroundImage: DOTS_DARK, backgroundSize: '56px 56px', backgroundPosition: `${frame * 0.35}px ${frame * 0.22}px` }} />
 
@@ -235,13 +247,24 @@ export function C1({ words, dur }: BlockProps) {
               {REGS.map((_, i) => {
                 const land = spring({ frame: frame + 16 - i * 2, fps, config: { damping: 13, mass: 0.7 } })
                 const tag = spring({ frame: frame - tDin - i * 2, fps, config: { damping: 9, mass: 0.5 } })
+                const hot = frame >= 2 ? Math.max(0, 1 - Math.abs(ringPos - i)) * (1 - asking) : 0
+                // Al preguntar «¿cuál?», los cinco saltan en ola.
+                const wave = Math.max(0, 1 - Math.abs(frame - tMes - 6 - i * 3) / 7)
+                const coin = interpolate(frame, [tCash + i * 2, tCash + i * 2 + 22], [0, 1], easeOut)
                 return (
-                  <div key={i} style={{ position: 'absolute', left: i * (TILE_W + TILE_GAP), top: 0, transform: `translateY(${(1 - land) * 240}px)`, opacity: Math.min(1, land * 1.4) }}>
-                    <AdTile i={i} regFrom={tNoW + 2 + i * 2} strike={strike} money={tag} pulse={moneyPulse} />
+                  <div key={i} style={{ position: 'absolute', left: i * (TILE_W + TILE_GAP), top: 0, transform: `translateY(${(1 - land) * 240 - hot * 26 - wave * 30}px)`, opacity: Math.min(1, land * 1.4) }}>
+                    <div style={{ transform: `scale(${1 + hot * 0.05})` }}>
+                      <AdTile i={i} regFrom={tNoW + 2 + i * 2} strike={strike} money={tag} pulse={moneyPulse} hot={hot} />
+                    </div>
+                    {/* «cobraste»: la plata sale de todos y no se sabe de cuál */}
+                    {coin > 0 && coin < 1 && <div style={{ position: 'absolute', left: 60 + (i % 2) * 110, top: 90 - coin * 190, ...bold(92), color: C.red, opacity: Math.min(1, (1 - coin) * 2), transform: `rotate(${(i % 2 ? 1 : -1) * coin * 16}deg)` }}>$</div>}
                   </div>
                 )
               })}
-              <div style={{ position: 'absolute', left: ringX * (TILE_W + TILE_GAP) - 11, top: -11, width: TILE_W + 22, height: 362, borderRadius: 34, border: `7px solid ${C.red}`, boxSizing: 'border-box', boxShadow: '0 0 34px rgba(236,60,50,0.7)', transform: `rotate(${ringWobble}deg)`, opacity: frame >= 2 ? 1 : 0 }} />
+              <div style={{ position: 'absolute', left: ringLeft, top: ringTop, width: ringW, height: ringH, borderRadius: 34, border: `7px solid ${C.red}`, boxSizing: 'border-box', boxShadow: '0 0 34px rgba(236,60,50,0.7)', opacity: frame >= 2 ? 1 : 0 }} />
+              <div style={{ position: 'absolute', left: 0, width: 5 * TILE_W + 4 * TILE_GAP, top: -127, display: 'flex', justifyContent: 'center', opacity: Math.min(1, asking * 1.4) * (1 - drop) }}>
+                <div style={{ ...bold(64), color: '#fff', backgroundColor: C.red, borderRadius: 24, padding: '2px 40px', boxShadow: '0 12px 34px rgba(236,60,50,0.55)', transform: `scale(${0.4 + all * 0.6}) rotate(${Math.sin(frame / 5) * 2}deg)` }}>¿Cuál?</div>
+              </div>
             </div>
           </AbsoluteFill>
         </Impact>
@@ -272,15 +295,15 @@ export function C1({ words, dur }: BlockProps) {
                     </div>
                   ))}
                   <div style={{ position: 'absolute', left: GRID.marginX, top: 722, height: 3, backgroundColor: C.ink, width: interpolate(frame, [at('por') - 2, at('por') + 8], [0, 1680], easeOut), ...exit(4) }} />
-                  <div style={{ position: 'absolute', left: GRID.marginX, top: 766, display: 'flex', gap: 26, ...exit(5) }}>
+                  <div style={{ position: 'absolute', left: GRID.marginX, top: 766, width: 1680, display: 'flex', justifyContent: 'space-between', ...exit(5) }}>
                     {CHANNELS.map((c, i) => {
                       const t0 = at(c.word, c.nth) - 2
                       const s = interpolate(frame, [t0, t0 + 9], [0, 1], { ...clamp, easing: Easing.out(Easing.back(1.4)) })
                       const draw = interpolate(frame, [t0 + 3, t0 + 11], [0, 1], easeOut)
                       const pulse = Math.max(0, 1 - Math.abs(frame - (wave + 6 + i * 2)) / 3) * 0.06
                       return (
-                        <div key={c.text} style={{ display: 'flex', alignItems: 'center', gap: 18, border: `3px solid ${C.ink}`, borderRadius: 999, padding: '22px 40px 22px 30px', ...bold(72), whiteSpace: 'nowrap', opacity: Math.min(1, Math.max(0, s) * 1.5), transform: `translateX(${(1 - s) * -200}px) scale(${1 + pulse})` }}>
-                          <LineIcon name={c.icon} size={72} p={draw} />
+                        <div key={c.text} style={{ display: 'flex', alignItems: 'center', gap: 16, border: `3px solid ${C.ink}`, borderRadius: 999, padding: '20px 34px 20px 26px', ...bold(60), whiteSpace: 'nowrap', opacity: Math.min(1, Math.max(0, s) * 1.5), transform: `translateX(${(1 - s) * -200}px) scale(${1 + pulse})` }}>
+                          <LineIcon name={c.icon} size={60} p={draw} />
                           {c.text}
                         </div>
                       )
@@ -509,6 +532,9 @@ export function C1({ words, dur }: BlockProps) {
       {/* ── Sonido ── */}
       {[2, 7, 12].map(f => <Sfx key={f} at={f} name="click" volume={0.25} />)}
       <Sfx at={tDin + 1} name="pop" volume={0.22} />
+      <Sfx at={tCash} name="ding" volume={0.14} />
+      <Sfx at={tMes - 4} name="whoosh" volume={0.1} />
+      <Sfx at={tMes + 2} name="pop" volume={0.26} pitch={0.85} />
       <Sfx at={tStrike} name="click" volume={0.4} />
       <Sfx at={tMoney - 12} name="riser" volume={0.16} />
       {OFFERS.map((o, i) => <Sfx key={o.word} at={at(o.word) + 5} name="click" volume={0.22} pitch={1 + i * 0.06} />)}
