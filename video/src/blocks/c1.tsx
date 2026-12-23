@@ -157,9 +157,9 @@ export function C1({ words, dur }: BlockProps) {
   // En «mes» el aro deja de buscar y se abre hasta abrazar los cinco: «¿cuál?».
   const all = spring({ frame: frame - tMes, fps, config: { damping: 11, mass: 0.6 } })
   const asking = Math.max(0, Math.min(1, all))
-  const ringLeft = interpolate(all, [0, 1], [ringPos * (TILE_W + TILE_GAP) - 11 - speed * 14, -24])
+  const ringLeft = interpolate(all, [0, 1], [ringPos * (TILE_W + TILE_GAP) - 11 - speed * 14, -46])
   const ringTop = interpolate(all, [0, 1], [-37, -84])
-  const ringW = interpolate(all, [0, 1], [TILE_W + 22 + speed * 28, 5 * TILE_W + 4 * TILE_GAP + 48])
+  const ringW = interpolate(all, [0, 1], [TILE_W + 22 + speed * 28, 5 * TILE_W + 4 * TILE_GAP + 92])
   const ringH = interpolate(all, [0, 1], [388, 448])
   const shrink = interpolate(frame, [tNoW - 2, tNoW + 8], [0, 1], ease)
   const strike = interpolate(frame, [tStrike, tStrike + 8], [0, 1], { ...clamp, easing: Easing.out(Easing.exp) })
