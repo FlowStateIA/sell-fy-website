@@ -182,7 +182,7 @@ function VideoHero() {
           className="w-full"
           style={{
             marginTop: 'clamp(18px, 3vw, 30px)',
-            maxWidth: 'max(480px, min(940px, calc((100svh - 386px) * 16 / 9)))',
+            maxWidth: 'max(480px, min(940px, calc((100svh - 344px) * 16 / 9)))',
           }}
         >
           <VslVideo />

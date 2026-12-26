@@ -31,8 +31,8 @@ export const LOOM_VIDEO_ID: string = '76fc9c04adf44ed6ae5bccc892cd8169'
 /** Título accesible del video. */
 export const videoTitle = 'Mira cómo funciona SellNode'
 
-/** Rótulo de la ventana que enmarca el video. */
-export const videoLabel = 'Cómo funciona'
+/** Texto de la portada del video. */
+export const videoLabel = 'Mira cómo funciona'
 
 /**
  * El texto del botón es CTA_LABEL (home.ts) y la línea del diagnóstico es
