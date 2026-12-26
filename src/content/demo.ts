@@ -10,7 +10,7 @@
  * quedan vacíos a propósito: no publicamos prueba social inventada.
  */
 
-import { fit } from './home'
+import { fit, modulesOverview } from './home'
 
 /**
  * El VSL: un MP4 de ~3 minutos. Cuando esté listo, súbelo a `public/vsl/` y
@@ -42,7 +42,23 @@ export const hero = {
 }
 
 /** «Para quién es» es el mismo capítulo de la home; aquí solo cambia el número. */
-export const fitEyebrow = fit.eyebrow.replace(/^\d+/, '02')
+export const fitEyebrow = fit.eyebrow.replace(/^\d+/, '04')
+
+/**
+ * «Qué incluye», sin entrar a cada módulo: una tarjeta por etapa (captas, vendes,
+ * cobras y entregas) con los nombres de sus módulos. Sale de la misma lista de la
+ * home (`modulesOverview`), así que no se desactualiza. No enlaza a las páginas
+ * de área: en un embudo no se ofrecen salidas.
+ */
+export const includes = {
+  eyebrow: modulesOverview.eyebrow,
+  title: modulesOverview.title,
+  items: modulesOverview.stages.map(stage => ({
+    tag: stage.tag,
+    title: stage.title,
+    body: `${stage.note}: ${stage.modules.map(m => m.name).join(', ')}.`,
+  })),
+}
 
 /**
  * Los seis dolores del genoma de marketing («Dolores y problemas principales»),
@@ -51,7 +67,7 @@ export const fitEyebrow = fit.eyebrow.replace(/^\d+/, '02')
  * uno, primero tiene que estar en el genoma.
  */
 export const forWho = {
-  eyebrow: '01 — Tu negocio hoy',
+  eyebrow: '03 — Tu negocio hoy',
   title: '¿Es para tu negocio?',
   subtitle: 'Si te pasa algo de esto, sí.',
   cards: [

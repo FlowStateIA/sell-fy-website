@@ -2,12 +2,13 @@ import { motion } from 'framer-motion'
 
 import { Chapter, ChapterGrid, DemoCta } from '../components/ChapterKit'
 import { Fit } from '../components/Fit'
+import { OneTool } from '../components/OneTool'
 import { FinalCta } from '../components/FinalCta'
 import { IntegrationsMarquee } from '../components/IntegrationsMarquee'
 import { Button, TwoTone } from '../components/ui'
 import { VslVideo } from '../components/VslVideo'
 import { COPYRIGHT, DEMO_URL } from '../content/site'
-import { CTA_LABEL, integrationsLabel } from '../content/home'
+import { CTA_LABEL, CTA_LABEL_SHORT, integrationsLabel } from '../content/home'
 import { ctaDiagnostic } from '../content/shared'
 import {
   finalCta,
@@ -15,6 +16,7 @@ import {
   forWho,
   guarantee,
   hero,
+  includes,
   metrics,
   testimonials,
 } from '../content/demo'
@@ -28,8 +30,8 @@ import { ToneContext } from '../lib/tone'
  *
  * Mismo sistema visual que la home: marfil como tono principal, con secciones
  * en tinta de contrapunto; cada una declara su tono con `data-tone`.
- *   hero con video (marfil) → ¿es para tu negocio? (tinta) → para quién es
- *   (marfil) → [prueba social, solo si hay datos reales] → cierre (tinta).
+ *   hero con video (marfil) → una sola herramienta (tinta) → qué incluye
+ *   (marfil) → ¿es para tu negocio? (tinta) → para quién es (marfil) → [prueba social, solo si hay datos reales] → cierre (tinta).
  */
 
 /** Barra con el logo y el único botón. Sin enlace a la home: un embudo no ofrece salidas. */
@@ -50,7 +52,11 @@ function DemoHeader() {
         {/* En móvil, el símbolo solo: la firma completa no deja sitio al botón. */}
         <img src="/brand/sellnode-simbolo.svg" alt="SellNode" className="sm:hidden" style={{ height: 28 }} />
         <img src="/brand/sellnode-logo.svg" alt="SellNode" className="hidden sm:block" style={{ height: 27 }} />
-        <Button href={DEMO_URL}>{CTA_LABEL}</Button>
+        {/* En celular el texto largo se partía en dos y tapaba el logo. */}
+        <Button href={DEMO_URL}>
+          <span className="sm:hidden whitespace-nowrap">{CTA_LABEL_SHORT}</span>
+          <span className="hidden sm:inline whitespace-nowrap">{CTA_LABEL}</span>
+        </Button>
       </div>
     </header>
   )
@@ -233,6 +239,12 @@ export function Demo() {
       <div style={{ padding: 'clamp(28px, 4vw, 44px) 0 clamp(36px, 5vw, 56px)', backgroundColor: lightShade[0] }}>
         <IntegrationsMarquee label={integrationsLabel} />
       </div>
+
+      <OneTool />
+
+      <Chapter tone="light" eyebrow={includes.eyebrow} title={includes.title}>
+        <ChapterGrid items={includes.items} cols={3} />
+      </Chapter>
 
       <Chapter eyebrow={forWho.eyebrow} title={forWho.title} body={forWho.subtitle} shadeIndex={1}>
         <ChapterGrid items={forWho.cards} cols={3} />
