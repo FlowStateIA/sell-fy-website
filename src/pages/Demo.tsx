@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 
 import { Chapter, ChapterGrid, DemoCta } from '../components/ChapterKit'
@@ -34,12 +35,42 @@ import { ToneContext } from '../lib/tone'
  *   (marfil) → ¿es para tu negocio? (tinta) → para quién es (marfil) → [prueba social, solo si hay datos reales] → cierre (tinta).
  */
 
-/** Barra con el logo y el único botón. Sin enlace a la home: un embudo no ofrece salidas. */
+/** El botón que va bajo el video: la barra de celular espera a que este pase. */
+const HERO_CTA_ID = 'cta-video'
+
+/** Verdadero cuando el botón de abajo del video ya quedó por encima de la barra. */
+function usePassedHeroCta() {
+  const [passed, setPassed] = useState(false)
+  useEffect(() => {
+    const check = () => {
+      const cta = document.getElementById(HERO_CTA_ID)
+      if (cta) setPassed(cta.getBoundingClientRect().bottom < 90)
+    }
+    check()
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    return () => {
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+  }, [])
+  return passed
+}
+
+/**
+ * Barra con el logo y un botón. Sin enlace a la home: un embudo no ofrece salidas.
+ *
+ * En celular el botón no sale en el primer pantallazo, porque ya está el de
+ * abajo del video y eran dos iguales: aparece cuando ese se deja atrás. En
+ * computador se queda siempre, porque en un portátil el de abajo del video no
+ * alcanza a verse sin desplazar.
+ */
 function DemoHeader() {
+  const passed = usePassedHeroCta()
   return (
     <header className="fixed top-0 inset-x-0 z-50 px-3 sm:px-5" data-tone="light" style={{ paddingTop: 14 }}>
       <div
-        className="liquid mx-auto flex items-center justify-between"
+        className={`liquid mx-auto flex items-center justify-between ${passed ? '' : 'max-sm:justify-center'}`}
         style={{
           maxWidth: space.maxWidth + 24,
           height: 62,
@@ -49,14 +80,20 @@ function DemoHeader() {
             'radial-gradient(120% 110% at 8% 0%, rgba(255,255,255,0.95), rgba(255,255,255,0) 50%), linear-gradient(135deg, rgba(255,255,255,0.8), rgba(255,255,255,0.66))',
         }}
       >
-        {/* En móvil, el símbolo solo: la firma completa no deja sitio al botón. */}
-        <img src="/brand/sellnode-simbolo.svg" alt="SellNode" className="sm:hidden" style={{ height: 28 }} />
-        <img src="/brand/sellnode-logo.svg" alt="SellNode" className="hidden sm:block" style={{ height: 27 }} />
+        {/* En celular: la firma centrada mientras no hay botón, y el símbolo solo cuando aparece. */}
+        <img src="/brand/sellnode-simbolo.svg" alt="SellNode" className={passed ? 'sm:hidden' : 'hidden'} style={{ height: 28 }} />
+        <img src="/brand/sellnode-logo.svg" alt="SellNode" className={passed ? 'hidden sm:block' : 'block'} style={{ height: 27 }} />
         {/* En celular el texto largo se partía en dos y tapaba el logo. */}
-        <Button href={DEMO_URL}>
-          <span className="sm:hidden whitespace-nowrap">{CTA_LABEL_SHORT}</span>
-          <span className="hidden sm:inline whitespace-nowrap">{CTA_LABEL}</span>
-        </Button>
+        <div
+          className={`transition-[opacity,visibility] duration-300 ${
+            passed ? '' : 'max-sm:absolute max-sm:right-[11px] max-sm:invisible max-sm:opacity-0'
+          }`}
+        >
+          <Button href={DEMO_URL}>
+            <span className="sm:hidden whitespace-nowrap">{CTA_LABEL_SHORT}</span>
+            <span className="hidden sm:inline whitespace-nowrap">{CTA_LABEL}</span>
+          </Button>
+        </div>
       </div>
     </header>
   )
@@ -149,7 +186,7 @@ function VideoHero() {
           }}
         >
           <VslVideo />
-          <div style={{ marginTop: 'clamp(22px, 3.4vw, 32px)' }}>
+          <div id={HERO_CTA_ID} style={{ marginTop: 'clamp(22px, 3.4vw, 32px)' }}>
             <DemoCta size="lg" center sub={ctaDiagnostic} />
           </div>
         </motion.div>
