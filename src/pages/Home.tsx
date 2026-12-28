@@ -26,7 +26,7 @@ import { lightShade, onDark, shade, tok } from '../lib/theme'
  * (decisión del dueño, 2026-12-18).
  *
  * La home no menciona precios (decisión del dueño, 2026-12-17): el precio se
- * habla en la llamada. La landing /demo sí lo muestra.
+ * habla en la llamada. /demo tampoco lo muestra (decisión del dueño, 2026-12-18).
  *
  * Un solo CTA en toda la página: agendar la llamada de diagnóstico.
  */
