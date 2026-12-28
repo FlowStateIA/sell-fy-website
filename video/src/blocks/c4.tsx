@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion'
 
+import { AdArt } from '../adart'
 import { AppShot, Count, Impact, MaskUp, Reveal, Say, Scene, Sfx, clamp, indexOf, range, useAt, type BlockProps } from '../kit'
 import { LineIcon, LogoTile, MetaLogo } from '../logos'
 import { C, FONT, GRID, INK, PAPER, TYPE } from '../theme'
@@ -51,8 +52,8 @@ function Check({ size, p, color = '#fff', width = 4 }: { size: number; p: number
 function AdTile({ i, on, ok }: { i: number; on: boolean; ok: number }) {
   return (
     <div style={{ width: TW, height: TH, borderRadius: 28, backgroundColor: '#1B1D1F', border: `2px solid ${ok > 0.5 ? C.sage : '#34383B'}`, boxSizing: 'border-box', position: 'relative', transform: `scale(${on ? 1.04 : 1})`, fontFamily: FONT }}>
-      <div style={{ height: 262, borderRadius: '26px 26px 0 0', backgroundColor: '#26292C', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ width: 76, height: 76, borderRadius: '50%', border: '3px solid #5C605F', color: '#5C605F', fontSize: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>▶</div>
+      <div style={{ height: 262, borderRadius: '26px 26px 0 0', backgroundColor: '#26292C', overflow: 'hidden' }}>
+        <AdArt v={i} />
       </div>
       <div style={{ padding: '18px 20px', color: '#fff' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, ...bold(TYPE.micro), whiteSpace: 'nowrap' }}>
@@ -129,8 +130,8 @@ function AdCard({ name, piece, regs, cpl, paid, roas, good, land, cplMark, money
     <div style={{ width: 810, position: 'relative', opacity: Math.min(1, land * 1.5), transform: `translateY(${(1 - land) * 220 - win * 16}px) scale(${1 + win * 0.03 - lose * 0.04})`, filter: lose > 0.01 ? `grayscale(${lose})` : undefined, fontFamily: FONT, color: C.ink }}>
       <div style={{ position: 'relative', backgroundColor: '#fff', borderRadius: 32, padding: 36, boxSizing: 'border-box', boxShadow: `${CARD_SHADOW}${win > 0.01 ? `, 0 0 0 ${win * 7}px ${C.sage}` : ''}` }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
-          <div style={{ width: 116, height: 116, borderRadius: 24, backgroundColor: '#E6E3DC', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-            <div style={{ width: 58, height: 58, borderRadius: '50%', border: `3px solid ${INK.soft}`, color: INK.soft, fontSize: 22, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>▶</div>
+          <div style={{ width: 116, height: 116, borderRadius: 24, overflow: 'hidden', flex: 'none' }}>
+            <AdArt v={good ? 0 : 2} tone="light" text={false} />
           </div>
           <div>
             <div style={{ ...bold(52), whiteSpace: 'nowrap', lineHeight: 1.12 }}>{name}</div>

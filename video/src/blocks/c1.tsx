@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion'
 
+import { AdArt } from '../adart'
 import { Count, Impact, MaskUp, Reveal, Say, Scene, Sfx, clamp, indexOf, range, useAt, type BlockProps, type Word } from '../kit'
 import { CrmGlyph, LineIcon, LogoTile, MetaLogo, ThoughtGlyph, WhatsAppLogo } from '../logos'
 import { C, FONT, GRID, INK, PAPER, TYPE } from '../theme'
@@ -52,8 +53,8 @@ function AdTile({ i, scale = 1, regFrom, strike = 0, money = 0, pulse = 0, hot =
   return (
     <div style={{ width: TILE_W, height: 340, borderRadius: 26, backgroundColor: '#1B1D1F', border: '2px solid #34383B', boxSizing: 'border-box', position: 'relative', transform: `scale(${scale})`, transformOrigin: 'top left', fontFamily: FONT }}>
       <div style={{ height: 186, borderRadius: '24px 24px 0 0', backgroundColor: '#26292C', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0 }}><AdArt v={i} /></div>
         <div style={{ position: 'absolute', inset: 0, backgroundColor: '#fff', opacity: hot * 0.2 }} />
-        <div style={{ width: 64, height: 64, borderRadius: '50%', border: `3px solid ${hot > 0.5 ? '#fff' : '#5C605F'}`, color: hot > 0.5 ? '#fff' : '#5C605F', fontSize: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${1 + hot * 0.3})` }}>▶</div>
         {/* Cada anuncio «se está reproduciendo», a su propio ritmo */}
         <div style={{ position: 'absolute', left: 0, bottom: 0, height: 7, width: `${(frame * (0.9 + i * 0.23) + i * 37) % 100}%`, backgroundColor: hot > 0.5 ? '#fff' : '#5C605F' }} />
       </div>

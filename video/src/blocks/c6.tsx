@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion'
 
+import { AdArt } from '../adart'
 import { AppShot, Impact, MaskUp, Reveal, Say, Scene, Sfx, clamp, indexOf, type BlockProps, type Mark, type Word } from '../kit'
 import { GoogleMeetLogo, LineIcon, LogoTile, MetaLogo, SomeoneLogo, WhatsAppLogo } from '../logos'
 import { C, FONT, GRID, INK, PAPER, TYPE } from '../theme'
@@ -534,8 +535,8 @@ export function C6({ words, dur }: BlockProps) {
 
             {/* El anuncio, en gris, con el logo de Meta: al volver el hilo, se enciende */}
             <div style={{ position: 'absolute', left: AD.x, top: AD.y, width: AD.w, height: AD.h, borderRadius: 30, backgroundColor: '#1B1D1F', border: `${home > 0 ? 6 : 3}px solid ${home > 0 ? C.sage : '#34383B'}`, boxSizing: 'border-box', overflow: 'hidden', opacity: Math.min(1, adIn * 1.5), transform: `translateY(${(1 - adIn) * 120}px) scale(${1 + Math.max(0, 1 - Math.abs(frame - tAnuncio - 2) / 5) * 0.08 + Math.sin(home * Math.PI) * 0.1})` }}>
-              <div style={{ height: 214, backgroundColor: home > 0 ? '#3A3D3F' : '#26292C', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ width: 80, height: 80, borderRadius: '50%', border: `4px solid ${home > 0 ? '#fff' : '#5C605F'}`, color: home > 0 ? '#fff' : '#5C605F', fontSize: 30, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>▶</div>
+              <div style={{ height: 214, overflow: 'hidden', filter: home > 0 ? 'brightness(1.25)' : undefined }}>
+                <AdArt v={0} />
               </div>
               <div style={{ height: 104, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, ...bold(50), whiteSpace: 'nowrap' }}>
                 <MetaLogo size={50} /> Anuncio

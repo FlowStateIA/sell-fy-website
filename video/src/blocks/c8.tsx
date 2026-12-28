@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 
+import { AdArt } from '../adart'
 import { AppShot, Count, Cursor, Impact, MaskUp, Reveal, Say, Scene, Sfx, clamp, range, useAt, type BlockProps } from '../kit'
 import { LineIcon, MetaLogo } from '../logos'
 import { C, FONT, GRID, INK, PAPER, TYPE } from '../theme'
@@ -160,11 +161,11 @@ function Tag({ children, style }: { children: ReactNode; style?: CSSProperties }
 const tagLabel: CSSProperties = { ...bold(TYPE.micro, '0.08em'), textTransform: 'uppercase', color: PAPER.soft, whiteSpace: 'nowrap' }
 
 /** Un anuncio, en gris, con el logo de Meta. */
-function AdChip({ lit }: { lit: number }) {
+function AdChip({ lit, v }: { lit: number; v: number }) {
   return (
     <div style={{ width: 270, height: 180, borderRadius: 26, backgroundColor: '#1F2224', border: `3px solid ${lit > 0.5 ? PAPER.mid : '#5C605F'}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 22, padding: 22, opacity: 0.88 + lit * 0.12, filter: `grayscale(${1 - lit})` }}>
-      <div style={{ width: 118, height: 130, borderRadius: 16, backgroundColor: '#2E3235', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-        <div style={{ width: 52, height: 52, borderRadius: '50%', border: '3px solid #8A8D8C', color: '#8A8D8C', fontSize: 20, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>▶</div>
+      <div style={{ width: 118, height: 130, borderRadius: 16, overflow: 'hidden', flex: 'none' }}>
+        <AdArt v={v} text={false} />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <MetaLogo size={54} />
@@ -688,7 +689,7 @@ export function C8({ words, dur }: BlockProps) {
               const pulse = Math.max(0, 1 - Math.abs(frame - (tTus + i * 2)) / 4) * 0.08
               return (
                 <div key={i} style={{ position: 'absolute', left: GRID.marginX, top: 370 + i * 205, opacity: Math.min(1, p * 1.5), transform: `translateX(${(1 - p) * -260}px) scale(${1 + pulse})` }}>
-                  <AdChip lit={lit} />
+                  <AdChip lit={lit} v={i} />
                 </div>
               )
             })}

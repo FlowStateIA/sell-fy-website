@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { AbsoluteFill, Easing, Img, interpolate, interpolateColors, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 
+import { AdArt } from '../adart'
 import { Impact, Reveal, Say, Sfx, clamp, indexOf, useAt, type BlockProps, type Word } from '../kit'
 import { GoogleMeetLogo, LineIcon, MetaLogo, StripeLogo, WhatsAppLogo } from '../logos'
 import { C, FONT, GRID, INK, NODES, PAPER, TYPE } from '../theme'
@@ -157,11 +158,11 @@ function Pill({ icon, shine, children }: { icon: ReactNode; shine: number; child
 }
 
 /** Un anuncio, en gris sobre blanco: su creativo y el logo de Meta. */
-function AdInner() {
+function AdInner({ v }: { v: number }) {
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 26, padding: '0 30px 0 20px' }}>
-      <div style={{ width: 150, height: 90, borderRadius: 18, backgroundColor: '#E7E4DC', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-        <div style={{ width: 56, height: 56, borderRadius: '50%', border: `4px solid ${INK.soft}`, color: INK.soft, fontSize: 22, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>▶</div>
+      <div style={{ width: 150, height: 90, borderRadius: 18, overflow: 'hidden', flex: 'none' }}>
+        <AdArt v={v} tone="light" text={false} />
       </div>
       <MetaLogo size={64} />
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -587,7 +588,7 @@ export function C14({ words, dur }: BlockProps) {
                     return (
                       <div key={k}>
                         <div style={{ position: 'absolute', left, top, width, height, borderRadius: lerp(32, 16, mA), backgroundColor: color, overflow: 'hidden', boxShadow: isTile && mA < 0.5 ? CARD_SHADOW : 'none', opacity: Math.min(1, land3 * 1.6), transform: `scale(${0.6 + Math.min(1.1, land3) * 0.4})` }}>
-                          {isTile && mA < 0.5 && <div style={{ position: 'absolute', inset: 0, width: TILE.w, opacity: 1 - mA * 2 }}><AdInner /></div>}
+                          {isTile && mA < 0.5 && <div style={{ position: 'absolute', inset: 0, width: TILE.w, opacity: 1 - mA * 2 }}><AdInner v={k} /></div>}
                         </div>
                         {frame >= tDatos + k * 2 && <div style={{ position: 'absolute', left: left + width / 2 - 20, top: top - 20, width: 40, height: 40, borderRadius: '50%', boxSizing: 'border-box', backgroundColor: '#fff', border: `9px solid ${interpolateColors(sg, [0, 1], [C.ink, C.sage])}`, transform: `scale(${Math.min(1.2, dot)})` }} />}
                       </div>
