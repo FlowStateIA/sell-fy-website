@@ -10,11 +10,20 @@
  */
 export type SfxDef = { file: string; lead: number; gain: number; frames: number }
 
+/**
+ * Nivel general de los efectos. Remotion mezcla la voz (mono) 3 dB más baja de
+ * lo que mide su archivo; los efectos y la música (src/music.ts) bajan lo mismo
+ * para conservar el balance. La mezcla sale con margen y el máster final la
+ * sube a -14 LUFS (ver README).
+ */
+export const SFX_MASTER = 0.71
+
 export const SFX = {
   // Golpes
   boom: { file: 'boom', lead: 0, gain: 1, frames: 80 },
   golpe: { file: 'golpe', lead: 0, gain: 1, frames: 10 },
-  subcaida: { file: 'subcaida', lead: 0, gain: 1, frames: 46 },
+  // La caída es un grave sostenido casi a tope (RMS -2 dBFS): a ganancia 1 tapa la voz y satura la mezcla.
+  subcaida: { file: 'subcaida', lead: 0, gain: 0.25, frames: 46 },
   // Barridos: el pico cae en `at`
   'barrido-l': { file: 'barrido-l', lead: 12, gain: 1, frames: 38 },
   'barrido-m': { file: 'barrido-m', lead: 10, gain: 1, frames: 20 },
@@ -31,7 +40,8 @@ export const SFX = {
   notif: { file: 'notif', lead: 0, gain: 1, frames: 20 },
   dinero: { file: 'dinero', lead: 0, gain: 1, frames: 22 },
   brillo: { file: 'brillo', lead: 0, gain: 1, frames: 49 },
-  error: { file: 'error', lead: 0, gain: 1, frames: 15 },
+  // El zumbido de error es denso (RMS -7 dBFS): se baja para que no pase por encima de la voz.
+  error: { file: 'error', lead: 0, gain: 0.6, frames: 15 },
   campana: { file: 'campana', lead: 0, gain: 1, frames: 21 },
   // Los nombres de siempre
   click: { file: 'clic', lead: 0, gain: 0.8, frames: 9 },

@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { AbsoluteFill, Audio, Easing, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 
-import { SFX, type SfxDef, type SfxName } from './sfx'
+import { SFX, type SfxDef, type SfxName, SFX_MASTER } from './sfx'
 import { C, FONT, H, INK, MONO, PAPER, W } from './theme'
 
 export type { SfxName }
@@ -331,7 +331,7 @@ export function Sfx({ at, name, volume = 0.3, pitch }: { at: number; name: SfxNa
   if (frames <= 0) return null
   return (
     <Sequence from={Math.max(0, start)} durationInFrames={frames} layout="none">
-      <Audio src={staticFile(`audio/sfx-${def.file}.mp3`)} volume={volume * def.gain} toneFrequency={pitch} startFrom={skip} />
+      <Audio src={staticFile(`audio/sfx-${def.file}.mp3`)} volume={volume * def.gain * SFX_MASTER} toneFrequency={pitch} startFrom={skip} />
     </Sequence>
   )
 }

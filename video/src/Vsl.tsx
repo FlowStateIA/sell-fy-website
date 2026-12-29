@@ -113,7 +113,8 @@ function Hits({ span }: { span: Span }) {
   )
 }
 
-export type VslProps = { from: number; to: number; subs: boolean; music: boolean }
+/** `voice: false` calla la narración (los bloques siguen igual): sirve para medir música y efectos solos. */
+export type VslProps = { from: number; to: number; subs: boolean; music: boolean; voice?: boolean }
 
 /** Segundo del video en que empieza un tramo que arranca en el bloque `from`. */
 const spanOffset = (from: number) => timeline.blocks[from - 1].start - PRE
@@ -133,7 +134,7 @@ export function spanFrames(from: number, to: number) {
   return end + (to === timeline.blocks.length ? 0 : hold)
 }
 
-export function Vsl({ from, to, subs, music }: VslProps) {
+export function Vsl({ from, to, subs, music, voice }: VslProps) {
   useVslFonts()
   const { fps } = useVideoConfig()
   const offset = spanOffset(from)
@@ -158,7 +159,7 @@ export function Vsl({ from, to, subs, music }: VslProps) {
               <Envelope enter={enter} exit={exit} exitAt={exitAt} toneOut={ENDS[b.n]} toneIn={STARTS[b.n]}>
                 <Block words={words} dur={dur} />
               </Envelope>
-              {b.audio && (
+              {b.audio && voice !== false && (
                 <Sequence from={pre} layout="none">
                   <Audio src={staticFile(b.audio)} />
                 </Sequence>

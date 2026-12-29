@@ -67,7 +67,7 @@
  *   ]
  *   export const HITS: Hit[] = [
  *     { name: 'subida-larga', at: { block: 2, word: 'SellNode' }, volume: 0.4 },   // empieza 4 s antes y calla en «SellNode»
- *     { name: 'boom', at: { block: 2, word: 'SellNode' }, volume: 0.8 },
+ *     { name: 'boom', at: { block: 2, word: 'SellNode' }, volume: 0.65 },
  *     { name: 'subcaida', at: { block: 2, word: 'SellNode' }, volume: 0.7 },
  *     { name: 'subida-larga', at: { block: 14 }, volume: 0.4 },                    // hacia el corte del bloque 14
  *     { name: 'boom', at: { block: 14 }, volume: 0.8 },
@@ -99,8 +99,10 @@ export type Cue = {
 export type Hit = { name: SfxName; at: Anchor; volume?: number; pitch?: number }
 
 /** Nivel de la música bajo la voz y sola. Pensados para música a -14 LUFS y voz a -16 LUFS. */
-export const UNDER_VOICE = 0.16
-export const ALONE = 0.4
+// Bajo la voz la música queda unos 14 dB por debajo; sola, unos 6 dB. Van 3 dB más bajos que su valor
+// «de diseño» (0,16 y 0,4) por lo mismo que SFX_MASTER en src/sfx.ts.
+export const UNDER_VOICE = 0.113
+export const ALONE = 0.283
 /** La rampa es asimétrica: empieza a subir RISE_BEFORE s antes de que termine la voz y tarda RISE s; baja en FALL s y termina justo cuando entra la voz siguiente. */
 export const RISE_BEFORE = 0.15
 export const RISE = 0.4
@@ -133,9 +135,9 @@ export const CUES: Cue[] = [
 /** Golpes mayores de costura: la subida que desemboca en «SellNode» y el golpe que abre el cierre. */
 export const HITS: Hit[] = [
   { name: 'subida-larga', at: { block: 2, word: 'SellNode' }, volume: 0.42 },
-  { name: 'boom', at: { block: 2, word: 'SellNode' }, volume: 0.8 },
+  { name: 'boom', at: { block: 2, word: 'SellNode' }, volume: 0.65 },
   { name: 'subcaida', at: { block: 2, word: 'SellNode' }, volume: 0.6 },
-  { name: 'boom', at: { block: 14 }, volume: 0.7 },
+  { name: 'boom', at: { block: 14 }, volume: 0.5 },
 ]
 
 /* ─────────────── Cuentas ─────────────── */
