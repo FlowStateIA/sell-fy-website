@@ -34,6 +34,12 @@ export const videoTitle = 'Mira cómo funciona SellNode'
 /** Texto de la portada del video. */
 export const videoLabel = 'Mira cómo funciona'
 
+/** Rótulo corto de la portada, a la derecha. */
+export const videoKicker = 'Recorrido en video'
+
+/** Imagen de fondo de la portada: el tablero de la cuenta de muestra, con datos inventados. */
+export const VIDEO_COVER = '/capturas/hero-tablero.webp'
+
 /**
  * El texto del botón es CTA_LABEL (home.ts) y la línea del diagnóstico es
  * ctaDiagnostic (shared.ts): todos los CTA son el mismo DemoCta.
