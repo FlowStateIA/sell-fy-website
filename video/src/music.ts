@@ -109,14 +109,34 @@ export const FALL = 0.3
 export const FINAL_FADE = 45
 
 /**
- * Por ahora, la música del borrador 6: una sola pista en bucle de principio a
- * fin. `gain` compensa que este archivo está a -11,6 LUFS (los niveles de
- * arriba son para -14).
+ * La banda sonora del borrador 7: seis piezas hechas a la medida del relato
+ * (en public/audio, normalizadas a -14 LUFS y con los graves recortados para
+ * que se oigan en celular).
+ *   m-dolor   tensión del gancho; su final en seco cae con la última palabra del bloque 1
+ *   m-viaje   entra de golpe en la palabra «SellNode» y acompaña todo el recorrido (bloques 2 a 11)
+ *   m-equipo  respiro cálido de la implementación (bloque 12)
+ *   m-subida  redoble de las marcas (bloque 13); calla justo en el corte del bloque 14
+ *   m-cierre  el himno del cierre (bloque 14)
+ *   m-remate  un acorde final sobre el logotipo y el eslogan, que resuena hasta el último cuadro
  */
-export const CUES: Cue[] = [{ file: 'audio/musica-b.mp3', in: 'start', out: 'end', loop: { seconds: 60, overlap: 2 }, gain: 0.76 }]
+export const CUES: Cue[] = [
+  // El archivo termina en seco en el segundo 33,09: se empieza 3,69 s adentro para que ese final caiga con «…eres tú.»
+  { file: 'audio/m-dolor.mp3', in: 'start', startAt: 3.69, out: { block: 1, at: 'voiceEnd', offset: 4 }, fadeIn: 10, fadeOut: 2 },
+  { file: 'audio/m-viaje.mp3', in: { block: 2, word: 'SellNode' }, out: { block: 12, offset: 10 }, fadeOut: 24 },
+  { file: 'audio/m-equipo.mp3', in: { block: 12, offset: -8 }, out: { block: 13, offset: 12 }, fadeIn: 18, fadeOut: 16 },
+  // 216 cuadros entre el corte del bloque 13 y el del 14; el redoble calla en el segundo 7,96 del archivo.
+  { file: 'audio/m-subida.mp3', in: { block: 13 }, startAt: 0.76, out: { block: 14 }, fadeIn: 12 },
+  { file: 'audio/m-cierre.mp3', in: { block: 14 }, out: { block: 14, word: 'SellNode', nth: 2, offset: 14 }, fadeOut: 16 },
+  { file: 'audio/m-remate.mp3', in: { block: 14, word: 'SellNode', nth: 2, offset: -5 }, out: 'end', fadeOut: 0, duck: false, gain: 1.2 },
+]
 
-/** Golpes mayores de costura. Vacío hasta que estén las pistas nuevas; el formato está en el ejemplo de arriba. */
-export const HITS: Hit[] = []
+/** Golpes mayores de costura: la subida que desemboca en «SellNode» y el golpe que abre el cierre. */
+export const HITS: Hit[] = [
+  { name: 'subida-larga', at: { block: 2, word: 'SellNode' }, volume: 0.42 },
+  { name: 'boom', at: { block: 2, word: 'SellNode' }, volume: 0.8 },
+  { name: 'subcaida', at: { block: 2, word: 'SellNode' }, volume: 0.6 },
+  { name: 'boom', at: { block: 14 }, volume: 0.7 },
+]
 
 /* ─────────────── Cuentas ─────────────── */
 
