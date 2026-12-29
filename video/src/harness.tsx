@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { AbsoluteFill, Audio, Composition, Sequence, registerRoot, staticFile } from 'remotion'
 
+import { Finish } from './finish'
 import { useVslFonts } from './fonts'
 import type { BlockProps } from './kit'
 import { C, FONT, H, W } from './theme'
@@ -19,6 +20,12 @@ import timeline from './timeline.json'
  *
  * Igual que en el video completo, el bloque recibe los 0,8 s previos a la voz
  * (24 cuadros): sus palabras llegan corridas ese tiempo y `dur` los incluye.
+ * Lleva el mismo acabado (grano y viñeta, src/finish.tsx) que el video.
+ *
+ * Aquí no hay costuras. En el video, los primeros 12 cuadros del bloque y los
+ * últimos 16 (de dur + 2 a dur + 18) se ven en movimiento, con el bloque vecino
+ * debajo o encima (src/seams.tsx). Para ver un bloque con sus costuras:
+ *   SEAM=5 node capture/stills.mjs Vsl out/s5 -4 0 4 8 12 16 22
  */
 const PRE = 0.8
 const TAIL = 0.6
@@ -38,6 +45,7 @@ export function registerBlock(n: number, Block: (p: BlockProps) => ReactNode) {
     <Fonts>
       <AbsoluteFill style={{ backgroundColor: C.black, fontFamily: FONT }}>
         <Block words={words} dur={dur} />
+        <Finish />
         {b.audio && (
           <Sequence from={pre} layout="none">
             <Audio src={staticFile(b.audio)} />

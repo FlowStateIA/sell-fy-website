@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 
 import { C1 } from './blocks/c1'
 import { C2 } from './blocks/c2'
@@ -15,8 +15,12 @@ import { C11 } from './blocks/c11'
 import { C12 } from './blocks/c12'
 import { C13 } from './blocks/c13'
 import { C14 } from './blocks/c14'
+import { Finish } from './finish'
 import { useVslFonts } from './fonts'
-import type { BlockProps, Word } from './kit'
+import { Sfx, type BlockProps, type Word } from './kit'
+import { HITS, anchorFrame, cueSegments, type Span } from './music'
+import { ENDS, Envelope, OVERLAY_FRAMES, OVERLAY_LEAD, SEAMS, SOUND_FRAMES, SOUND_LEAD, STARTS, SeamOverlay, SeamSound, hasOverlay } from './seams'
+import { SFX } from './sfx'
 import { C, FONT } from './theme'
 import timeline from './timeline.json'
 
@@ -26,6 +30,15 @@ import timeline from './timeline.json'
  * (`from`/`to`), para corregirlo por pedazos. La barra de subtítulos (`subs`)
  * va apagada: el texto en pantalla ya es parte de cada escena y no debe haber
  * dos textos a la vez.
+ *
+ * Capas, de abajo arriba:
+ *  1. Los bloques, cada uno en su envoltura de costura (src/seams.tsx): entre
+ *     un bloque y el siguiente no hay corte seco, hay un cruce.
+ *  2. Lo que cruza cada corte (el punto viajero o una ficha) y su sonido.
+ *  3. El acabado: grano y viñeta (src/finish.tsx).
+ *  4. Los subtítulos, si se piden.
+ *  5. La música y los golpes mayores, gobernados por src/music.ts.
+ * Un tramo de un solo bloque (las composiciones C<N>) no lleva costura.
  */
 
 const BLOCKS: ((p: BlockProps) => ReactNode)[] = [C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14]
@@ -68,85 +81,115 @@ function Subtitles({ offset }: { offset: number }) {
   )
 }
 
-/** La pista de fondo: se repite con un cruce suave. Opciones en public/audio: musica-a (sobria), musica-b (enérgica), musica-c (cinemática). */
-const MUSIC_FILE = 'audio/musica-b.mp3'
-const MUSIC_SECONDS = 60
-const MUSIC_OVERLAP = 2
-const MUSIC_UNDER_VOICE = 0.06
-const MUSIC_ALONE = 0.11
-
-/** La música baja cuando hay voz y sube en los silencios entre bloques. */
-function musicLevel(t: number) {
-  let gap = Infinity // segundos hasta la voz más cercana (0 si hay voz)
-  for (const b of timeline.blocks) {
-    const end = b.start + b.words[b.words.length - 1].end
-    if (t >= b.start && t <= end) return MUSIC_UNDER_VOICE
-    gap = Math.min(gap, Math.abs(t - b.start), Math.abs(t - end))
-  }
-  return interpolate(gap, [0, 0.5], [MUSIC_UNDER_VOICE, MUSIC_ALONE], { extrapolateRight: 'clamp' })
-}
-
-function Music({ offset, total }: { offset: number; total: number }) {
-  const { fps } = useVideoConfig()
-  const step = (MUSIC_SECONDS - MUSIC_OVERLAP) * fps
-  const loops = Math.ceil(total / step)
-  const fade = MUSIC_OVERLAP * fps
+/** La música: los trozos de pista que declara src/music.ts, cada uno con su curva de volumen (nivel bajo la voz, fundidos y cruces). */
+function Music({ span }: { span: Span }) {
   return (
     <>
-      {Array.from({ length: loops }, (_, k) => (
-        <Sequence key={k} from={k * step} durationInFrames={MUSIC_SECONDS * fps}>
-          <Audio
-            src={staticFile(MUSIC_FILE)}
-            volume={f => {
-              const global = k * step + f
-              const edges = Math.min(1, f / fade, (MUSIC_SECONDS * fps - f) / fade)
-              const tail = Math.min(1, Math.max(0, (total - global) / (1.5 * fps)))
-              return musicLevel(global / fps + offset) * Math.max(0, edges) * tail
-            }}
-          />
+      {cueSegments(span).map(seg => (
+        <Sequence key={seg.key} from={seg.from} durationInFrames={seg.frames} layout="none">
+          <Audio src={staticFile(seg.cue.file)} trimBefore={seg.trim} volume={seg.volume} />
         </Sequence>
       ))}
     </>
   )
 }
 
+/** Los golpes mayores de costura (HITS de src/music.ts): efectos largos que cruzan un corte y por eso no pueden vivir en un bloque. */
+function Hits({ span }: { span: Span }) {
+  return (
+    <>
+      {HITS.map((h, i) => {
+        const def = SFX[h.name]
+        // `at` es el momento fuerte; el efecto empieza `lead` cuadros antes y eso lo resuelve `Sfx`.
+        const at = anchorFrame(h.at, span)
+        if (at - def.lead >= span.total || at - def.lead + def.frames <= 0) return null
+        return (
+          <Sequence key={i} from={at - def.lead} layout="none">
+            <Sfx at={def.lead} name={h.name} volume={h.volume ?? 0.5} pitch={h.pitch} />
+          </Sequence>
+        )
+      })}
+    </>
+  )
+}
+
 export type VslProps = { from: number; to: number; subs: boolean; music: boolean }
 
-/** Duración en cuadros del tramo de bloques `from` a `to` (contados desde 1). */
+/** Segundo del video en que empieza un tramo que arranca en el bloque `from`. */
+const spanOffset = (from: number) => timeline.blocks[from - 1].start - PRE
+/** Cuadro del tramo en que empieza la voz del bloque `n`; su montaje es `pre` cuadros antes. */
+const voiceFrame = (n: number, from: number) => Math.round((timeline.blocks[n - 1].start - spanOffset(from)) * timeline.fps)
+const pre = Math.round(PRE * timeline.fps)
+const hold = Math.round(HOLD * timeline.fps)
+
+/**
+ * Duración en cuadros del tramo de bloques `from` a `to` (contados desde 1).
+ * Un tramo intermedio deja al último bloque sus cuadros de cola (HOLD); el
+ * video entero termina en el último cuadro del último bloque, sin negro después.
+ */
 export function spanFrames(from: number, to: number) {
-  const first = timeline.blocks[from - 1]
   const last = timeline.blocks[to - 1]
-  const tail = to === timeline.blocks.length ? timeline.total - (last.start + last.duration) : HOLD
-  return Math.ceil((last.start + last.duration + tail - (first.start - PRE)) * timeline.fps)
+  const end = voiceFrame(to, from) + Math.round(last.duration * timeline.fps)
+  return end + (to === timeline.blocks.length ? 0 : hold)
 }
 
 export function Vsl({ from, to, subs, music }: VslProps) {
   useVslFonts()
   const { fps } = useVideoConfig()
-  const offset = timeline.blocks[from - 1].start - PRE
+  const offset = spanOffset(from)
   const total = spanFrames(from, to)
-  const pre = Math.round(PRE * fps)
+  const span: Span = { offset, total, pre: PRE, fps }
+  const inSpan = timeline.blocks.filter(b => b.n >= from && b.n <= to)
   return (
     <AbsoluteFill style={{ backgroundColor: C.black, fontFamily: FONT }}>
-      {timeline.blocks.map((b, i) => {
-        if (b.n < from || b.n > to) return null
-        const Block = BLOCKS[i]
-        const begin = Math.round((b.start - offset) * fps)
-        const words = b.words.map(w => ({ ...w, start: w.start + PRE, end: w.end + PRE }))
-        const dur = Math.round(b.duration * fps) + pre
+      {/* 1. Los bloques. La capa tiene su propio orden de apilado: una costura 'encoge' sube al saliente sin que tape lo de arriba. */}
+      <AbsoluteFill style={{ zIndex: 0 }}>
+        {inSpan.map(b => {
+          const Block = BLOCKS[b.n - 1]
+          const mount = voiceFrame(b.n, from) - pre
+          const words = b.words.map(w => ({ ...w, start: w.start + PRE, end: w.end + PRE }))
+          const dur = Math.round(b.duration * fps) + pre
+          // La costura con la que entra (si hay bloque antes en el tramo) y la del siguiente, con la que sale.
+          const enter = b.n > from ? SEAMS[b.n] ?? {} : undefined
+          const exit = b.n < to ? SEAMS[b.n + 1] ?? {} : undefined
+          const exitAt = b.n < to ? voiceFrame(b.n + 1, from) - pre - mount : 0
+          return (
+            <Sequence key={b.n} from={mount} durationInFrames={dur + hold} style={exit?.kind === 'encoge' ? { zIndex: 1 } : undefined}>
+              <Envelope enter={enter} exit={exit} exitAt={exitAt} toneOut={ENDS[b.n]} toneIn={STARTS[b.n]}>
+                <Block words={words} dur={dur} />
+              </Envelope>
+              {b.audio && (
+                <Sequence from={pre} layout="none">
+                  <Audio src={staticFile(b.audio)} />
+                </Sequence>
+              )}
+            </Sequence>
+          )
+        })}
+      </AbsoluteFill>
+      {/* 2. Las costuras: lo que cruza cada corte y su firma de sonido. */}
+      {inSpan.map(b => {
+        if (b.n === from) return null
+        const seam = SEAMS[b.n] ?? {}
+        const mount = voiceFrame(b.n, from) - pre
         return (
-          <Sequence key={b.n} from={begin - pre} durationInFrames={dur + Math.round(HOLD * fps)}>
-            <Block words={words} dur={dur} />
-            {b.audio && (
-              <Sequence from={pre} layout="none">
-                <Audio src={staticFile(b.audio)} />
+          <AbsoluteFill key={b.n} style={{ pointerEvents: 'none' }}>
+            {hasOverlay(seam) && (
+              <Sequence from={mount - OVERLAY_LEAD} durationInFrames={OVERLAY_FRAMES} layout="none">
+                <SeamOverlay seam={seam} />
               </Sequence>
             )}
-          </Sequence>
+            <Sequence from={mount - SOUND_LEAD} durationInFrames={SOUND_FRAMES} layout="none">
+              <SeamSound seam={seam} />
+            </Sequence>
+          </AbsoluteFill>
         )
       })}
+      {/* 3. El acabado, 4. los subtítulos y 5. la música. */}
+      <Finish />
       {subs && <Subtitles offset={offset} />}
-      {music && <Music offset={offset} total={total} />}
+      {music && <Music span={span} />}
+      <Hits span={span} />
     </AbsoluteFill>
   )
 }
