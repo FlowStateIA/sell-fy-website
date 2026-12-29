@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { AbsoluteFill, Audio, Sequence, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 
 import { C1 } from './blocks/c1'
 import { C2 } from './blocks/c2'
@@ -16,6 +15,7 @@ import { C11 } from './blocks/c11'
 import { C12 } from './blocks/c12'
 import { C13 } from './blocks/c13'
 import { C14 } from './blocks/c14'
+import { useVslFonts } from './fonts'
 import type { BlockProps, Word } from './kit'
 import { C, FONT } from './theme'
 import timeline from './timeline.json'
@@ -38,22 +38,6 @@ const BLOCKS: ((p: BlockProps) => ReactNode)[] = [C1, C2, C3, C4, C5, C6, C7, C8
 const PRE = 0.8
 /** Lo que un bloque sigue montado después de su duración. */
 const HOLD = 0.6
-
-function useFonts() {
-  const [handle] = useState(() => delayRender('fuentes'))
-  useEffect(() => {
-    const faces = [
-      new FontFace('DejaVu Sans', `url(${staticFile('fonts/DejaVuSans.woff2')})`, { weight: '400' }),
-      new FontFace('DejaVu Sans', `url(${staticFile('fonts/DejaVuSans-Bold.woff2')})`, { weight: '700' }),
-    ]
-    Promise.all(faces.map(f => f.load()))
-      .then(loaded => {
-        loaded.forEach(f => document.fonts.add(f))
-        continueRender(handle)
-      })
-      .catch(() => continueRender(handle))
-  }, [handle])
-}
 
 /** Subtítulos (apagados por defecto; para un corte que se vea sin sonido): frases de hasta ~44 letras, con la palabra que suena resaltada. */
 function Subtitles({ offset }: { offset: number }) {
@@ -137,7 +121,7 @@ export function spanFrames(from: number, to: number) {
 }
 
 export function Vsl({ from, to, subs, music }: VslProps) {
-  useFonts()
+  useVslFonts()
   const { fps } = useVideoConfig()
   const offset = timeline.blocks[from - 1].start - PRE
   const total = spanFrames(from, to)

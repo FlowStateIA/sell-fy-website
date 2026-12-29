@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { AbsoluteFill, Audio, Composition, Sequence, continueRender, delayRender, registerRoot, staticFile } from 'remotion'
+import type { ReactNode } from 'react'
+import { AbsoluteFill, Audio, Composition, Sequence, registerRoot, staticFile } from 'remotion'
 
+import { useVslFonts } from './fonts'
 import type { BlockProps } from './kit'
 import { C, FONT, H, W } from './theme'
 import timeline from './timeline.json'
@@ -23,19 +24,7 @@ const PRE = 0.8
 const TAIL = 0.6
 
 function Fonts({ children }: { children: ReactNode }) {
-  const [handle] = useState(() => delayRender('fuentes'))
-  useEffect(() => {
-    const faces = [
-      new FontFace('DejaVu Sans', `url(${staticFile('fonts/DejaVuSans.woff2')})`, { weight: '400' }),
-      new FontFace('DejaVu Sans', `url(${staticFile('fonts/DejaVuSans-Bold.woff2')})`, { weight: '700' }),
-    ]
-    Promise.all(faces.map(f => f.load()))
-      .then(loaded => {
-        loaded.forEach(f => document.fonts.add(f))
-        continueRender(handle)
-      })
-      .catch(() => continueRender(handle))
-  }, [handle])
+  useVslFonts()
   return <>{children}</>
 }
 

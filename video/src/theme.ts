@@ -12,6 +12,8 @@ export const C = {
 }
 
 export const FONT = '"DejaVu Sans", system-ui, sans-serif'
+/** Para rótulos de contexto, cifras, relojes y texto de interfaz simulada. Siempre en negrita. */
+export const MONO = '"DejaVu Sans Mono", ui-monospace, monospace'
 
 export const W = 1920
 export const H = 1080
