@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { AbsoluteFill, Easing, interpolate, interpolateColors, useCurrentFrame } from 'remotion'
+import { AbsoluteFill, Easing, Img, interpolate, interpolateColors, staticFile, useCurrentFrame } from 'remotion'
 
 import { Sfx } from './kit'
 import type { SfxName } from './sfx'
@@ -37,6 +37,9 @@ import { C, FONT, H, W } from './theme'
  *                      cambia de forma: tapa la pieza real del saliente (`from`) y se posa en la del entrante (`to`). Solo entre tonos iguales.
  *            'encoge': el saliente entero se encoge hasta el rectángulo `to` del entrante
  *            'calce':  fundido de 8 cuadros sin movimiento (cuando los dos lados muestran lo mismo)
+ *            'sigue':  la cámara sigue al punto. Los dos bloques tienen la misma pieza en sitios distintos (`a` en el saliente,
+ *                      `b` en el entrante): el saliente se desplaza con el viajero y el entrante llega con él mientras se
+ *                      funden, de modo que la pieza no se despega nunca de ninguno de los dos. Solo entre tonos iguales.
  *   a, b     el punto viajero: sale de `a` (lo último que cargó el saliente) y aterriza en `b` (lo primero que enciende el entrante).
  *            Sin `a` y `b` no hay viajero.
  *   ctrl     punto de control de su curva; si falta, un arco suave hacia arriba (`arc: 'alto'` lo levanta mucho)
@@ -44,6 +47,11 @@ import { C, FONT, H, W } from './theme'
  *   from, to rectángulos [x, y, ancho, alto] de la ficha de 'relevo' y destino de 'encoge'
  *   rot, radius, color0, color1, ring   forma de la ficha de 'relevo': giro final, radio, color inicial y final, y contorno inicial (se apaga en 4 cuadros)
  *   label, labelFrom, labelTo   rótulo que la ficha lleva de un lado al otro, y dónde va al salir y al llegar (para que calce con el texto real)
+ *   mark, markFrom, markTo      dibujo que la ficha lleva centrado (un archivo de public/, p. ej. el símbolo de SellNode) y su ancho en px al salir y al llegar
+ *   glass    la ficha de 'relevo' termina como vidrio oscuro del kit (filo y brillo de arriba), para posarse sobre una pieza de vidrio
+ *   fadeIn   cuadros g entre los que aparece el entrante de un 'relevo' ([5, 10] si falta)
+ *   slot     en 'relevo', el entrante aparece con el hueco de `to` vacío hasta el aterrizaje (si su pieza es oscura y se vería doble junto a la ficha que llega)
+ *   tint     color del viajero (halo, estela y anillo); rojo si falta. `dot` es su tamaño (1,25 si falta)
  *   size     tamaño del sonido: 's' (barrido-m), 'm' (barrido-l, golpe más fuerte) o 'l' (sin golpe: el boom va en HITS de music.ts)
  *   accent   el sonido propio del corte en el aterrizaje ('pop', 'toque', 'clic', 'campana', 'dinero'…) y `accentVol`
  *   subida, paso, golpe, pasoPitch, golpePitch   retoques de la firma (volúmenes y afinación); 0 apaga la pieza
@@ -60,7 +68,7 @@ export type Pt = [number, number]
 export type Rect = [number, number, number, number]
 /** Dónde va el rótulo dentro de la ficha de 'relevo': [px desde su borde izquierdo, centro vertical como fracción de su alto, tamaño de letra]. */
 export type LabelAt = [number, number, number]
-export type SeamKind = 'viaje' | 'telon' | 'relevo' | 'encoge' | 'calce'
+export type SeamKind = 'viaje' | 'telon' | 'relevo' | 'encoge' | 'calce' | 'sigue'
 
 export type Seam = {
   kind?: SeamKind
@@ -79,6 +87,14 @@ export type Seam = {
   labelFrom?: LabelAt
   labelTo?: LabelAt
   ring?: string
+  mark?: string
+  markFrom?: number
+  markTo?: number
+  glass?: boolean
+  fadeIn?: [number, number]
+  slot?: boolean
+  tint?: string
+  dot?: number
   size?: 's' | 'm' | 'l'
   accent?: SfxName
   accentVol?: number
@@ -89,10 +105,14 @@ export type Seam = {
   golpePitch?: number
 }
 
-/** Tono con que cierra cada bloque: es lo que se ve detrás cuando el saliente deriva. */
+/**
+ * Tono con que cierra cada bloque: es lo que se ve detrás cuando el saliente deriva (una franja a la derecha, justo
+ * delante del frente del entrante). El 11 cierra con la app bajo un velo gris, que no es ni marfil ni negro: lleva
+ * negro, el tono del bloque 12 que le entra, para que la franja se lea como parte del frente y no como un destello claro.
+ */
 export const ENDS: Record<number, 'black' | 'ivory'> = {
   1: 'black', 2: 'black', 3: 'black', 4: 'ivory', 5: 'black', 6: 'black', 7: 'ivory',
-  8: 'black', 9: 'ivory', 10: 'ivory', 11: 'ivory', 12: 'ivory', 13: 'ivory', 14: 'ivory',
+  8: 'black', 9: 'ivory', 10: 'ivory', 11: 'black', 12: 'black', 13: 'black', 14: 'black',
 }
 
 /**
@@ -101,17 +121,18 @@ export const ENDS: Record<number, 'black' | 'ivory'> = {
  */
 export const STARTS: Record<number, 'black' | 'ivory'> = {
   1: 'black', 2: 'black', 3: 'black', 4: 'black', 5: 'black', 6: 'black', 7: 'black',
-  8: 'black', 9: 'black', 10: 'black', 11: 'black', 12: 'ivory', 13: 'black', 14: 'ivory',
+  8: 'black', 9: 'black', 10: 'black', 11: 'black', 12: 'black', 13: 'black', 14: 'ivory',
 }
 
 export const SEAMS: Record<number, Seam> = {
-  // 1 → 2. PENDIENTE DE CALIBRAR (el bloque 1 se reescribe). Previsto: kind 'calce' si el bloque 1 nuevo termina con las
-  // seis fichas de herramienta en las posiciones de TOOLS de c2.tsx y la ranura del titular vacía; sin viajero ni golpe
-  // (el remate es el golpe de c2 en «construimos» y el boom de «SellNode», que va en HITS de music.ts). Si no puede dejar
-  // las fichas en su sitio: 'viaje' con el punto desde su último elemento hasta el centro de la nube de fichas, b: [960, 640].
-  2: { size: 'l', golpe: 0 },
+  // 1 → 2. La costura más importante: el nodo de luz de «Hoy, el sistema eres tú» baja hasta donde nace SellNode en el
+  // bloque 2, y la cámara baja con él. Los dos bloques tienen el nodo (el 1 en `a`, bajo la punta del cursor; el 2 en `b`,
+  // latiendo entre las fichas sueltas), así que es un corte por coincidencia: las ventanas se funden en fichas alrededor
+  // de una luz que no se apaga. El viajero es marfil, como el nodo en los dos lados. Sin golpe: el remate es el boom de
+  // «SellNode», que va en HITS de music.ts.
+  2: { kind: 'sigue', a: [960, 600], b: [960, 752], tint: C.ivory, dot: 0.9, size: 'l', golpe: 0 },
   // 2 → 3. El punto sale del nodo «Cobro» del camino y cae en la pila de fichas de c3, con su tercera ficha.
-  3: { a: [1440, 700], b: [1360, 668], size: 's', accent: 'pop', accentVol: 0.24 },
+  3: { a: [1440, 696], b: [1360, 668], size: 's', accent: 'pop', accentVol: 0.24 },
   // 3 → 4. Del borde de la ficha «Cobrado» al Anuncio 1, un cuadro antes de que salte el aro de c4.
   4: { a: [1225, 486], b: [1270, 280], land: 8, size: 's', accent: 'toque', accentVol: 0.2 },
   // 4 → 5. Del «$» de «$11,600» al nodo «Captación»: todo cambia de marfil a negro menos el punto.
@@ -133,17 +154,21 @@ export const SEAMS: Record<number, Seam> = {
   10: { kind: 'telon', a: [290, 950], b: [1180, 730], ctrl: [420, 730], land: 13, size: 'm', accent: 'dinero', accentVol: 0.36, pasoPitch: 1.1, golpe: 0.3 },
   // 10 → 11. El cuadro entero se vuelve una casilla del tablero (BOARD de c11).
   11: { kind: 'encoge', to: [860, 430, 941, 529], land: 13, size: 'm', accent: 'clic', accentVol: 0.26 },
-  // 11 → 12. PENDIENTE DE CALIBRAR (el bloque 12 se edita). Previsto: 'viaje' con el punto del símbolo de SellNode del
-  // avatar de Jarvis a la píldora del equipo: a: [80, 468], b: [1227, 140], arc: 'alto'; golpe leve (0.3) y accent 'pop'.
-  12: { size: 'l', golpe: 0.3, accent: 'pop', accentVol: 0.22 },
-  // 12 → 13. PENDIENTE DE CALIBRAR (los bloques 12 y 13 se editan). Previsto: 'viaje' con el punto del avatar de la
-  // cabecera del chat a la ficha blanca de SellNode de c13: a: [1248, 225], b: [1560, 655]; golpePitch 0.8 y accent 'pop'.
-  // El punto `a` hay que medirlo cuando c12 quite el cierre de WhatsApp.
-  13: { size: 's', accent: 'pop', accentVol: 0.22, golpePitch: 0.8 },
-  // 13 → 14. PENDIENTE DE CALIBRAR (los bloques 13 y 14 se editan). Previsto: kind 'relevo' con ficha de trazo, el hilo
-  // central de c13 se vuelve la línea de siete nodos de c14: from: [1110, 651, 220, 8], to: [215, 750, 1470, 4],
-  // radius: 4, color0: C.red, color1: C.line; sin golpe grave y accent 'pop' a 0.2. Solo vale si los dos lados siguen en marfil.
-  14: { size: 'l', golpe: 0, accent: 'pop', accentVol: 0.2 },
+  // 11 → 12. De Jarvis al equipo humano: el punto sale del símbolo de SellNode del avatar de Jarvis y cae en el símbolo
+  // de la píldora del equipo, mientras todo lo demás pasa de la app en marfil al escenario negro.
+  12: { a: [96, 471], b: [190, 570], land: 11, dot: 1, size: 'l', golpe: 0.3, accent: 'pop', accentVol: 0.22 },
+  // 12 → 13. El símbolo pasa de mano: el círculo marfil con el símbolo de la píldora «EQUIPO SELLNODE» crece hasta el
+  // nodo de vidrio con el que abre c13 (300 px en el centro). Negro sobre negro: lo demás se disuelve, y como c13 abre
+  // casi vacío (el nodo y un rótulo) entra antes de lo normal, para que el escenario no se apague en medio.
+  13: {
+    kind: 'relevo', from: [136, 515, 120, 120], to: [810, 398, 300, 300], radius: 81, color0: '#F1EFE9', color1: '#121415', glass: true,
+    mark: 'brand/sellnode-simbolo.svg', markFrom: 71, markTo: 172, fadeIn: [1, 9], slot: true,
+    size: 's', golpe: 0.3, accent: 'pop', accentVol: 0.24,
+  },
+  // 13 → 14. Hacia el cierre, recogida: el punto sale del nodo de SellNode por donde le entra el hilo de la izquierda y
+  // sube al nodo «Anuncio» de la línea de c14, justo cuando sale de ahí su señal de tinta (cuadro 12 de c14, que ya trae
+  // su `toque`: por eso no hay acento). Sin golpe: el boom del cambio de acto va en HITS de music.ts.
+  14: { a: [960, 928], b: [213, 752], ctrl: [330, 930], land: 12, dot: 1, size: 'l', golpe: 0 },
 }
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const
@@ -156,6 +181,15 @@ const grow = ([x, y, w, h]: Rect, d: number): Rect => [x - d, y - d, w + 2 * d, 
 function holePath([x, y, w, h]: Rect, r: number) {
   const k = Math.min(r, w / 2, h / 2)
   return `path(evenodd, "M0 0H${W}V${H}H0Z M${x + k} ${y}h${w - 2 * k}a${k} ${k} 0 0 1 ${k} ${k}v${h - 2 * k}a${k} ${k} 0 0 1 ${-k} ${k}h${-(w - 2 * k)}a${k} ${k} 0 0 1 ${-k} ${-k}v${-(h - 2 * k)}a${k} ${k} 0 0 1 ${k} ${-k}Z")`
+}
+
+/** Punto de control de la curva del viajero: en 'sigue', si no se da, va en línea recta (los bloques se mueven con él). */
+const seamCtrl = (seam: Seam): Pt | undefined => seam.ctrl ?? (seam.kind === 'sigue' && seam.a && seam.b ? [(seam.a[0] + seam.b[0]) / 2, (seam.a[1] + seam.b[1]) / 2] : undefined)
+
+/** Dónde está el viajero de una costura en el cuadro g (la misma cuenta que hace `Traveller`). */
+function followAt(seam: Seam, g: number): Pt {
+  const t = interpolate(g, [-2, seam.land ?? 10], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) })
+  return travelPath(seam.a!, seam.b!, seamCtrl(seam), seam.arc)(t)
 }
 
 /* ─────────────── La envoltura de cada bloque ─────────────── */
@@ -200,9 +234,17 @@ export function Envelope({ enter, exit, exitAt = 0, toneOut = 'black', toneIn = 
       }
     } else if (kind === 'relevo') {
       // Aparece cuando el saliente ya casi se fue: los dos titulares no se pisan.
-      outer.opacity = interpolate(f, [5, 10], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) })
+      // `fadeIn` lo adelanta cuando el entrante abre casi vacío y no hay nada que se pise: así no queda un hueco negro en medio.
+      outer.opacity = interpolate(f, enter.fadeIn ?? [5, 10], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) })
+      // `slot`: la pieza real del entrante espera fuera de cuadro hasta que la ficha se posa, para que no se vean dos a la vez.
+      if (enter.slot && enter.to && f < (enter.land ?? 10)) style.clipPath = holePath(grow(enter.to, 12), (enter.radius ?? 32) + 12)
     } else if (kind === 'calce') {
       outer.opacity = interpolate(f, [0, 8], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) })
+    } else if (kind === 'sigue' && enter.a && enter.b) {
+      // Llega pegado al viajero: su pieza (en `b`) va debajo del punto todo el trayecto, y aparece a media carrera.
+      const [x, y] = followAt(enter, f)
+      style.transform = `translate(${(x - enter.b[0]).toFixed(2)}px, ${(y - enter.b[1]).toFixed(2)}px)`
+      outer.opacity = interpolate(f, [1, 9], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) })
     }
     // 'encoge': el entrante está entero desde su primer cuadro; lo destapa el saliente al encogerse.
   }
@@ -233,6 +275,21 @@ export function Envelope({ enter, exit, exitAt = 0, toneOut = 'black', toneIn = 
       // …y lo demás se disuelve sobre su propio tono antes de que aparezca el entrante.
       style.opacity = interpolate(g, [-1, 6], [1, 0], { ...clamp, easing: Easing.inOut(Easing.cubic) })
       backing = true
+    } else if (kind === 'sigue' && exit.a && exit.b) {
+      // Se va pegado al viajero: su pieza (en `a`) sigue debajo del punto mientras el entrante se funde encima.
+      const [x, y] = followAt(exit, g)
+      const dx = x - exit.a[0]
+      const dy = y - exit.a[1]
+      const d = Math.hypot(dx, dy)
+      if (d > 0.5) {
+        style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`
+        // El borde que el desplazamiento deja al aire se difumina sobre el suelo, en el sentido del movimiento: así la
+        // luz del escenario del saliente no termina en una línea recta que cruza el cuadro.
+        const mask = `linear-gradient(${((Math.atan2(dx, -dy) * 180) / Math.PI).toFixed(1)}deg, transparent 0px, #000 ${(d * 1.5).toFixed(0)}px)`
+        style.maskImage = mask
+        style.WebkitMaskImage = mask
+      }
+      backing = true
     } else {
       backing = kind !== 'encoge'
     }
@@ -242,7 +299,8 @@ export function Envelope({ enter, exit, exitAt = 0, toneOut = 'black', toneIn = 
   // pruebas, o marfil si abre en marfil). El suelo va con el frente y no con el bloque: si en sus primeros cuadros el
   // bloque no llena el cuadro (porque todavía llega desde la derecha, o por una cámara que arranca alejada), por los
   // bordes no asoma el saliente.
-  const floor = enter && ['viaje', 'telon', 'encoge'].includes(enter.kind ?? 'viaje')
+  // En 'sigue' el suelo tapa la franja que el entrante deja al aire mientras llega con el viajero.
+  const floor = enter && ['viaje', 'telon', 'encoge', 'sigue'].includes(enter.kind ?? 'viaje')
   return (
     <>
       {backing && <AbsoluteFill style={{ backgroundColor: toneOut === 'black' ? C.black : C.ivory }} />}
@@ -301,10 +359,11 @@ function ribbon(pts: Pt[], half: number) {
 /**
  * El viajero: el punto blanco con halo rojo del camino de una venta (el `head`
  * del bloque 2). Nace con un pop sobre `a`, cruza el corte con estela y
- * aterriza en `b` con un anillo. Va dentro de un `Sequence` que empieza
+ * aterriza en `b` con un anillo. `color` cambia el halo (marfil en 1 → 2, donde
+ * el punto es el nodo de luz) y `size` su tamaño. Va dentro de un `Sequence` que empieza
  * OVERLAY_LEAD cuadros antes del montaje del bloque entrante.
  */
-export function Traveller({ a, b, ctrl, arc, land = 10, size = 1.25 }: { a: Pt; b: Pt; ctrl?: Pt; arc?: 'alto'; land?: number; size?: number }) {
+export function Traveller({ a, b, ctrl, arc, land = 10, size = 1.25, color = C.red }: { a: Pt; b: Pt; ctrl?: Pt; arc?: 'alto'; land?: number; size?: number; color?: string }) {
   const frame = useCurrentFrame()
   const g = frame - OVERLAY_LEAD
   if (g < -4 || g > land + 9) return null
@@ -329,19 +388,19 @@ export function Traveller({ a, b, ctrl, arc, land = 10, size = 1.25 }: { a: Pt; 
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0 }}>
         <defs>
           <radialGradient id="seam-halo">
-            <stop offset="0%" stopColor={C.red} stopOpacity={0.75} />
-            <stop offset="45%" stopColor={C.red} stopOpacity={0.32} />
-            <stop offset="100%" stopColor={C.red} stopOpacity={0} />
+            <stop offset="0%" stopColor={color} stopOpacity={0.75} />
+            <stop offset="45%" stopColor={color} stopOpacity={0.32} />
+            <stop offset="100%" stopColor={color} stopOpacity={0} />
           </radialGradient>
         </defs>
-        {/* Estela: halo rojo ancho, cuerpo rojo y un filo blanco, los tres apagándose de la cabeza a la cola. */}
+        {/* Estela: halo ancho y cuerpo del color del viajero (rojo si no se dice otro) y un filo blanco, los tres apagándose de la cabeza a la cola. */}
         {tailOn && (
           <g opacity={gone}>
             <defs>
               {(
                 [
-                  ['seam-tail-a', C.red, 0.26, 1],
-                  ['seam-tail-b', C.red, 0.9, 1],
+                  ['seam-tail-a', color, 0.26, 1],
+                  ['seam-tail-b', color, 0.9, 1],
                   ['seam-tail-c', '#fff', 0.95, 0.62],
                 ] as const
               ).map(([id, color, alpha, reach]) => (
@@ -359,14 +418,14 @@ export function Traveller({ a, b, ctrl, arc, land = 10, size = 1.25 }: { a: Pt; 
         {/* Anillo de aterrizaje. */}
         {ring > 0 && ring < 1 && (
           <>
-            <circle cx={b[0]} cy={b[1]} r={ringR} fill="none" stroke={C.red} strokeOpacity={0.35 * (1 - ring)} strokeWidth={16 * size * (1 - ring * 0.5)} />
+            <circle cx={b[0]} cy={b[1]} r={ringR} fill="none" stroke={color} strokeOpacity={0.35 * (1 - ring)} strokeWidth={16 * size * (1 - ring * 0.5)} />
             <circle cx={b[0]} cy={b[1]} r={ringR} fill="none" stroke="#fff" strokeOpacity={0.95 * (1 - ring)} strokeWidth={5 * size * (1 - ring * 0.6)} />
           </>
         )}
         {k > 0.01 && (
           <g transform={`translate(${x} ${y}) scale(${k})`} opacity={Math.min(1, gone * 1.6)}>
             <circle r={R * 3.4} fill="url(#seam-halo)" />
-            <circle r={R} fill="#fff" stroke={C.red} strokeWidth={4} />
+            <circle r={R} fill="#fff" stroke={color} strokeWidth={4} />
           </g>
         )}
       </svg>
@@ -379,7 +438,7 @@ export function Traveller({ a, b, ctrl, arc, land = 10, size = 1.25 }: { a: Pt; 
  * saliente (`from`), viaja y cambia de forma hasta la pieza real del entrante
  * (`to`), y se desvanece sobre ella.
  */
-export function Morph({ from, to, color0 = '#fff', color1, radius = 32, rot = 0, label, labelFrom = [36, 0.5, 56], labelTo = [36, 0.5, 56], ring, land = 10 }: { from: Rect; to: Rect; color0?: string; color1?: string; radius?: number; rot?: number; label?: string; labelFrom?: LabelAt; labelTo?: LabelAt; ring?: string; land?: number }) {
+export function Morph({ from, to, color0 = '#fff', color1, radius = 32, rot = 0, label, labelFrom = [36, 0.5, 56], labelTo = [36, 0.5, 56], ring, land = 10, mark, markFrom, markTo, glass }: { from: Rect; to: Rect; color0?: string; color1?: string; radius?: number; rot?: number; label?: string; labelFrom?: LabelAt; labelTo?: LabelAt; ring?: string; land?: number; mark?: string; markFrom?: number; markTo?: number; glass?: boolean }) {
   const frame = useCurrentFrame()
   const g = frame - OVERLAY_LEAD
   if (g < -4 || g > land + 3) return null
@@ -405,6 +464,10 @@ export function Morph({ from, to, color0 = '#fff', color1, radius = 32, rot = 0,
           height: h,
           borderRadius: Math.min(radius, h / 2),
           backgroundColor: fill,
+          // Vidrio del kit al llegar: el brillo de arriba y el filo entran con el cambio de forma.
+          backgroundImage: glass ? `linear-gradient(180deg, rgba(255,255,255,${0.09 * p}), rgba(255,255,255,0) 42%)` : undefined,
+          border: glass ? `1px solid rgba(255,255,255,${0.1 * p})` : undefined,
+          boxSizing: 'border-box',
           opacity: appear * vanish,
           transform: `rotate(${rot * p}deg) scale(${1 + 0.04 * Math.sin(Math.PI * p)})`,
           boxShadow: thin ? undefined : `0 2px 6px rgba(21,23,24,0.10), 0 ${24 + 30 * Math.sin(Math.PI * p)}px ${60 + 40 * Math.sin(Math.PI * p)}px rgba(0,0,0,${0.22 + 0.2 * Math.sin(Math.PI * p)})`,
@@ -414,6 +477,7 @@ export function Morph({ from, to, color0 = '#fff', color1, radius = 32, rot = 0,
           overflow: 'hidden',
         }}
       >
+        {mark && <Img src={staticFile(mark)} style={{ position: 'absolute', left: '50%', top: '50%', width: (markFrom ?? w * 0.5) + ((markTo ?? w * 0.5) - (markFrom ?? w * 0.5)) * p, transform: 'translate(-50%, -50%)', display: 'block' }} />}
         {label && (
           <div style={{ position: 'absolute', left: lab(0), top: lab(1) * h, transform: 'translateY(-50%)', fontFamily: FONT, fontWeight: 700, fontSize: lab(2), lineHeight: 1, letterSpacing: '-0.03em', color: C.ink, whiteSpace: 'nowrap' }}>{label}</div>
         )}
@@ -426,8 +490,8 @@ export function Morph({ from, to, color0 = '#fff', color1, radius = 32, rot = 0,
 export function SeamOverlay({ seam }: { seam: Seam }) {
   return (
     <>
-      {seam.kind === 'relevo' && seam.from && seam.to && <Morph from={seam.from} to={seam.to} color0={seam.color0} color1={seam.color1} radius={seam.radius} rot={seam.rot} label={seam.label} labelFrom={seam.labelFrom} labelTo={seam.labelTo} ring={seam.ring} land={seam.land} />}
-      {seam.a && seam.b && <Traveller a={seam.a} b={seam.b} ctrl={seam.ctrl} arc={seam.arc} land={seam.land} />}
+      {seam.kind === 'relevo' && seam.from && seam.to && <Morph from={seam.from} to={seam.to} color0={seam.color0} color1={seam.color1} radius={seam.radius} rot={seam.rot} label={seam.label} labelFrom={seam.labelFrom} labelTo={seam.labelTo} ring={seam.ring} land={seam.land} mark={seam.mark} markFrom={seam.markFrom} markTo={seam.markTo} glass={seam.glass} />}
+      {seam.a && seam.b && <Traveller a={seam.a} b={seam.b} ctrl={seamCtrl(seam)} arc={seam.arc} land={seam.land} size={seam.dot} color={seam.tint} />}
     </>
   )
 }

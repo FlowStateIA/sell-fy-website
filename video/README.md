@@ -46,6 +46,11 @@ y la música son de ElevenLabs.
    - la parte 1 (bloques 1 a 4): `npx remotion render Parte1 out/parte1.mp4`
    - todo: `npm run render -- --crf 23` (el grano de película hace pesar mucho
      el archivo si se deja la calidad por defecto)
+   - el máster de audio, al final: se mide la sonoridad del render
+     (`ffmpeg -i out/vsl.mp4 -af ebur128 -f null -`), se sube hasta -14 LUFS con
+     `volume` y se pasa por `alimiter=limit=0.82`; el video se copia sin tocar.
+   - medir la mezcla sin oírla: `capture/mezcla.py` (dónde la música o un
+     efecto tapan la voz, y si satura)
    - cuadros sueltos para revisar: `node capture/stills.mjs Parte1 out/t 108 330`
    - una costura: `PROPS='{"from":3,"to":4}' node capture/stills.mjs Vsl out/s <cuadros>`
 

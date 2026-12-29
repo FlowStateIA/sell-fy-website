@@ -2,13 +2,13 @@ import type { CSSProperties, ReactNode } from 'react'
 import { AbsoluteFill, Easing, Img, interpolate, interpolateColors, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 
 import { AdArt } from '../adart'
-import { Impact, Reveal, Say, Sfx, clamp, indexOf, useAt, type BlockProps, type Word } from '../kit'
+import { Beam, Impact, Pointer, Reveal, Say, Sfx, Stage, Thread, Title, clamp, ease as kease, indexOf, useAt, usePress, type BlockProps, type Word } from '../kit'
 import { GoogleMeetLogo, LineIcon, MetaLogo, StripeLogo, WhatsAppLogo } from '../logos'
 import { C, FONT, GRID, INK, NODES, PAPER, TYPE } from '../theme'
 
 /**
  * C14 · Para quién es, y la llamada. Es el cierre del video: todo lleva al
- * botón. Cinco escenas y cinco transiciones nacidas de lo que hay en pantalla:
+ * botón. Seis escenas, con transiciones nacidas de lo que hay en pantalla:
  *  1. Marfil. La línea de nodos, del anuncio al cobro: el hilo la recorre, cada
  *     nodo queda marcado y todos se juntan en una sola ficha, la de SellNode.
  *  2. La ficha crece hasta volverse la escena (negro): «Pero SellNode no es
@@ -22,7 +22,13 @@ import { C, FONT, GRID, INK, NODES, PAPER, TYPE } from '../theme'
  *     tu flujo, revisado paso a paso, y el hilo de SellNode que se dobla para
  *     calzar con él (en el bloque 1 eras tú quien se adaptaba).
  *  5. Se destapa el negro: la parte tecnológica salta de tu lado al nuestro,
- *     y de ti sale la curva que crece. Queda la tarjeta final: logo y botón.
+ *     y de ti sale la curva que crece.
+ *  6. La pantalla final, el último cuadro del video. El símbolo de la ficha
+ *     «Nosotros» vuela al centro y de él se abre el logotipo, con un golpe de
+ *     luz, cuando la voz dice «SellNode.». Con «Del anuncio al cobro, todo
+ *     atribuido.» el logotipo sube y el eslogan entra debajo, línea por línea.
+ *     Queda el botón; el cursor lo pulsa y se va. El cuadro se sostiene con
+ *     deriva lenta hasta el final: no hay fundido ni negro después.
  * Rojo: el hilo de la marca, el «no», la intuición tachada y el botón. Verde
  * salvia: lo que queda resuelto.
  */
@@ -36,6 +42,10 @@ const DOTS_DARK = 'radial-gradient(rgba(255,255,255,0.07) 2px, transparent 2.5px
 const DOTS_LIGHT = 'radial-gradient(rgba(21,23,24,0.07) 2px, transparent 2.5px)'
 const CARD_SHADOW = '0 2px 6px rgba(21,23,24,0.06), 0 36px 80px rgba(21,23,24,0.14)'
 const GREY = '#C9C6BE'
+/** La salvia para TEXTO sobre negro: mismo tono y saturación que C.sage, más luz (6,7 a 1 contra el fondo; C.sage da 3,96). La luz, los hilos y la curva siguen con C.sage. */
+const SAGE_LIT = '#71A382'
+/** Notas de la escala para la única serie de toques del bloque (los siete nodos). */
+const SCALE = [1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888]
 const bump = (frame: number, at: number, w = 4) => Math.max(0, 1 - Math.abs(frame - at) / w)
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
@@ -45,6 +55,8 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const NX = (i: number) => 215 + i * 245
 const LINE_Y = 752
 const DISC = 96
+/** La señal que recorre la línea antes de la voz: sale cuando la costura suelta el bloque y llega a «Comisión» antes del hilo rojo. */
+const PULSE = { from: 12, to: 28 }
 const HUB = { cx: 960, cy: LINE_Y, w: 700, h: 280, logo: 540 }
 
 /** Escena 2: el logo como palabra del titular y la sala. */
@@ -73,10 +85,24 @@ const THREAD_Y = 580
 /** Escena 5: tú, nosotros y la parte tecnológica. */
 const YOU = { x: GRID.marginX, y: 600, size: 240 }
 const US = { x: 1560, y: 610, size: 240 }
+/** Con «Tú» el grupo «Nosotros» se encoge hacia su esquina: cuánto y desde dónde. */
+const US_ORIGIN = [1800, 820]
+const US_SHRINK = 0.28
 const PILE: [number, number, number][] = [[490, 600, -8], [690, 700, 6], [505, 840, 5], [880, 585, -4], [900, 830, -7], [1085, 705, 8]]
 const GRID_TECH: [number, number][] = [[1010, 648], [1172, 648], [1334, 648], [1010, 812], [1172, 812], [1334, 812]]
 const TECH = 170
 const GROW = { p0: [372, 810], p1: [700, 810], p2: [900, 760], p3: [1110, 545] }
+
+/**
+ * La pantalla final. El logotipo cae grande al centro (`logoA`) y sube a su
+ * sitio (`logoB`) cuando entra el eslogan. `SYM` es el símbolo dentro del
+ * logotipo, en unidades de su viewBox (809,3 de ancho): el mismo dibujo y la
+ * misma escala que brand/sellnode-simbolo.svg, así el que vuela calza con él.
+ */
+const END = { logoA: { w: 900, cy: 520 }, logoB: { w: 560, cy: 196 }, titleTop: 322, size: 128, horizon: 668, btnY: 812, btnK: 0.8 }
+const LOGO_VB = 809.3
+const SYM = { x: 289.81, y: 22.59, w: 110.31, h: 85.09 }
+const THREAD_MASK = 'linear-gradient(90deg, transparent 4%, #000 26%, #000 74%, transparent 96%)'
 
 /* ─────────────── Piezas ─────────────── */
 
@@ -195,9 +221,11 @@ function CodeGlyph({ size }: { size: number }) {
 }
 
 /** El botón: rojo, con su flecha. Es lo único rojo que no es dolor: es lo que hay que apretar. */
-function Cta({ children, shine = -40, nudge = 0 }: { children: ReactNode; shine?: number; nudge?: number }) {
+function Cta({ children, shine = -40, nudge = 0, stage }: { children: ReactNode; shine?: number; nudge?: number; stage?: boolean }) {
+  // Sin resplandor rojo (nada de neón): sobre marfil, sombra de tinta con un filo rojo corto; sobre el escenario negro (`stage`), filo de luz arriba y sombra negra.
+  const shadow = stage ? 'inset 0 2px 0 rgba(255,255,255,0.24), 0 26px 46px rgba(0,0,0,0.55)' : '0 2px 6px rgba(236,60,50,0.22), 0 30px 64px rgba(21,23,24,0.16)'
   return (
-    <div style={{ position: 'relative', overflow: 'hidden', width: BTN.w, height: BTN.h, borderRadius: BTN.h / 2, boxSizing: 'border-box', backgroundColor: C.red, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 46px 0 68px', boxShadow: '0 2px 6px rgba(236,60,50,0.3), 0 34px 80px rgba(236,60,50,0.4)', ...bold(70), whiteSpace: 'nowrap' }}>
+    <div style={{ position: 'relative', overflow: 'hidden', width: BTN.w, height: BTN.h, borderRadius: BTN.h / 2, boxSizing: 'border-box', backgroundColor: C.red, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 46px 0 68px', boxShadow: shadow, ...bold(70), whiteSpace: 'nowrap' }}>
       {children}
       <span style={{ width: 112, height: 112, borderRadius: '50%', backgroundColor: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
         <svg width="60" height="60" viewBox="0 0 24 24" style={{ transform: `translateX(${nudge}px)` }}>
@@ -301,8 +329,15 @@ export function C14({ words, dur }: BlockProps) {
   const tTu2 = at('tu', 4)
   const tEnf = at('enfocate')
   const tGrowth = at('crecer', 1)
-  // La despedida respira un tercio de segundo antes de la tarjeta final.
-  const tEnd = endOf('crecer', 1) + 10
+  // 6 · la pantalla final: el logotipo queda abierto en «SellNode.»; el símbolo despega 10 cuadros antes.
+  const tLogo = at('sellnode', 2)
+  const tEnd = tLogo - 10
+  const tLine1 = at('del', 1)
+  const tLine2 = at('todo', 1)
+  const tAttr2 = at('atribuido', 1)
+  const tBtn2 = endOf('atribuido', 1) - 8
+  // El clic llega pronto para que la tarjeta quede limpia unos 2 s antes del último cuadro.
+  const tClick2 = tBtn2 + 34
   // La parte tecnológica se amontona a tu lado mientras se nombra.
   const pileAt = (i: number) => tLa - 5 + Math.round((i * (tHop - 3 - (tLa - 5))) / (PILE.length - 1))
 
@@ -365,17 +400,26 @@ export function C14({ words, dur }: BlockProps) {
   const nodeY = FLOW.map(([, y], i) => lerp(THREAD_Y, y, Math.min(1.12, sp(tAdapta + i * 2, 9, 0.6))))
 
   /* ── Escena 5 ── */
-  const out5 = interpolate(frame, [tEnd - 1, tEnd + 3], [0, 1], easeIn)
+  // La despedida se va mientras el símbolo cruza el cuadro: así el vuelo no queda solo sobre negro.
+  const out5 = interpolate(frame, [tEnd, tEnd + 7], [0, 1], easeIn)
   const aside = interpolate(frame, [tTu2 - 3, tTu2 + 8], [0, 1], ease)
   const tuP = sp(tTu2 - 2, 9, 0.6)
   const curve = interpolate(frame, [tEnf, tGrowth + 5], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) })
   const arrow = sp(tGrowth + 3, 9, 0.5)
-  const logoIn = sp(tEnd + 2, 11, 0.7)
-  const bIn2 = interpolate(frame, [tEnd + 7, tEnd + 19], [0, 1], back)
-  const tClick2 = tEnd + 54
-  const press2 = bump(frame, tClick2 + 2, 3)
-  const beat = Math.floor(Math.max(0, frame - tClick2) / 40)
-  const ringT = frame >= tClick2 ? (frame - tClick2 - beat * 40) / 22 : -1
+
+  /* ── La pantalla final ── */
+  // El golpe de luz: sube en 9 cuadros cuando el logotipo se abre y se asienta despacio.
+  const hit = kease(frame, tLogo - 1, 9)
+  const settle = kease(frame, tLogo + 10, 56)
+  const logoUp = kease(frame, tLine1 - 4, 22)
+  const logoW = lerp(END.logoA.w, END.logoB.w, logoUp)
+  const logoCy = lerp(END.logoA.cy, END.logoB.cy, logoUp)
+  const logoK = logoW / LOGO_VB
+  const logoOpen = kease(frame, tLogo, 18)
+  const sageMix = kease(frame, tAttr2, 36)
+  const bIn2 = kease(frame, tBtn2, 16)
+  const press2 = usePress(tClick2, 0.04)
+  const hover2 = interpolate(frame, [tClick2 - 7, tClick2 - 3, tClick2 + 18, tClick2 + 26], [0, 1, 1, 0], easeOut)
 
   const tech = (i: number, size: number): ReactNode => [<MetaLogo key="m" size={size} />, <WhatsAppLogo key="w" size={size} />, <GoogleMeetLogo key="g" size={size} />, <StripeLogo key="s" size={size} />, <GearGlyph key="e" size={size} spin={frame * 2.4} />, <CodeGlyph key="c" size={size} />][i]
 
@@ -403,6 +447,17 @@ export function C14({ words, dur }: BlockProps) {
                 {/* La línea: la base gris, el hilo rojo que la recorre y sus nodos */}
                 <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, opacity: 1 - merged }}>
                   <line x1={xs[0]} y1={LINE_Y} x2={xs[6]} y2={LINE_Y} stroke={C.line} strokeWidth={8} strokeLinecap="round" />
+                  {/* Antes de la voz: una señal de tinta recorre la base, de «Anuncio» a «Comisión», y le abre paso al hilo rojo (sobre marfil, un pulso blanco no se ve) */}
+                  {frame >= PULSE.from - 1 && frame < PULSE.to + 4 && (() => {
+                    const hx = lerp(NX(0), NX(6), interpolate(frame, [PULSE.from, PULSE.to], [0, 1], clamp))
+                    const o = Math.min(1, (frame - PULSE.from + 2) / 3, (PULSE.to + 4 - frame) / 4)
+                    return (
+                      <>
+                        <line x1={Math.max(NX(0), hx - 150)} y1={LINE_Y} x2={hx} y2={LINE_Y} stroke={C.ink} strokeOpacity={0.16 * o} strokeWidth={8} strokeLinecap="round" />
+                        <line x1={Math.max(NX(0), hx - 56)} y1={LINE_Y} x2={hx} y2={LINE_Y} stroke={C.ink} strokeOpacity={0.5 * o} strokeWidth={8} strokeLinecap="round" />
+                      </>
+                    )
+                  })()}
                   {frame >= tAd && <line x1={xs[0]} y1={LINE_Y} x2={Math.min(xs[6], Math.max(xs[0], frame < tGather ? headAt(frame) : xs[6]))} y2={LINE_Y} stroke={C.red} strokeWidth={10} strokeLinecap="round" />}
                   {frame >= tAttr && frame < tGather + 6 && <line x1={xs[0]} y1={LINE_Y} x2={xs[6]} y2={LINE_Y} stroke="#fff" strokeOpacity={0.8} strokeWidth={4} strokeLinecap="round" strokeDasharray="26 219" strokeDashoffset={-(frame - tAttr) * 14} />}
                 </svg>
@@ -410,12 +465,14 @@ export function C14({ words, dur }: BlockProps) {
                   const lit = sp(reach[i], 9, 0.5)
                   const on = frame >= reach[i]
                   const g = gather(i)
-                  const ripple = bump(frame, 5 + i * 2, 4) * 0.1
+                  // Cada nodo responde cuando la señal pasa por él, ya con la costura suelta (cuadro 12 en adelante).
+                  const wave = bump(frame, lerp(PULSE.from, PULSE.to, i / 6) + 1, 5)
+                  const ripple = wave * 0.18
                   const done = frame >= tAttr + i * 2
                   const up = i % 2 === 0
                   return (
                     <div key={n} style={{ position: 'absolute', left: xs[i], top: LINE_Y, opacity: 1 - merged }}>
-                      <div style={{ position: 'absolute', left: -DISC / 2, top: -DISC / 2, width: DISC, height: DISC, borderRadius: '50%', boxSizing: 'border-box', backgroundColor: on ? C.ink : '#fff', border: on ? 'none' : `5px solid ${GREY}`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${(on ? 0.6 + lit * 0.4 : 1 + ripple) * (1 - g * 0.3)})`, boxShadow: on ? '0 14px 30px rgba(21,23,24,0.22)' : 'none' }}>
+                      <div style={{ position: 'absolute', left: -DISC / 2, top: -DISC / 2, width: DISC, height: DISC, borderRadius: '50%', boxSizing: 'border-box', backgroundColor: on ? C.ink : '#fff', border: on ? 'none' : `5px solid ${interpolateColors(wave, [0, 1], [GREY, INK.mid])}`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${(on ? 0.6 + lit * 0.4 : 1 + ripple) * (1 - g * 0.3)})`, boxShadow: on ? '0 14px 30px rgba(21,23,24,0.22)' : 'none' }}>
                         {on && !done && <span style={{ width: 22, height: 22, borderRadius: '50%', backgroundColor: '#fff' }} />}
                         {done && <div style={{ position: 'absolute', inset: 0 }}><TickRing from={tAttr + i * 2} size={DISC} /></div>}
                       </div>
@@ -479,7 +536,7 @@ export function C14({ words, dur }: BlockProps) {
       {/* ═════ Tramo B · para quién es, el botón y la llamada ═════ */}
       {frame >= tCut && frame < tRev + 7 && (
         <Push from={tCut} to={tRev + 7}>
-          <Impact hits={[tTu]} punches={[tAdapta]} tone="ivory" sound={false}>
+          <Impact hits={[tTu]} tone="ivory" sound={false}>
             <AbsoluteFill style={{ backgroundColor: C.ivory, color: C.ink }}>
               <AbsoluteFill style={{ backgroundImage: DOTS_LIGHT, backgroundSize: '56px 56px', backgroundPosition: `${frame * 0.35}px ${frame * 0.22}px` }} />
 
@@ -525,7 +582,7 @@ export function C14({ words, dur }: BlockProps) {
               {/* 3b · invierte en pauta: de Meta a los anuncios */}
               {pan > 0 && frame < tC + 12 && (
                 <AbsoluteFill style={{ transform: `translateX(${(1 - pan) * 2040}px)` }}>
-                  <div style={{ position: 'absolute', left: GRID.marginX, top: 240, opacity: 1 - toC, transform: `translateY(${-toC * 90}px)` }}>
+                  <div style={{ position: 'absolute', left: GRID.marginX, top: 240, opacity: 1 - toC, transform: `translateX(${-toC * 300}px)` }}>
                     <Say words={slice('invierte', 0, 'pauta')} cap align="left" style={{ ...bold(TYPE.display, '-0.05em'), lineHeight: 1.14, flexWrap: 'nowrap' }} />
                   </div>
                   <div style={{ opacity: 1 - toC, transform: `translateX(${-toC * 300}px)` }}>
@@ -741,9 +798,10 @@ export function C14({ words, dur }: BlockProps) {
       {/* ═════ Tramo C · el cierre y la tarjeta final ═════ */}
       <Reveal at={tRev}>
         <Push from={tRev - 6} to={dur + 18}>
-          <Impact strong={[tGrowth]} sound={false}>
+          <Impact soft={[tGrowth]} sound={false}>
             <AbsoluteFill style={{ backgroundColor: C.black, color: '#fff' }}>
-              <AbsoluteFill style={{ backgroundImage: DOTS_DARK, backgroundSize: '56px 56px', backgroundPosition: `${frame * 0.35}px ${frame * 0.22}px` }} />
+              {/* Un solo escenario para todo el tramo (luz cenital, horizonte y suelo): la despedida ocurre a media luz y el logotipo solo la sube */}
+              <Stage tone="resuelto" prev="neutral" mix={sageMix} light={0.34 + 0.66 * hit - 0.22 * settle} horizon={END.horizon} />
 
               {/* ── 5 · «Déjanos la parte tecnológica a nosotros» ── */}
               {frame < tTu2 + 6 && (
@@ -758,7 +816,7 @@ export function C14({ words, dur }: BlockProps) {
                 <div style={{ opacity: 1 - out5, transform: `translateY(${-out5 * 110}px)` }}>
                   <div style={{ position: 'absolute', left: 112, top: 70, ...bold(TYPE.slam, '-0.05em'), lineHeight: 1.1, transformOrigin: 'left center', opacity: Math.min(1, tuP * 1.6), transform: `scale(${1.7 - Math.min(1.06, tuP) * 0.7})` }}>Tú,</div>
                   <div style={{ position: 'absolute', left: GRID.marginX, top: 318 }}>
-                    <Rise words={slice('enfocate', 0, 'crecer')} colors={{ crecer: C.sage }} style={{ ...bold(TYPE.display, '-0.05em'), lineHeight: 1.14 }} />
+                    <Rise words={slice('enfocate', 0, 'crecer')} colors={{ crecer: SAGE_LIT }} style={{ ...bold(TYPE.display, '-0.05em'), lineHeight: 1.14 }} />
                   </div>
                 </div>
               )}
@@ -791,8 +849,8 @@ export function C14({ words, dur }: BlockProps) {
                   )}
 
                   {/* Nosotros: la ficha de SellNode y, a su lado, la parte tecnológica ya en orden */}
-                  <div style={{ transformOrigin: '1800px 820px', transform: `scale(${1 - aside * 0.28})`, opacity: 1 - aside * 0.45 }}>
-                    {(() => {
+                  <div style={{ transformOrigin: `${US_ORIGIN[0]}px ${US_ORIGIN[1]}px`, transform: `scale(${1 - aside * US_SHRINK})` }}>
+                    {frame < tEnd && (() => {
                       const p = sp(tRev, 11, 0.6)
                       const got = PILE.reduce((s, _, i) => s + bump(frame, tHop + i * 3 + 14, 4), 0)
                       return (
@@ -818,17 +876,64 @@ export function C14({ words, dur }: BlockProps) {
                 </div>
               )}
 
-              {/* ── La tarjeta final: el logo y el botón, nada más ── */}
-              {frame >= tEnd + 3 && (
+              {/* ── 6 · La pantalla final ── */}
+              {/* El símbolo deja la ficha «Nosotros» y vuela a su sitio dentro del logotipo */}
+              {frame >= tEnd && frame < tLogo && (() => {
+                // De dónde sale: el centro y el tamaño de la ficha ya encogida por `aside`.
+                const k0 = 1 - US_SHRINK
+                const from = { cx: US_ORIGIN[0] + (US.x + US.size / 2 - US_ORIGIN[0]) * k0, cy: US_ORIGIN[1] + (US.y + US.size / 2 - US_ORIGIN[1]) * k0, tile: US.size * k0, sym: 150 * k0 }
+                // A dónde llega: el símbolo del logotipo grande.
+                const kA = END.logoA.w / LOGO_VB
+                const to = { cx: 960 - END.logoA.w / 2 + (SYM.x + SYM.w / 2) * kA, cy: END.logoA.cy - END.logoA.w / LOGO_RATIO / 2 + (SYM.y + SYM.h / 2) * kA, sym: SYM.w * kA }
+                const pos = (f: number) => {
+                  // Viaje con arranque y frenada (no la curva de entrada): así cruza el cuadro durante los 10 cuadros y no espera parado.
+                  const p = interpolate(f, [tEnd, tLogo], [0, 1], ease)
+                  return { p, cx: lerp(from.cx, to.cx, p), cy: lerp(from.cy, to.cy, p) - Math.sin(Math.PI * p) * 130, sym: lerp(from.sym, to.sym, p) }
+                }
+                const now = pos(frame)
+                const tile = lerp(from.tile, to.sym * 1.2, now.p)
+                return (
+                  <>
+                    <div style={{ position: 'absolute', left: now.cx - tile / 2, top: now.cy - tile / 2, width: tile, height: tile, borderRadius: tile * 0.25, backgroundColor: '#fff', opacity: 1 - interpolate(now.p, [0.03, 0.24], [0, 1], clamp) }} />
+                    {/* Estela: cuatro copias cada vez más tenues, muy juntas (un quinto de cuadro entre una y otra), para que se lea como desenfoque y no como imagen triple */}
+                    {([[0.8, 0.08], [0.6, 0.12], [0.4, 0.18], [0.2, 0.28], [0, 1]] as const).map(([d, o]) => {
+                      const g = pos(frame - d)
+                      return <Img key={d} src={staticFile('brand/sellnode-simbolo.svg')} style={{ position: 'absolute', left: g.cx - g.sym / 2, top: g.cy - (g.sym * SYM.h) / SYM.w / 2, width: g.sym, opacity: o }} />
+                    })}
+                  </>
+                )
+              })()}
+
+              {frame >= tLogo - 1 && (
                 <>
-                  <Img src={staticFile('brand/sellnode-logo-inversa.svg')} style={{ position: 'absolute', left: 960 - 410, top: 372 - 68, width: 820, opacity: Math.min(1, logoIn * 3), transform: `scale(${0.7 + Math.min(1.06, logoIn) * 0.3})` }} />
-                  {ringT >= 0 && ringT < 1 && <div style={{ position: 'absolute', left: 960 - BTN.w / 2, top: 664 - BTN.h / 2, width: BTN.w, height: BTN.h, borderRadius: BTN.h / 2, border: `5px solid ${C.red}`, boxSizing: 'border-box', opacity: (1 - ringT) * 0.8, transform: `scale(${1 + ringT * 0.09}, ${1 + ringT * 0.5})` }} />}
-                  <div style={{ position: 'absolute', left: 960 - BTN.w / 2, top: 664 - BTN.h / 2 + (1 - bIn2) * 300, opacity: Math.min(1, Math.max(0, bIn2) * 1.8), transform: `scale(${(0.8 + bIn2 * 0.2) * (1 - press2 * 0.05) * (1 + Math.sin(frame / 8) * 0.006)})` }}>
-                    <Cta shine={frame < tClick2 ? interpolate(frame, [tEnd + 24, tEnd + 42], [-30, 130], easeOut) : interpolate(frame, [tClick2 + 28, tClick2 + 48], [-30, 130], easeOut)} nudge={bump(frame, tClick2 + 4, 5) * 14 + Math.max(0, Math.sin((frame - tClick2) / 6)) * (frame > tClick2 + 12 ? 6 : 0)}>
-                      <span>Agenda tu llamada de diagnóstico</span>
-                    </Cta>
-                  </div>
-                  <BigCursor from={tClick2 - 20} to={tClick2 - 2} click={tClick2} x0={1640} y0={1060} x1={1200} y1={722} ring="#fff" />
+                  {/* El golpe de luz: nace detrás del logotipo y lo sigue cuando sube */}
+                  {(() => {
+                    const a = 0.1 * hit - 0.062 * settle
+                    const wide = 1 + 0.4 * (hit - settle)
+                    return <AbsoluteFill style={{ background: `radial-gradient(ellipse ${1040 * wide}px ${460 * wide}px at 50% ${logoCy}px, rgba(243,241,236,${a}) 0%, rgba(243,241,236,${a * 0.42}) 38%, rgba(243,241,236,0) 72%)` }} />
+                  })()}
+
+                  {/* Del anuncio al cobro: un solo hilo, entero, que cruza el escenario por el horizonte y se pierde en los bordes */}
+                  <AbsoluteFill style={{ maskImage: THREAD_MASK, WebkitMaskImage: THREAD_MASK }}>
+                    <Thread a={[-40, END.horizon]} b={[1960, END.horizon]} bend={0} from={tLine1 + 3} draw={tLine2 - tLine1 - 8} tone="resuelto" period={96} />
+                  </AbsoluteFill>
+
+                  {/* El logotipo: se abre desde su símbolo hacia los dos lados */}
+                  {frame >= tLogo && <Img src={staticFile('brand/sellnode-logo-inversa.svg')} style={{ position: 'absolute', left: 960 - logoW / 2, top: logoCy - logoW / LOGO_RATIO / 2, width: logoW, clipPath: logoOpen < 1 ? `inset(-6px ${(LOGO_VB - SYM.x - SYM.w) * logoK * (1 - logoOpen)}px -6px ${SYM.x * logoK * (1 - logoOpen)}px)` : undefined }} />}
+
+                  {/* El eslogan, línea por línea con la voz */}
+                  <Title lines={['Del anuncio al cobro,', 'todo atribuido.']} from={[tLine1, tLine2]} accent={['todo', 'atribuido']} accentColor={SAGE_LIT} size={END.size} align="center" style={{ position: 'absolute', left: 0, right: 0, top: END.titleTop }} />
+
+                  {/* El botón, y el cursor que lo pulsa y se va */}
+                  {frame >= tBtn2 && (
+                    <div style={{ position: 'absolute', left: 960 - BTN.w / 2, top: END.btnY - BTN.h / 2 + (1 - bIn2) * 110, opacity: Math.min(1, bIn2 * 1.8), transform: `scale(${END.btnK * (1 + hover2 * 0.014) * press2})` }}>
+                      <Cta stage shine={interpolate(frame, [tBtn2 + 12, tBtn2 + 30], [-30, 130], easeOut)} nudge={bump(frame, tClick2 + 4, 5) * 14}>
+                        <span>Agenda tu llamada de diagnóstico</span>
+                      </Cta>
+                      <Beam w={BTN.w} h={BTN.h} r={BTN.h / 2} grow={1} from={tClick2 + 3} frames={40} start={0.62} len={0.2} />
+                    </div>
+                  )}
+                  <Pointer size={2.7} from={tClick2 - 27} out={tClick2 + 28} stops={[{ at: tClick2 - 23, x: 1560, y: 1030 }, { at: tClick2, x: 1196, y: END.btnY + 42, click: true, travel: 21 }, { at: tClick2 + 34, x: 1310, y: END.btnY + 190, travel: 16 }]} />
                 </>
               )}
             </AbsoluteFill>
@@ -836,9 +941,11 @@ export function C14({ words, dur }: BlockProps) {
         </Push>
       </Reveal>
 
-      {/* ── Sonido ── */}
-      {reach.map((f, i) => <Sfx key={`n${i}`} at={f} name="pop" volume={0.18} pitch={1 + i * 0.06} />)}
-      {NODES.map((_, i) => <Sfx key={`a${i}`} at={tAttr + i * 2} name="click" volume={0.14} pitch={1 + i * 0.05} />)}
+      {/* ── Sonido: uno por gesto, no uno por elemento ── */}
+      {/* La única serie del bloque: el hilo enciende los siete nodos y sube por la escala */}
+      {reach.map((f, i) => <Sfx key={`n${i}`} at={f} name="toque" volume={0.16} pitch={SCALE[i]} />)}
+      {/* Las siete marcas son una sola ola: un toque */}
+      <Sfx at={tAttr} name="toque" volume={0.2} pitch={SCALE[4]} />
       <Sfx at={tGather} name="whoosh" volume={0.12} />
       <Sfx at={tLugar - 2} name="impact" volume={0.2} />
       <Sfx at={tLugar + 2} name="ding" volume={0.22} />
@@ -850,10 +957,12 @@ export function C14({ words, dur }: BlockProps) {
       <Sfx at={tPor2 + 4} name="pop" volume={0.22} pitch={1.06} />
       <Sfx at={tick1} name="click" volume={0.24} />
       <Sfx at={tPan - 1} name="whoosh" volume={0.12} />
-      {TILE.ys.map((_, k) => <Sfx key={`t${k}`} at={tPauta - 4 + k * 4} name="pop" volume={0.2} pitch={1.12 + k * 0.06} />)}
+      {/* Los tres anuncios llegan en un gesto: suena el primero */}
+      <Sfx at={tPauta - 4} name="pop" volume={0.2} pitch={1.12} />
       <Sfx at={tick2} name="click" volume={0.24} pitch={1.06} />
       <Sfx at={tC + 13} name="pop" volume={0.18} />
-      {HEI.map((_, k) => <Sfx key={`d${k}`} at={tDatos + k * 2} name="click" volume={0.12} pitch={1 + k * 0.05} />)}
+      {/* Los cinco puntos de dato: un toque */}
+      <Sfx at={tDatos} name="toque" volume={0.16} />
       <Sfx at={tOrden} name="whoosh" volume={0.1} />
       <Sfx at={tSage + 8} name="ding" volume={0.2} />
       <Sfx at={tStrike} name="click" volume={0.4} />
@@ -863,20 +972,22 @@ export function C14({ words, dur }: BlockProps) {
       <Sfx at={tBtn + 3} name="pop" volume={0.25} />
       <Sfx at={tClick} name="click" volume={0.5} />
       <Sfx at={tDock} name="whoosh" volume={0.1} />
-      {FLOW.map((_, i) => <Sfx key={`f${i}`} at={tFlujo + i * 5} name="click" volume={0.16} pitch={1 + i * 0.05} />)}
+      {/* El recuadro que revisa los seis pasos: un solo sonido para todo el repaso */}
+      <Sfx at={tFlujo} name="tecleo" volume={0.16} />
       <Sfx at={tThread + 1} name="whoosh" volume={0.1} />
-      {FLOW.map((_, i) => <Sfx key={`g${i}`} at={tAdapta + i * 2 + 4} name="pop" volume={0.18} pitch={1 + i * 0.06} />)}
+      {/* El hilo se dobla a tu flujo: un pop cuando empieza a calzar, y la campana cuando calzó */}
+      <Sfx at={tAdapta + 4} name="pop" volume={0.2} />
       <Sfx at={tNegocio + 8} name="ding" volume={0.24} />
-      {PILE.map((_, i) => <Sfx key={`p${i}`} at={pileAt(i) + 1} name="pop" volume={0.18} pitch={0.9 + i * 0.05} />)}
-      {PILE.map((_, i) => <Sfx key={`h${i}`} at={tHop + i * 3 + 13} name="click" volume={0.18} pitch={1 + i * 0.06} />)}
+      {/* La parte tecnológica: un pop cuando empieza a amontonarse y un barrido cuando salta a nuestro lado; aterriza con el pop de «Tú» */}
+      <Sfx at={pileAt(0) + 1} name="pop" volume={0.18} pitch={0.9} />
+      <Sfx at={tHop + 8} name="barrido-s" volume={0.24} />
       <Sfx at={tTu2} name="pop" volume={0.24} />
       <Sfx at={tGrowth - 12} name="riser" volume={0.16} />
-      <Sfx at={tGrowth - 1} name="impact" volume={0.34} />
-      <Sfx at={tEnd - 1} name="whoosh" volume={0.16} />
-      <Sfx at={tEnd + 5} name="pop" volume={0.22} />
-      <Sfx at={tEnd + 13} name="pop" volume={0.24} pitch={1.12} />
-      <Sfx at={tClick2} name="click" volume={0.5} />
-      <Sfx at={tClick2 + 2} name="ding" volume={0.26} />
+      {/* Más bajo que antes: el acento mayor del cierre es el brillo del logotipo */}
+      <Sfx at={tGrowth - 1} name="impact" volume={0.24} />
+      {/* La pantalla final: silencio antes del logotipo, su brillo y el clic del botón. El remate de música lo pone Vsl. */}
+      <Sfx at={tLogo} name="brillo" volume={0.38} />
+      <Sfx at={tClick2} name="clic" volume={0.28} />
     </AbsoluteFill>
   )
 }

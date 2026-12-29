@@ -221,6 +221,23 @@ los nombres nuevos. Un sonido por gesto de cámara o de cursor, y silencio
 alrededor de los remates. Un efecto de un bloque se corta cuando el bloque se
 desmonta: lo que cruza un cambio de bloque lo pone la costura.
 
+**Niveles medidos (no oídos).** Los volúmenes de la tabla son los que pide un
+bloque; la mezcla real se midió con `capture/mezcla.py` y dejó tres ajustes en
+`src/sfx.ts` y `src/music.ts`:
+
+- `subcaida` y `error` llevan `gain` bajo (0,25 y 0,6): sus archivos son muy
+  densos y a ganancia 1 tapaban la voz y saturaban la mezcla.
+- Remotion mezcla la voz (mono) 3 dB por debajo de su archivo. Para conservar el
+  balance, efectos y música bajan lo mismo: `SFX_MASTER` 0,71, `UNDER_VOICE`
+  0,113 y `ALONE` 0,283. Así la música queda unos 14 dB bajo la voz y unos 6 dB
+  cuando suena sola.
+- La mezcla sale de Remotion cerca de -16 LUFS y con margen. El último paso del
+  render es el máster: ganancia hasta -14 LUFS y limitador a -1,5 dB (ver
+  README).
+
+Antes de dar por buena una mezcla nueva: ningún golpe más de 5 dB por encima de
+la voz, y cero muestras por encima de 0 dBFS.
+
 ### 8.5 Las costuras entre bloques
 
 Entre un bloque y el siguiente ya no hay corte seco: `src/seams.tsx` los cruza
@@ -237,4 +254,8 @@ de cada bloque se ven en movimiento y con el bloque vecino encima o debajo**:
 - El banco de pruebas de un bloque suelto (`C<N>`) no enseña las costuras. Se
   revisan con `Vsl` y dos bloques:
   `npx remotion render Vsl out/costura.mp4 --props='{"from":6,"to":7,"subs":false,"music":true}'`.
+- Las variantes ('viaje', 'telon', 'relevo', 'encoge', 'calce' y 'sigue') y
+  todos sus campos están descritos en la cabecera de `src/seams.tsx`. Las
+  coordenadas de cada corte se miden en cuadros reales: si cambia el final de un
+  bloque o el principio del siguiente, hay que volver a medir esa costura.
 

@@ -1,415 +1,625 @@
-import type { CSSProperties, ReactNode } from 'react'
-import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { AbsoluteFill, Easing, Img, cancelRender, continueRender, delayRender, interpolate, interpolateColors, staticFile, useCurrentFrame } from 'remotion'
 
-import { Impact, Say, Sfx, clamp, norm, range, useAt, type BlockProps, type Word } from '../kit'
-import { C, FONT, GRID, INK, TYPE } from '../theme'
+import { Beam, Kicker, Sfx, Stage, Thread, Tilt, Title, clamp, ease, glass, useAt, type BlockProps } from '../kit'
+import { C, FONT, MONO, PAPER } from '../theme'
 
 /**
- * C13 · Marcas que ya trabajan con SellNode.
+ * C13 · Marcas que ya manejan su operación comercial con SellNode.
  *
  * ┌──────────────────────────────────────────────────────────────────────────┐
- * │ CÓMO PONER LOS LOGOS REALES (faltan los archivos y el permiso de cada     │
- * │ marca; hasta entonces el muro muestra fichas «Logo pendiente»):           │
- * │                                                                          │
- * │ 1. Copia cada logo a  video/public/brand/clientes/  (SVG, o PNG con fondo │
- * │    transparente de al menos 800 px de ancho; versión para fondo blanco).  │
- * │ 2. En la lista LOGOS de abajo cambia una línea por cada marca:            │
- * │        { file: PENDIENTE }   →   { file: 'marca.svg', name: 'Marca' }     │
- * │    `name` es solo para saber cuál es; no se escribe en pantalla.          │
- * │    `scale` (opcional, 1 por defecto) agranda o achica un logo que se vea  │
- * │    desparejo junto a los demás: { file: 'marca.svg', scale: 1.2 }.        │
- * │ 3. Agrega o quita líneas si son más o menos marcas: el muro se acomoda    │
- * │    solo (hasta 8 en dos columnas, de 9 a 12 en tres) y los tiempos de     │
- * │    entrada, las marcas verdes y los hilos se reparten solos.              │
- * │                                                                          │
- * │ Nada más cambia. No pongas una marca sin su permiso (ESTANDAR.md, § 6).   │
+ * │ DE DÓNDE SALEN LOS CLIENTES. El repositorio es público, así que ningún    │
+ * │ nombre, usuario ni foto de cliente vive en el código. Todo se lee al      │
+ * │ renderizar de  video/public/clientes/clientes.json  (carpeta fuera de     │
+ * │ git), que es una lista con esta forma:                                    │
+ * │   [{ "nombre": "…", "usuario": "@…", "seguidores": "1,5 M",               │
+ * │      "verificado": true, "imagen": "clientes/cliente-1.png",              │
+ * │      "tipo": "persona" }]                                                 │
+ * │  · `imagen`: ruta dentro de public/ de la foto de perfil cuadrada         │
+ * │    (660 px) con el círculo ya recortado sobre fondo oscuro. No se le      │
+ * │    aplica ningún filtro; solo se deja fuera el filo del recorte.          │
+ * │  · `tipo`: 'persona' o 'logo' (al logo se le respeta todo su margen).     │
+ * │  · `seguidores`: el texto tal cual se quiere leer, sin la palabra         │
+ * │    «seguidores» (la pone la ficha).                                       │
+ * │  · `verificado`: dibuja el sello junto al nombre.                         │
+ * │                                                                           │
+ * │ CUÁNTOS CABEN. De 1 a 8; si la lista trae más, se muestran los primeros   │
+ * │ 8 y el render avisa. La ficha cambia para que la letra nunca baje del     │
+ * │ mínimo (nombre 44 px, mono 44 px):                                        │
+ * │  · 1 a 3: ficha completa (foto, nombre, usuario y seguidores).            │
+ * │  · 4: ficha estrecha (nombre hasta en dos renglones, seguidores en dos;   │
+ * │    el usuario solo si cabe a 44 px).                                      │
+ * │  · 5 a 8: dos filas trabadas de fichas compactas (foto, nombre y sello    │
+ * │    sobre la foto), con los hilos de arriba bajando por los pasillos.      │
+ * │                                                                           │
+ * │ SI FALTA EL ARCHIVO (un clon nuevo no lo trae) el bloque muestra tres     │
+ * │ fichas vacías, sin vistos ni hilos salvia, y avisa por consola. Si el     │
+ * │ archivo existe pero está mal escrito o vacío, el render se detiene con    │
+ * │ un mensaje: es preferible a publicar un muro vacío sin darse cuenta.      │
+ * │ No pongas a nadie sin su permiso (ESTANDAR.md, § 6).                      │
  * └──────────────────────────────────────────────────────────────────────────┘
  *
- * Dos escenas y una transición:
- *  1. Negro. «No tienes que creernos a nosotros.»: SellNode habla (el globo se
- *     escribe solo), se queda sin palabras y el globo se mete en su ficha.
- *  2. La ficha de SellNode abre un iris marfil y se queda a la derecha. Las
- *     marcas arman el muro (la primera columna llega desde la izquierda, las
- *     demás suben desde abajo); un hilo rojo las recorre, cada una queda
- *     marcada en verde, y los hilos entran a la ficha de SellNode como en su
- *     propio símbolo: tres líneas que entran a un nodo. Ahí la ficha se vuelve
- *     la tarjeta con el logo.
+ * Un solo escenario negro y una sola cámara; el nodo de SellNode es el mismo
+ * objeto de principio a fin:
+ *  1. «No tienes que creernos a nosotros.» El nodo de SellNode está solo bajo
+ *     la luz y encima entra la tesis. Al decir «nosotros» la palabra toma el
+ *     rojo de la marca y la luz baja: nos hacemos a un lado.
+ *  2. «Estas son algunas de las marcas»: el nodo baja al pie del cuadro
+ *     mientras sale la tesis, y cada cliente llega con su palabra, girado
+ *     desde el fondo, y recibe una vuelta de brillo al posarse.
+ *  3. «que ya manejan su operación comercial»: plano sostenido. De cada ficha
+ *     baja un hilo apagado hasta el nodo, uno por palabra, guiado por una
+ *     cabeza de luz.
+ *  4. «con SellNode»: los hilos se encienden en salvia, nace una luz salvia
+ *     alrededor del nodo (donde ocurre la conexión), el nodo late y recibe su
+ *     vuelta de brillo, y cada ficha, su visto, del centro hacia fuera.
+ *     Tres clientes, tres líneas que entran a un nodo: el símbolo de la marca.
+ * Rojo: solo «nosotros» y el símbolo. Salvia: solo la conexión del final.
  */
 
-const PENDIENTE = null
-type Brand = { file: string | null; name?: string; scale?: number }
+type Cliente = { nombre: string; usuario: string; seguidores: string; verificado: boolean; imagen: string; tipo: 'persona' | 'logo' }
 
-const LOGOS: Brand[] = [
-  { file: PENDIENTE },
-  { file: PENDIENTE },
-  { file: PENDIENTE },
-  { file: PENDIENTE },
-  { file: PENDIENTE },
-  { file: PENDIENTE },
-]
+const MAX = 8
+/** Sin archivo de clientes: cuántas fichas vacías se muestran. */
+const VACIAS = 3
+const ARCHIVO = 'clientes/clientes.json'
+
+const texto = (v: unknown) => (typeof v === 'string' ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '')
+
+function leer(json: unknown): Cliente[] {
+  if (!Array.isArray(json)) return []
+  const lista = json
+    .filter((c): c is Record<string, unknown> => typeof c === 'object' && c !== null)
+    .map(c => ({ nombre: texto(c.nombre), usuario: texto(c.usuario), seguidores: texto(c.seguidores), verificado: c.verificado === true || c.verificado === 'true', imagen: texto(c.imagen), tipo: c.tipo === 'logo' ? ('logo' as const) : ('persona' as const) }))
+    .filter(c => c.nombre !== '')
+  if (lista.length > MAX) console.warn(`Bloque 13: ${ARCHIVO} trae ${lista.length} clientes; se muestran los primeros ${MAX}.`)
+  return lista.slice(0, MAX)
+}
+
+/**
+ * Lee la lista al renderizar. `undefined`: cargando (el render espera); `null`: no hay archivo (fichas vacías, con aviso).
+ * Un archivo que existe pero no se puede leer, o sin ningún cliente con nombre, detiene el render con un mensaje.
+ */
+function useClientes() {
+  const [handle] = useState(() => delayRender('clientes del bloque 13'))
+  const [lista, setLista] = useState<Cliente[] | null | undefined>(undefined)
+  useEffect(() => {
+    let vivo = true
+    const falta = () => {
+      console.warn(`Bloque 13: falta public/${ARCHIVO}; se muestran fichas vacías.`)
+      if (vivo) setLista(null)
+      continueRender(handle)
+    }
+    fetch(staticFile(ARCHIVO)).then(
+      r => {
+        if (!r.ok) return falta()
+        r.json()
+          .then(json => {
+            const l = leer(json)
+            if (!l.length) throw new Error('no es una lista con al menos un cliente con nombre')
+            if (vivo) setLista(l)
+            continueRender(handle)
+          })
+          .catch(e => cancelRender(new Error(`Bloque 13: public/${ARCHIVO} inválido (${e instanceof Error ? e.message : String(e)})`)))
+      },
+      () => falta(),
+    )
+    return () => {
+      vivo = false
+    }
+  }, [handle])
+  return lista
+}
 
 /* ─────────────── Medidas ─────────────── */
 
-const ease = { ...clamp, easing: Easing.inOut(Easing.cubic) }
-const easeOut = { ...clamp, easing: Easing.out(Easing.cubic) }
-const easeIn = { ...clamp, easing: Easing.in(Easing.cubic) }
-const bold = (size: number, tracking = size >= 104 ? '-0.045em' : '-0.03em'): CSSProperties => ({ fontSize: size, fontWeight: 700, letterSpacing: tracking })
-const DOTS_DARK = 'radial-gradient(rgba(255,255,255,0.07) 2px, transparent 2.5px)'
-const DOTS_LIGHT = 'radial-gradient(rgba(21,23,24,0.07) 2px, transparent 2.5px)'
-const CARD_SHADOW = '0 2px 6px rgba(21,23,24,0.06), 0 36px 80px rgba(21,23,24,0.14)'
+type Modo = 'amplia' | 'estrecha' | 'compacta'
+/** Las tres fichas. Ninguna se escala: cada una tiene su propia composición para que la letra no baje del mínimo. */
+const FICHA = {
+  amplia: { w: 536, h: 572, r: 36, pad: 36, top: 38, avatar: 240, visto: 26 },
+  estrecha: { w: 399, h: 572, r: 32, pad: 26, top: 38, avatar: 216, visto: 24 },
+  compacta: { w: 440, h: 272, r: 28, pad: 18, top: 0, avatar: 124, visto: 17 },
+} as const
+/** Zona de las fichas. */
+const AREA = { w: 1680, h: 572, top: 84 }
+/** El nodo de SellNode al pie, donde entran los hilos. */
+const HUB = { x: 960, y: 918, size: 156 }
+/** El nodo en la primera escena: solo en el centro, y luego bajo la tesis. */
+const HERO = { y0: 548, size0: 300, y: 716, size: 256 }
+const CX = 960
 
-/** El muro: a la izquierda, en la retícula. */
-const WALL = { x: GRID.marginX, y: 320, w: 980, h: 670 }
-const GAP = 40
-/** SellNode: a la derecha, a la altura del centro del muro. Primero es una ficha; al final, la tarjeta con el logo. */
-const HUB = { cx: 1560, cy: WALL.y + WALL.h / 2, tile: 220, w: 480, h: 210 }
+type Pt = [number, number]
+type Cell = { x: number; y: number; cx: number; bottom: number; arriba: boolean }
+
 /**
- * Los hilos se juntan en un punto (donde quedará el borde izquierdo de la tarjeta) y siguen como un solo
- * trazo hasta entrar por el borde de la ficha, unos píxeles adentro: nunca queda una punta en el aire.
+ * Reparte `n` fichas. Hasta 4, una fila. De 5 a 8, dos filas trabadas como ladrillos: el centro de cada ficha de
+ * arriba cae sobre un pasillo de la fila de abajo (o justo fuera de ella), y por ahí baja su hilo sin esconderse.
  */
-const MERGE_X = HUB.cx - HUB.w / 2 + 6
-const HUB_IN = HUB.cx - HUB.tile / 2 + 8
-
-const COLS = LOGOS.length <= 8 ? Math.min(2, LOGOS.length) : 3
-const ROWS = Math.ceil(LOGOS.length / COLS)
-const TILE_W = (WALL.w - (COLS - 1) * GAP) / COLS
-const TILE_H = Math.min(240, (WALL.h - (ROWS - 1) * GAP) / ROWS)
-const WALL_TOP = WALL.y + (WALL.h - (ROWS * TILE_H + (ROWS - 1) * GAP)) / 2
-const cell = (i: number) => {
-  const r = Math.floor(i / COLS)
-  const c = i % COLS
-  return { r, c, x: WALL.x + c * (TILE_W + GAP), y: WALL_TOP + r * (TILE_H + GAP) }
-}
-const rowY = (r: number) => WALL_TOP + r * (TILE_H + GAP) + TILE_H / 2
-
-/** El hilo de una fila: recto por detrás de sus fichas, en curva hasta el punto de unión y recto hasta SellNode. */
-function thread(r: number) {
-  const xs = WALL.x + TILE_W / 2
-  const x0 = WALL.x + WALL.w
-  const y = rowY(r)
-  const k = (MERGE_X - x0) * 0.55
-  const p = [[x0, y], [x0 + k, y], [MERGE_X - k, HUB.cy], [MERGE_X, HUB.cy]]
-  const bez = (t: number) => {
-    const u = 1 - t
-    return [0, 1].map(a => u * u * u * p[0][a] + 3 * u * u * t * p[1][a] + 3 * u * t * t * p[2][a] + t * t * t * p[3][a])
+function reparto(n: number) {
+  if (n <= 4) {
+    const modo: Modo = n === 4 ? 'estrecha' : 'amplia'
+    const { w, h } = FICHA[modo]
+    const gap = n === 2 ? 84 : n === 3 ? 36 : 28
+    const x0 = CX - (n * w + (n - 1) * gap) / 2
+    const cells: Cell[] = Array.from({ length: n }, (_, i) => ({ x: x0 + i * (w + gap), y: AREA.top, cx: x0 + i * (w + gap) + w / 2, bottom: AREA.top + h, arriba: false }))
+    return { modo, w, h, cells, pie: AREA.top + h }
   }
-  const N = 40
-  const pts = Array.from({ length: N + 1 }, (_, j) => bez(j / N))
+  const modo: Modo = 'compacta'
+  const cols = Math.ceil(n / 2)
+  const abajo = n - cols
+  const gx = 56
+  const gy = 28
+  const h = (AREA.h - gy) / 2
+  // Con filas iguales, una se corre a la izquierda y la otra a la derecha un cuarto de paso.
+  const trabada = abajo === cols
+  const w = Math.min(FICHA.compacta.w, trabada ? (AREA.w - (cols - 0.5) * gx) / (cols + 0.5) : (AREA.w - (cols - 1) * gx) / cols)
+  const paso = w + gx
+  const corre = trabada ? paso / 4 : 0
+  const cells: Cell[] = []
+  for (let i = 0; i < n; i++) {
+    const arriba = i < cols
+    const k = arriba ? i : i - cols
+    const inRow = arriba ? cols : abajo
+    const x = CX - (inRow * w + (inRow - 1) * gx) / 2 + k * paso + (arriba ? -corre : corre)
+    const y = AREA.top + (arriba ? 0 : h + gy)
+    cells.push({ x, y, cx: x + w / 2, bottom: y + h, arriba })
+  }
+  return { modo, w, h, cells, pie: AREA.top + AREA.h }
+}
+
+/** Dónde entra al nodo el hilo de una ficha: por el lado que le queda más cerca, o por arriba si la ficha está encima del nodo. */
+function puerto(cx: number, desde: number): { b: Pt; via: Pt } {
+  const half = HUB.size / 2 - 2
+  const dx = cx - HUB.x
+  if (Math.abs(dx) > half + 60) return { b: [HUB.x + Math.sign(dx) * half, HUB.y], via: [cx, HUB.y] }
+  const top = HUB.y - half
+  return { b: [HUB.x + dx * 0.35, top], via: [cx, Math.max(desde + 20, top - 40)] }
+}
+
+/* ─────────────── Hilos ─────────────── */
+
+/** El recorrido de un hilo, con puntos de muestra para saber dónde va su punta. */
+type Ruta = { a: Pt; b: Pt; via: Pt; tallo?: Pt; d: string; pts: Pt[]; acc: number[] }
+
+/**
+ * De la ficha al nodo: una curva y, para las fichas de la fila de arriba, antes un tallo recto que baja por el pasillo
+ * hasta pasar la fila de abajo. (La cuenta por longitud es la de `alongCurve` de kit.tsx, que no se exporta.)
+ */
+function ruta(c: Cell, pie: number): Ruta {
+  const a: Pt = [c.cx, c.bottom + 1]
+  const tallo: Pt | undefined = c.arriba ? [c.cx, pie + 14] : undefined
+  const p0 = tallo ?? a
+  const { b, via } = puerto(c.cx, p0[1])
+  const pts: Pt[] = tallo ? [a] : []
+  const N = 48
+  for (let i = 0; i <= N; i++) {
+    const t = i / N
+    pts.push([(1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * via[0] + t * t * b[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * via[1] + t * t * b[1]])
+  }
   const acc = [0]
-  for (let j = 1; j <= N; j++) acc.push(acc[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]))
-  const straight = x0 - xs
-  const total = straight + acc[N] + (HUB_IN - MERGE_X)
-  /** Punto del hilo a una fracción (0 a 1) de su largo. */
-  const at = (f: number) => {
-    const d = Math.max(0, Math.min(1, f)) * total
-    if (d <= straight) return [xs + d, y]
-    const s = d - straight
-    if (s >= acc[N]) return [MERGE_X + (s - acc[N]), HUB.cy]
-    let j = 1
-    while (j < N && acc[j] < s) j++
-    const m = (s - acc[j - 1]) / Math.max(1e-6, acc[j] - acc[j - 1])
-    return [pts[j - 1][0] + (pts[j][0] - pts[j - 1][0]) * m, pts[j - 1][1] + (pts[j][1] - pts[j - 1][1]) * m]
+  for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+  return { a, b, via, tallo, d: `M${a[0]},${a[1]} ${tallo ? `L${tallo[0]},${tallo[1]} ` : ''}Q${via[0]},${via[1]} ${b[0]},${b[1]}`, pts, acc }
+}
+
+/** Punto del recorrido en la fracción `f` de su longitud. */
+function enRuta(r: Ruta, f: number): Pt {
+  const last = r.pts.length - 1
+  const want = r.acc[last] * Math.max(0, Math.min(1, f))
+  for (let i = 1; i <= last; i++) {
+    if (r.acc[i] >= want) {
+      const k = (want - r.acc[i - 1]) / Math.max(1e-6, r.acc[i] - r.acc[i - 1])
+      return [r.pts[i - 1][0] + (r.pts[i][0] - r.pts[i - 1][0]) * k, r.pts[i - 1][1] + (r.pts[i][1] - r.pts[i - 1][1]) * k]
+    }
   }
-  const d = `M${xs},${y} L${x0},${y} C${p[1][0]},${p[1][1]} ${p[2][0]},${p[2][1]} ${p[3][0]},${p[3][1]} L${HUB_IN},${HUB.cy}`
-  /** Fracción del largo a la que el hilo pasa por el centro de la columna `c`. */
-  const fracAt = (c: number) => (c * (TILE_W + GAP)) / total
-  /** Fracción a la que el hilo llega al punto de unión. */
-  const mergeAt = (straight + acc[N]) / total
-  return { d, at, fracAt, mergeAt }
-}
-const THREADS = Array.from({ length: ROWS }, (_, r) => thread(r))
-
-/* ─────────────── Piezas ─────────────── */
-
-/** El símbolo de SellNode: tres líneas que entran a un nodo. */
-function Symbol({ width }: { width: number }) {
-  return <Img src={staticFile('brand/sellnode-simbolo.svg')} style={{ width, display: 'block' }} />
+  return r.b
 }
 
-/** Marca verde: el círculo se llena y el visto se dibuja. */
-function Check({ from, size = 68 }: { from: number; size?: number }) {
+/** La cabeza de luz que guía al hilo apagado mientras se dibuja; se apaga al llegar al nodo. */
+function Cabeza({ r, from, draw }: { r: Ruta; from: number; draw: number }) {
   const frame = useCurrentFrame()
-  const { fps } = useVideoConfig()
-  const p = spring({ frame: frame - from, fps, config: { damping: 9, mass: 0.5 } })
-  const draw = interpolate(frame, [from + 2, from + 8], [0, 1], easeOut)
-  if (frame < from) return null
+  if (frame < from || frame > from + draw) return null
+  const f = ease(frame, from, draw)
+  const [x, y] = enRuta(r, f)
+  const o = Math.min(1, (frame - from + 1) / 2) * interpolate(f, [0.9, 1], [1, 0], { ...clamp, easing: Easing.in(Easing.quad) })
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" style={{ position: 'absolute', top: -size * 0.3, right: -size * 0.3, transform: `scale(${0.3 + p * 0.7}) rotate(${(1 - Math.min(1, p)) * -40}deg)`, filter: 'drop-shadow(0 8px 14px rgba(79,122,94,0.4))' }}>
-      <circle cx="20" cy="20" r="19" fill={C.sage} />
-      <path d="M11.5 20.5 L17.5 26.5 L29 14.5" fill="none" stroke="#fff" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - draw} />
+    <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }}>
+      <g opacity={o}>
+        <circle cx={x} cy={y} r={16} fill={C.ivory} fillOpacity={0.2} />
+        <circle cx={x} cy={y} r={7} fill={C.ivory} />
+      </g>
     </svg>
   )
 }
 
-/** La ficha de una marca. Sin archivo, es un hueco diseñado que dice «Logo pendiente». */
-function BrandTile({ brand }: { brand: Brand }) {
+/**
+ * Un hilo con tallo (solo con dos filas de fichas): `Thread` del kit dibuja una sola curva, y aquí hace falta bajar
+ * recto por el pasillo antes de curvar. Mismo trazo, mismo halo salvia y mismo pulso que `Thread`.
+ */
+function HiloConTallo({ r, from, draw, sage, pulse, period = 54, phase = 0, dots }: { r: Ruta; from: number; draw: number; sage?: boolean; pulse?: boolean; period?: number; phase?: number; dots?: boolean }) {
   const frame = useCurrentFrame()
-  const narrow = TILE_W < 440
+  if (frame < from) return null
+  const drawn = ease(frame, from, draw)
+  const line = { d: r.d, fill: 'none' as const, pathLength: 1 }
+  const seg = (s: number, e: number) => ({ strokeDasharray: `${Math.max(0, e - s)} 3`, strokeDashoffset: -s })
+  const L = 0.07
+  let head = -1
+  if (pulse && frame >= from + draw) {
+    const tt = (((frame - (from + draw - phase)) % period) + period) % period
+    head = (tt / (period * 0.6)) * (1 + L)
+    if (head > 1 + L) head = -1
+  }
+  const ps = Math.max(0, head - L)
+  const pe = Math.min(head, 1)
+  const dot = sage ? C.sage : PAPER.soft
   return (
-    <div style={{ width: TILE_W, height: TILE_H, borderRadius: 32, backgroundColor: '#fff', boxShadow: CARD_SHADOW, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      {brand.file ? (
-        <Img src={staticFile(`brand/clientes/${brand.file}`)} style={{ maxWidth: '68%', maxHeight: '56%', objectFit: 'contain', transform: `scale(${brand.scale ?? 1})` }} />
-      ) : (
+    <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }}>
+      <path {...line} stroke="#fff" strokeOpacity={0.3} strokeWidth={2.5} {...seg(0, drawn)} />
+      {sage && (
+        <g>
+          <path {...line} stroke={C.sage} strokeOpacity={0.3} strokeWidth={10} {...seg(0, drawn)} />
+          <path {...line} stroke={C.sage} strokeWidth={3.5} {...seg(0, drawn)} />
+        </g>
+      )}
+      {head >= 0 && pe > ps && (
+        <g>
+          <path {...line} stroke={sage ? C.sage : C.ivory} strokeOpacity={sage ? 0.55 : 0.15} strokeWidth={9} strokeLinecap="round" {...seg(ps, pe)} />
+          <path {...line} stroke={C.ivory} strokeWidth={3} strokeLinecap="round" {...seg(ps, pe)} />
+        </g>
+      )}
+      {dots && (
         <>
-          {/* Borde punteado que camina: se nota que el hueco espera algo */}
-          <svg width={TILE_W} height={TILE_H} style={{ position: 'absolute', inset: 0 }}>
-            <rect x={13} y={13} width={TILE_W - 26} height={TILE_H - 26} rx={21} fill="none" stroke={C.line} strokeWidth={3.5} strokeDasharray="16 13" strokeDashoffset={-frame * 0.7} strokeLinecap="round" />
-          </svg>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, color: INK.mid, ...bold(TYPE.micro), lineHeight: 1.08, textAlign: 'center', whiteSpace: 'nowrap' }}>
-            <svg width={narrow || TILE_H < 170 ? 0 : 64} height={narrow || TILE_H < 170 ? 0 : 64} viewBox="0 0 24 24" style={{ flex: 'none' }}>
-              <rect x="2.5" y="4" width="19" height="16" rx="3.6" fill="none" stroke={INK.soft} strokeWidth="2" />
-              <circle cx="8.3" cy="9.6" r="1.9" fill={INK.soft} />
-              <path d="M4.5 17.5 L10 12.4 L13.4 15.4 L16 13.2 L19.6 17.5" fill="none" stroke={INK.soft} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            {narrow ? <span>Logo<br />pendiente</span> : 'Logo pendiente'}
-          </div>
+          <circle cx={r.a[0]} cy={r.a[1]} r={6} fill={dot} opacity={Math.min(1, drawn * 8)} />
+          <circle cx={r.b[0]} cy={r.b[1]} r={6} fill={dot} opacity={drawn >= 1 ? 1 : 0} />
         </>
+      )}
+    </svg>
+  )
+}
+
+/* ─────────────── Letra ─────────────── */
+
+/** Ancho aproximado de un texto en DejaVu Sans negrita, en em (para que un nombre largo no se salga de la ficha). */
+const EM: Record<string, number> = { ' ': 0.35, i: 0.34, j: 0.34, l: 0.34, f: 0.44, t: 0.48, r: 0.49, c: 0.59, s: 0.6, z: 0.58, m: 1.04, w: 0.92, M: 1, W: 1.1, I: 0.37, J: 0.37, '.': 0.38, ',': 0.38, '-': 0.42, '&': 0.87 }
+const emNegrita = (s: string) => Array.from(s).reduce((a, ch) => a + (EM[ch] ?? (ch >= 'A' && ch <= 'Z' ? 0.77 : 0.7)), 0)
+const MONO_EM = 0.602
+/** Letra más pequeña que se admite en un nombre. */
+const NOMBRE_MIN = 44
+
+/**
+ * El nombre en uno o dos renglones. Va en uno, hasta `max` px, si cabe con al menos `corte` px; si no, se parte por
+ * el espacio que deja los renglones más parejos (hasta `max2` px). Nunca baja de 44 px: lo que no quepa lleva puntos suspensivos.
+ */
+function renglones(nombre: string, ancho: number, max: number, corte: number, max2: number): { lineas: string[]; size: number } {
+  const cabe = (s: string) => Math.floor(ancho / Math.max(0.1, emNegrita(s) - 0.03 * s.length))
+  const uno = cabe(nombre)
+  const palabras = nombre.split(/\s+/)
+  if (uno >= corte || palabras.length < 2) return { lineas: [nombre], size: Math.max(NOMBRE_MIN, Math.min(max, uno)) }
+  let mejor = 1
+  let dif = Infinity
+  for (let k = 1; k < palabras.length; k++) {
+    const d = Math.abs(emNegrita(palabras.slice(0, k).join(' ')) - emNegrita(palabras.slice(k).join(' ')))
+    if (d < dif) {
+      dif = d
+      mejor = k
+    }
+  }
+  const lineas = [palabras.slice(0, mejor).join(' '), palabras.slice(mejor).join(' ')]
+  return { lineas, size: Math.max(NOMBRE_MIN, Math.min(max2, cabe(lineas[0]), cabe(lineas[1]))) }
+}
+
+/* ─────────────── Piezas ─────────────── */
+
+/** Sello de verificado: roseta marfil con visto en tinta. Es un dato del perfil, no la marca de SellNode (esa es el visto salvia del final). */
+function Sello({ size }: { size: number }) {
+  const N = 96
+  const pts: string[] = []
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2
+    const r = 20.6 + 1.9 * Math.cos(a * 10)
+    pts.push(`${(24 + r * Math.cos(a)).toFixed(2)},${(24 + r * Math.sin(a)).toFixed(2)}`)
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" style={{ flex: 'none' }}>
+      <polygon points={pts.join(' ')} fill={C.ivory} />
+      <path d="M15.2 24.6 L21.4 30.6 L33 18.4" fill="none" stroke={C.black} strokeWidth={4.6} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** El visto salvia que recibe cada ficha al quedar unida a SellNode. Va sobre el borde de abajo, donde nace su hilo. */
+function Visto({ x, y, r, from }: { x: number; y: number; r: number; from: number }) {
+  const frame = useCurrentFrame()
+  if (frame < from) return null
+  const p = ease(frame, from, 12)
+  const draw = ease(frame, from + 3, 10)
+  const ring = ease(frame, from, 20)
+  return (
+    <svg width={r * 6} height={r * 6} viewBox="-60 -60 120 120" style={{ position: 'absolute', left: x - r * 3, top: y - r * 3, overflow: 'visible' }}>
+      {/* Una onda que se abre una vez, en lugar de un rebote */}
+      <circle r={20 + 26 * ring} fill="none" stroke={C.sage} strokeWidth={2.5} opacity={0.7 * (1 - ring)} />
+      <g transform={`scale(${0.5 + 0.5 * p})`} opacity={Math.min(1, p * 2)}>
+        <circle r={23} fill="#121415" />
+        <circle r={19.5} fill={C.sage} />
+        <path d="M-8.4 0.6 L-2.6 6.4 L8.8 -5.6" fill="none" stroke="#fff" strokeWidth={4.4} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} />
+      </g>
+    </svg>
+  )
+}
+
+const cardBase: CSSProperties = { ...glass, backgroundColor: 'rgba(19,21,22,0.95)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: FONT }
+
+/** La foto de perfil, tal cual, recortada en círculo. Si la imagen no carga, queda la inicial. `sello`: el verificado va montado sobre la foto (ficha compacta). */
+function Foto({ c, d, sello }: { c: Cliente; d: number; sello?: boolean }) {
+  const [rota, setRota] = useState(false)
+  // La imagen trae el círculo ya recortado sobre fondo oscuro, con un filo en el borde. A la foto de una persona se le
+  // deja fuera un 2 % por lado; a un logo, solo el filo (0,75 %), para no comerle el margen que rodea su dibujo.
+  const zoom = c.tipo === 'logo' ? 101.5 : 104
+  const aro = Math.round(d * 0.0375)
+  return (
+    <div style={{ position: 'relative', width: d, height: d, flex: 'none' }}>
+      {/* Aro fino, separado de la foto */}
+      <div style={{ position: 'absolute', inset: -aro, borderRadius: '50%', border: '2px solid rgba(255,255,255,0.16)' }} />
+      <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', overflow: 'hidden', backgroundColor: '#1D2022', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {c.imagen && !rota ? (
+          <Img src={staticFile(c.imagen)} onError={() => setRota(true)} style={{ position: 'absolute', left: `${(100 - zoom) / 2}%`, top: `${(100 - zoom) / 2}%`, width: `${zoom}%`, height: `${zoom}%`, objectFit: 'cover' }} />
+        ) : (
+          <span style={{ fontWeight: 700, fontSize: d * 0.47, letterSpacing: '-0.04em', color: PAPER.soft }}>{Array.from(c.nombre)[0]?.toUpperCase()}</span>
+        )}
+      </div>
+      {sello && (
+        <div style={{ position: 'absolute', right: -8, bottom: -6, width: 48, height: 48, borderRadius: '50%', backgroundColor: '#131516', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Sello size={40} />
+        </div>
       )}
     </div>
   )
 }
 
+type Letra = { lineas: string[]; size: number }
+
+/** Cómo se escribe el nombre de un cliente en cada ficha (ancho útil, tamaños y sitio para el sello). */
+function letraDe(c: Cliente, modo: Modo, w: number): Letra {
+  const inner = w - FICHA[modo].pad * 2
+  if (modo === 'compacta') return renglones(c.nombre, inner, 56, 50, 50)
+  if (modo === 'estrecha') return renglones(c.nombre, inner - (c.verificado ? 40 + 12 : 0), 58, 50, 56)
+  return renglones(c.nombre, inner - (c.verificado ? 44 + 12 : 0), 60, 48, 52)
+}
+
+/** El nombre, en uno o dos renglones, centrado en un bloque de alto fijo (el mismo en todas las fichas); el sello, si va, al final del último. */
+function Nombre({ n, sello, ancho, alto }: { n: Letra; sello: number; ancho: number; alto: number }) {
+  return (
+    <div style={{ height: alto, display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: 'none' }}>
+      {n.lineas.map((l, i) => (
+        <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, maxWidth: ancho, height: Math.round(n.size * 1.12), flex: 'none' }}>
+          <span style={{ fontWeight: 700, fontSize: n.size, lineHeight: 1.1, letterSpacing: '-0.03em', color: PAPER.strong, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l}</span>
+          {sello > 0 && i === n.lineas.length - 1 && <Sello size={sello} />}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /**
- * Renglón del titular que ya está puesto, apenas visible, y se enciende palabra
- * por palabra con la voz: lo mismo que `Say` con `ghost`, pero el golpe de
- * escala de cada palabra se mide con su largo, para que a este tamaño una
- * palabra larga no se monte sobre la de al lado.
+ * La ficha de un cliente. Completa: foto, nombre (con sello si está verificado), usuario y seguidores. Estrecha (4
+ * clientes): lo mismo, con el nombre hasta en dos renglones y los seguidores en dos. Compacta (5 a 8): foto, nombre
+ * y sello. Sin cliente, una ficha vacía y discreta.
  */
-function Lit({ words, mark = [], style }: { words: Word[]; mark?: string[]; style?: CSSProperties }) {
-  const frame = useCurrentFrame()
-  const { fps } = useVideoConfig()
-  const marks = mark.map(norm)
-  const word = (w: Word, i: number, marked: boolean) => {
-    const t0 = Math.round(w.start * fps) - 2
-    const p = spring({ frame: frame - t0, fps, config: { damping: 13, mass: 0.45 } })
-    const lit = Math.min(1, p * 1.6)
-    // Una letra mide ~0,58 em: así cada lado crece como mucho ~0,17 em, menos que el espacio entre palabras (0,26 em).
-    const grow = Math.min(0.18, 0.6 / Math.max(1, w.text.length))
+function Ficha({ c, modo, w, dos, conUsuario }: { c: Cliente | null; modo: Modo; w: number; dos: boolean; conUsuario: boolean }) {
+  const F = FICHA[modo]
+  const inner = w - F.pad * 2
+  const base: CSSProperties = { ...cardBase, width: w, height: F.h, borderRadius: F.r, padding: `${F.top}px ${F.pad}px 0`, justifyContent: modo === 'compacta' ? 'center' : 'flex-start' }
+  const raya = (mt: number) => <div style={{ width: inner, height: 1, backgroundColor: 'rgba(255,255,255,0.12)', marginTop: mt, flex: 'none' }} />
+  if (!c) {
+    const bar = (k: number, h: number, o: number, mt: number): CSSProperties => ({ width: inner * k, height: h, borderRadius: h / 2, backgroundColor: `rgba(255,255,255,${o})`, marginTop: mt, flex: 'none' })
     return (
-      <span key={i} style={{ position: 'relative', display: 'inline-block', opacity: 0.16 + 0.84 * lit, transform: `scale(${frame < t0 ? 1 : 1 + grow * (1 - Math.min(1, p))})`, color: marked ? '#fff' : undefined }}>
-        {w.text}
-      </span>
+      <div style={base}>
+        <div style={{ width: F.avatar, height: F.avatar, borderRadius: '50%', border: '2px solid rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.04)', boxSizing: 'border-box', flex: 'none' }} />
+        <div style={bar(0.65, modo === 'compacta' ? 24 : 30, 0.13, modo === 'compacta' ? 26 : 50)} />
+        {modo !== 'compacta' && (
+          <>
+            <div style={bar(0.47, 20, 0.08, 30)} />
+            <div style={{ width: inner, height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginTop: 40, flex: 'none' }} />
+            <div style={bar(0.56, 20, 0.08, 36)} />
+          </>
+        )}
+      </div>
     )
   }
+  const mono: CSSProperties = { display: 'flex', alignItems: 'center', fontFamily: MONO, fontWeight: 700, lineHeight: 1, whiteSpace: 'pre', flex: 'none' }
+
+  const n = letraDe(c, modo, w)
+
+  if (modo === 'compacta') {
+    return (
+      <div style={base}>
+        <Foto c={c} d={F.avatar} sello={c.verificado} />
+        <div style={{ height: dos ? 12 : 20, flex: 'none' }} />
+        <Nombre n={n} sello={0} ancho={inner} alto={dos ? 112 : 64} />
+      </div>
+    )
+  }
+
+  if (modo === 'estrecha') {
+    return (
+      <div style={base}>
+        <Foto c={c} d={F.avatar} />
+        <div style={{ height: 26, flex: 'none' }} />
+        <Nombre n={n} sello={c.verificado ? 40 : 0} ancho={inner} alto={dos ? 126 : 68} />
+        {conUsuario && <div style={{ ...mono, marginTop: 4, height: 54, fontSize: 44, color: PAPER.soft }}>{c.usuario}</div>}
+        {raya(18)}
+        {c.seguidores && (
+          <>
+            <div style={{ ...mono, marginTop: 18, height: 58, fontSize: Math.max(44, Math.min(56, Math.floor(inner / (c.seguidores.length * MONO_EM)))), color: PAPER.strong, letterSpacing: '-0.02em' }}>{c.seguidores}</div>
+            <div style={{ ...mono, height: 50, fontSize: 44, color: PAPER.soft, letterSpacing: '-0.02em' }}>seguidores</div>
+          </>
+        )}
+      </div>
+    )
+  }
+
+  // Un usuario de más de 17 letras no cabe a 44 px: se achica hasta 34 y, si aun así no cabe, se corta.
+  const userSize = Math.max(34, Math.min(44, Math.floor(inner / (Math.max(1, c.usuario.length) * MONO_EM))))
+  const fans = c.seguidores ? `${c.seguidores} seguidores` : ''
+  const fansSize = Math.max(34, Math.min(44, Math.floor(inner / (Math.max(1, fans.length) * (MONO_EM - 0.02)))))
   return (
-    <div style={{ display: 'flex', flexWrap: 'nowrap', justifyContent: 'flex-start', gap: '0 0.26em', ...style }}>
-      {words.map((w, i) => {
-        if (!marks.includes(norm(w.text))) return word(w, i, false)
-        const t0 = Math.round(w.start * fps)
-        const sweep = interpolate(frame, [t0, t0 + 7], [0, 1], easeOut)
-        return (
-          <span key={`m${i}`} style={{ position: 'relative', display: 'inline-flex', padding: '0 0.16em' }}>
-            <span style={{ position: 'absolute', inset: '0.06em 0 0.02em', backgroundColor: C.red, borderRadius: '0.14em', transformOrigin: 'left', transform: `scaleX(${sweep}) rotate(-1.2deg)` }} />
-            {word(w, i, true)}
-          </span>
-        )
-      })}
+    <div style={base}>
+      <Foto c={c} d={F.avatar} />
+      <div style={{ height: dos ? 14 : 28, flex: 'none' }} />
+      <Nombre n={n} sello={c.verificado ? 44 : 0} ancho={inner} alto={dos ? 116 : 68} />
+      <div style={{ ...mono, marginTop: 4, height: dos ? 48 : 54, fontSize: userSize, color: PAPER.soft, maxWidth: inner }}>
+        <span style={{ minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.usuario}</span>
+      </div>
+      {raya(dos ? 10 : 18)}
+      {fans && (
+        <div style={{ ...mono, marginTop: dos ? 10 : 16, height: 54, fontSize: fansSize, letterSpacing: '-0.02em', color: PAPER.soft }}>
+          <span style={{ color: PAPER.strong }}>{c.seguidores}</span> seguidores
+        </div>
+      )}
     </div>
   )
 }
 
-/** Renglón cuyas palabras suben por una ranura, cada una cuando se dice. */
-function Rise({ words, strong = [], style }: { words: Word[]; strong?: string[]; style?: CSSProperties }) {
-  const frame = useCurrentFrame()
-  const { fps } = useVideoConfig()
-  return (
-    <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '0 0.27em', ...style }}>
-      {words.map((w, i) => {
-        const t0 = Math.round(w.start * fps) - 2
-        const p = interpolate(frame, [t0, t0 + 8], [0, 1], { ...clamp, easing: Easing.out(Easing.exp) })
-        const clean = w.text.replace(/[.,:]+$/, '')
-        return (
-          <span key={i} style={{ display: 'inline-block', overflow: 'hidden', padding: '0 0.04em 0.12em', margin: '0 -0.04em' }}>
-            <span style={{ display: 'inline-block', transform: `translateY(${(1 - p) * 112}%)`, color: strong.includes(clean.toLowerCase()) ? INK.strong : undefined }}>{clean}</span>
-          </span>
-        )
-      })}
-    </div>
-  )
-}
-
-const BARS = [820, 700, 440]
+/** Curva de viaje para una pieza que ya está en cuadro y cambia de sitio: arranca suave (la de `Pointer`). `EASE` queda para lo que entra. */
+const VIAJE = Easing.bezier(0.3, 0, 0.1, 1)
 
 export function C13({ words, dur }: BlockProps) {
   const frame = useCurrentFrame()
-  const { fps } = useVideoConfig()
   const at = useAt(words)
-  const n = LOGOS.length
+  const lista = useClientes()
 
   /* ── Tiempos, todos tomados de la voz ── */
-  const tBel = at('creernos')
+  const tNo = at('no')
+  const tCre = at('creernos')
   const tNos = at('nosotros')
-  const tIris = at('estas') - 9
-  // El globo se mete en la ficha justo antes del iris: la ficha se lo traga, late y se abre.
-  const tGulp = Math.max(tNos + 3, tIris - 10)
-  const tWall = at('estas') - 3
-  const tBrands = at('marcas')
-  const dealStep = n > 1 ? Math.max(2, Math.min(6, Math.floor((tBrands - tWall) / (n - 1)))) : 0
-  const dealAt = (i: number) => tWall + i * dealStep
-  const tRun = at('manejan')
+  const tEstas = at('estas')
+  const tAlg = at('algunas')
+  const tMar = at('marcas')
+  const tMan = at('manejan')
+  const tOpe = at('operación')
+  const tCom = at('comercial')
+  const tCon = at('con')
   const tSell = at('sellnode')
-  const tHub = tSell - 2
-  const checkStep = n > 1 ? Math.max(2, Math.min(6, Math.floor((tHub - 12 - tRun) / (n - 1)))) : 0
-  /** El hilo recorre el muro por columnas: primero la de la izquierda, de arriba abajo. */
-  const checkAt = (i: number) => tRun + (cell(i).c * ROWS + cell(i).r) * checkStep
+  /** La tesis se va y el nodo baja: termina «nosotros» y vienen las marcas. */
+  const tPaso = tEstas - 13
 
-  /* ── Cámara: un empuje lento y continuo en todo el bloque (no salta en el corte) ── */
-  const push = 1 + (0.045 * frame) / (dur + 18)
+  /** Hay clientes de verdad: sin ellos (falta el archivo) no hay nada que dar por conectado. */
+  const hay = Array.isArray(lista)
+  const fichas: (Cliente | null)[] = lista ?? Array.from({ length: VACIAS }, () => null)
+  const n = fichas.length
+  const { modo, w, h, cells, pie } = reparto(n)
+  const F = FICHA[modo]
+  const rutas = cells.map(c => ruta(c, pie))
+  // Todas las fichas comparten composición: si un nombre necesita dos renglones, todas reservan ese alto, y en la
+  // ficha estrecha el usuario va en todas o en ninguna (solo cabe a 44 px con nombres de un renglón y usuarios cortos).
+  const dos = fichas.some(c => c !== null && letraDe(c, modo, w).lineas.length > 1)
+  const conUsuario = modo !== 'estrecha' || (!dos && fichas.every(c => c === null || (c.usuario !== '' && c.usuario.length * MONO_EM * 44 <= w - F.pad * 2)))
+  /** Reparte `n` momentos entre las palabras dadas: con tres, uno por palabra. */
+  const entre = (ts: number[], i: number) => {
+    if (n === 1) return ts[0]
+    const f = (i / (n - 1)) * (ts.length - 1)
+    const k = Math.min(ts.length - 2, Math.floor(f))
+    return Math.round(ts[k] + (ts[k + 1] - ts[k]) * (f - k))
+  }
+  const llega = (i: number) => entre([tEstas, tAlg, tMar], i) - 4
+  const hilo = (i: number) => entre([tMan, tOpe, tCom], i)
+  const HILO = 24
+  // Los vistos salen del centro hacia fuera: el barrido de izquierda a derecha ya lo hicieron las fichas y los hilos.
+  const lejos = Math.max(1, ...cells.map(c => Math.abs(c.cx - CX)))
+  const visto = (i: number) => tSell + 2 + Math.round((6 * Math.abs(cells[i].cx - CX)) / lejos)
+  // Una vuelta de brillo por ficha con hasta tres; con más, solo la primera, la del medio y la última (nunca tres a la vez).
+  const conBrillo = (i: number) => n <= 3 || i === 0 || i === n - 1 || i === Math.floor((n - 1) / 2)
 
-  /* ── Escena 1 ── */
-  const typed = BARS.map((_, k) => interpolate(frame, [-16 + k * 17, 2 + k * 17], [0, 1], easeOut))
-  const erased = BARS.map((_, k) => interpolate(frame, [tBel + (2 - k) * 3, tBel + 6 + (2 - k) * 3], [0, 1], easeIn))
-  // Sin tomar impulso: el globo ocupa casi todo el ancho y, si creciera antes de encogerse, se saldría del cuadro.
-  const gulp = interpolate(frame, [tGulp, tGulp + 9], [0, 1], easeIn)
-  const bump = Math.max(0, 1 - Math.abs(frame - (tGulp + 10)) / 5) * 0.16
+  /* ── Cámara y luz ── */
+  const push = 1 + (0.03 * frame) / (dur + 18)
+  // La luz deja al nodo al decir «nosotros» y vuelve con la primera marca.
+  const light = 1 - 0.65 * ease(frame, tNos + 6, 16) + 0.65 * ease(frame, llega(0), 22)
+  // La luz salvia nace alrededor del nodo con el golpe de «SellNode» y se queda hasta el cierre.
+  const salvia = hay ? interpolate(frame, [tSell - 2, tSell + 4, tSell + 34], [0, 1, 0.6], { ...clamp, easing: Easing.out(Easing.cubic) }) : 0
 
-  /* ── El iris ── */
-  const iris = interpolate(frame, [tIris, tIris + 12], [0, 1], easeOut)
-  const R = 1760
-
-  /* ── Escena 2 ── */
-  const land = spring({ frame: frame - tHub, fps, config: { damping: 10, mass: 0.7 } })
-  const landed = Math.min(1, land)
-  const swap = interpolate(frame, [tHub, tHub + 4], [0, 1], easeOut)
-  // La ficha (cuadrada) se pone negra y se estira hasta ser la tarjeta: nace del mismo tamaño, así la tapa desde su primer cuadro.
-  const cardW = HUB.tile + (HUB.w - HUB.tile) * land
-  const cardH = HUB.tile + (HUB.h - HUB.tile) * landed
-  const shine = interpolate(frame, [tHub + 8, tHub + 24], [-40, 140], ease)
-  const breathe = 1 + Math.sin(frame / 9) * 0.012
-
-  /** La ficha de SellNode: la misma en las dos escenas, para que el corte no la mueva. */
-  const hubTile = (extra = 0, shadow = false): ReactNode => (
-    <div style={{ position: 'absolute', left: HUB.cx - HUB.tile / 2, top: HUB.cy - HUB.tile / 2, width: HUB.tile, height: HUB.tile, borderRadius: 52, backgroundColor: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: shadow ? CARD_SHADOW : undefined, transform: `scale(${breathe + extra})` }}>
-      <Symbol width={132} />
-    </div>
-  )
+  /* ── El nodo de SellNode: solo en el centro, bajo la tesis, y al pie ── */
+  const k1 = interpolate(frame, [tNo - 12, tNo + 10], [0, 1], { ...clamp, easing: VIAJE })
+  const k2 = interpolate(frame, [tPaso - 2, tPaso + 22], [0, 1], { ...clamp, easing: VIAJE })
+  const nodeY = HERO.y0 + (HERO.y - HERO.y0) * k1 + (HUB.y - HERO.y) * k2
+  const nodeSize = HERO.size0 + (HERO.size - HERO.size0) * k1 + (HUB.size - HERO.size) * k2
+  const latido = 1 + 0.1 * interpolate(frame, [tSell - 1, tSell + 2, tSell + 16], [0, 1, 0], { ...clamp, easing: Easing.out(Easing.cubic) })
+  const colorNosotros = interpolateColors(frame, [tNos, tNos + 6], [C.ivory, C.red])
 
   return (
-    <AbsoluteFill style={{ fontFamily: FONT, backgroundColor: C.black }}>
-      <Impact punches={[tNos]} soft={[dealAt(n - 1) + 11]} strong={[tSell]} tone="ivory">
+    <AbsoluteFill style={{ backgroundColor: C.black, fontFamily: FONT }}>
+      <Stage tone="neutral" light={light} horizon={728}>
         <AbsoluteFill style={{ transform: `scale(${push})` }}>
-          {/* ── 1 · «No tienes que creernos a nosotros.» ── */}
-          {frame < tIris + 13 && (
-            <AbsoluteFill style={{ backgroundColor: C.black, color: '#fff' }}>
-              <AbsoluteFill style={{ backgroundImage: DOTS_DARK, backgroundSize: '56px 56px', backgroundPosition: `${frame * 0.35}px ${frame * 0.22}px` }} />
+          {/* ── 4 · La luz salvia, donde ocurre la conexión (la única luz de color del plano) ── */}
+          {salvia > 0 && <AbsoluteFill style={{ background: `radial-gradient(ellipse 1100px 560px at 50% ${HUB.y}px, rgba(79,122,94,${0.22 * salvia}) 0%, rgba(79,122,94,${0.1 * salvia}) 36%, rgba(79,122,94,0) 74%)` }} />}
 
-              {/* El titular: está entero desde el primer cuadro y se enciende con la voz */}
-              <div style={{ position: 'absolute', left: GRID.marginX, top: GRID.marginY }}>
-                <Lit words={range(words, 'no', 'que')} style={{ ...bold(140), lineHeight: 1.1 }} />
-                <Lit words={range(words, 'creernos', 'nosotros')} mark={['nosotros']} style={{ ...bold(140), lineHeight: 1.1 }} />
+          {/* ── 1 · La tesis ── */}
+          {frame < tPaso + 16 && (
+            <div style={{ position: 'absolute', left: 0, right: 0, top: 92, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <Kicker from={-14} out={tPaso - 2} color={C.ivory}>
+                Clientes
+              </Kicker>
+              <Title
+                style={{ marginTop: 44 }}
+                align="center"
+                size={128}
+                from={[tNo - 6, tCre - 2]}
+                out={tPaso}
+                lines={[
+                  'No tienes que',
+                  <>
+                    creernos a <span style={{ color: colorNosotros }}>nosotros.</span>
+                  </>,
+                ]}
+              />
+            </div>
+          )}
+
+          {/* ── 3 y 4 · Los hilos: apagados primero, con su cabeza de luz; en salvia con «con SellNode». Van por detrás de las fichas. ── */}
+          {rutas.map((r, i) => {
+            const tSalvia = tCon - 1 + (n > 1 ? Math.round((i * 3) / (n - 1)) : 0)
+            const fase = (i * 15) % 42
+            return (
+              <div key={`h${i}`}>
+                {r.tallo ? <HiloConTallo r={r} from={hilo(i)} draw={HILO} dots={frame < tCon + 6 || !hay} /> : <Thread a={r.a} b={r.b} via={r.via} from={hilo(i)} draw={HILO} pulse={false} dots={frame < tCon + 6 || !hay} />}
+                {hay && (r.tallo ? <HiloConTallo r={r} from={tSalvia} draw={9} sage pulse period={42} phase={fase} dots /> : <Thread a={r.a} b={r.b} via={r.via} from={tSalvia} draw={9} tone="resuelto" period={42} phase={fase} dots />)}
+                <Cabeza r={r} from={hilo(i)} draw={HILO} />
               </div>
+            )
+          })}
 
-              {/* Lo que decimos nosotros: se escribe, se borra y se mete en la ficha */}
-              {gulp < 1 && (
-                <div style={{ position: 'absolute', left: GRID.marginX, top: HUB.cy - 160, width: 1236, height: 320, transformOrigin: `${HUB.cx - GRID.marginX}px 160px`, transform: `scale(${1 - gulp})`, opacity: 1 - gulp * gulp }}>
-                  <div style={{ position: 'absolute', right: -21, top: 139, width: 42, height: 42, backgroundColor: '#1E2022', borderTop: '3px solid #3F4447', borderRight: '3px solid #3F4447', transform: 'rotate(45deg)', borderRadius: 7 }} />
-                  <div style={{ position: 'absolute', inset: 0, borderRadius: 48, backgroundColor: '#1E2022', border: '3px solid #3F4447', boxSizing: 'border-box' }} />
-                  <div style={{ position: 'absolute', left: 50, top: 22, ...bold(380, '0'), lineHeight: 1, color: '#3F4447' }}>“</div>
-                  <div style={{ position: 'absolute', left: 330, top: 72, display: 'flex', flexDirection: 'column', gap: 34 }}>
-                    {BARS.map((w, k) => {
-                      const len = w * typed[k] * (1 - erased[k])
-                      const writing = (typed[k] > 0 && typed[k] < 1) || (k === 2 && typed[2] === 1 && erased[2] === 0)
-                      return (
-                        <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 12, height: 36 }}>
-                          <div style={{ width: len, height: 36, borderRadius: 18, backgroundColor: '#6A6F6E' }} />
-                          {writing && <div style={{ width: 8, height: 56, borderRadius: 4, backgroundColor: '#fff', opacity: Math.floor(frame / 5) % 2 ? 0.35 : 1 }} />}
-                        </div>
-                      )
-                    })}
-                  </div>
+          {/* ── 2 · Las fichas: una por palabra, giradas desde el fondo ── */}
+          {cells.map((c, i) => {
+            const t0 = llega(i)
+            if (frame < t0) return null
+            const p = ease(frame, t0, 20)
+            const lado = Math.max(-1, Math.min(1, (c.cx - CX) / 560))
+            return (
+              <Tilt key={`f${i}`} rx={9 * (1 - p) + Math.sin(frame / 38 + i * 1.7) * 0.45} ry={-lado * 17 * (1 - p) + Math.cos(frame / 44 + i * 1.1) * 0.7} z={0.84 + 0.16 * p} y={(1 - p) * 70} style={{ left: c.x, top: c.y, width: w, height: h }}>
+                <div style={{ position: 'absolute', left: 0, top: 0, opacity: ease(frame, t0, 8) }}>
+                  <Ficha c={fichas[i]} modo={modo} w={w} dos={dos} conUsuario={conUsuario} />
                 </div>
-              )}
-              {hubTile(bump)}
-            </AbsoluteFill>
-          )}
+                {conBrillo(i) && <Beam w={w} h={h} r={F.r} from={t0 + 3} frames={18} len={0.2} start={0.02 + i * 0.07} />}
+              </Tilt>
+            )
+          })}
 
-          {/* ── 2 · El muro de marcas, y todas en SellNode ── */}
-          {frame >= tIris && (
-            <AbsoluteFill style={{ clipPath: iris < 1 ? `circle(${iris * R}px at ${HUB.cx}px ${HUB.cy}px)` : undefined }}>
-              <AbsoluteFill style={{ backgroundColor: C.ivory, color: C.ink }}>
-                <AbsoluteFill style={{ backgroundImage: DOTS_LIGHT, backgroundSize: '56px 56px', backgroundPosition: `${frame * 0.35}px ${frame * 0.22}px` }} />
+          {/* ── 4 · Los vistos, del centro hacia fuera ── */}
+          {hay && cells.map((c, i) => <Visto key={`v${i}`} x={c.cx} y={c.bottom} r={F.visto} from={visto(i)} />)}
 
-                {/* El titular y, debajo, la frase que lo completa */}
-                <div style={{ position: 'absolute', left: GRID.marginX, top: GRID.marginY }}>
-                  <Say words={range(words, 'estas', 'marcas')} align="left" style={{ ...bold(92, '-0.045em'), lineHeight: 1.1, flexWrap: 'nowrap' }} />
-                </div>
-                <div style={{ position: 'absolute', left: GRID.marginX, top: 192 }}>
-                  <Rise words={range(words, 'que', 'comercial', 1)} strong={['operación', 'comercial']} style={{ ...bold(TYPE.body), lineHeight: 1.16, color: INK.mid }} />
-                </div>
-
-                {/* Los hilos: por detrás de las fichas y luego en curva hasta SellNode */}
-                <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
-                  {THREADS.map((th, r) => {
-                    const mine = LOGOS.map((_, i) => i).filter(i => cell(i).r === r)
-                    if (!mine.length) return null
-                    // Sale del centro de la primera ficha cuando esta se marca y pasa por el centro de cada una al marcarla.
-                    const t0 = checkAt(mine[0])
-                    // Llega a la ficha de SellNode justo cuando esta se vuelve la tarjeta (nunca antes de su última marca).
-                    const tIn = Math.max(tHub, checkAt(mine[mine.length - 1]) + 2)
-                    const f = interpolate(frame, [...mine.map(i => checkAt(i)), tIn], [...mine.map(i => th.fracAt(cell(i).c)), 1], { ...clamp, easing: Easing.inOut(Easing.quad) })
-                    if (frame < t0) return null
-                    const head = th.at(f)
-                    // Después del remate, una cuenta recorre cada hilo hacia SellNode (sale por detrás de las fichas).
-                    const beads = [0, 0.5].map(o => th.at(((frame - tHub) * 0.028 + r * 0.31 + o) % 1))
-                    return (
-                      <g key={r}>
-                        <path d={th.d} fill="none" stroke={C.red} strokeWidth={8} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - f} />
-                        {/* La punta: una sola por el tramo común (la de la primera fila) */}
-                        {f > 0 && f < 1 && (r === 0 || f < th.mergeAt) && <circle cx={head[0]} cy={head[1]} r={13} fill={C.red} />}
-                        {frame > tHub + 4 && beads.map((b, k) => <circle key={k} cx={b[0]} cy={b[1]} r={10} fill="#fff" stroke={C.red} strokeWidth={5} />)}
-                      </g>
-                    )
-                  })}
-                </svg>
-
-                {/* Las fichas: una por una, alternando por dónde llegan */}
-                {LOGOS.map((b, i) => {
-                  const { x, y } = cell(i)
-                  const f0 = dealAt(i)
-                  if (frame < f0) return null
-                  // La primera columna se desliza desde la izquierda; las demás suben desde abajo, por donde aún no hay fichas.
-                  const side = cell(i).c === 0
-                  const p = interpolate(frame, [f0, f0 + 13], [0, 1], { ...clamp, easing: Easing.out(Easing.back(side ? 1.25 : 1)) })
-                  const enter = side ? `translateX(${(1 - p) * -(x + TILE_W + 80)}px)` : `translateY(${(1 - p) * (1080 - y + 60)}px)`
-                  const touch = Math.max(0, 1 - Math.abs(frame - checkAt(i) - 2) / 5) * 0.06
-                  const wave = Math.max(0, 1 - Math.abs(frame - (tHub + 12 + i * 2)) / 5) * 0.05
-                  return (
-                    <div key={i} style={{ position: 'absolute', left: x, top: y, transform: `${enter} rotate(${(1 - p) * (side ? -7 : 5)}deg) scale(${1 + touch + wave})` }}>
-                      <BrandTile brand={b} />
-                      <Check from={checkAt(i)} />
-                    </div>
-                  )
-                })}
-
-                {/* SellNode: la ficha que abrió el iris; al nombrarlo se vuelve la tarjeta con el logo */}
-                {swap < 1 && <div style={{ opacity: 1 - swap }}>{hubTile(bump, true)}</div>}
-                {frame >= tHub && (
-                  <div style={{ position: 'absolute', left: HUB.cx - cardW / 2, top: HUB.cy - cardH / 2, width: cardW, height: cardH, borderRadius: 52 - landed * 12, overflow: 'hidden', backgroundColor: C.black, boxShadow: '0 2px 6px rgba(21,23,24,0.1), 0 40px 90px rgba(21,23,24,0.34)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: Math.min(1, swap * 2) }}>
-                    <Img src={staticFile('brand/sellnode-logo-inversa.svg')} style={{ width: 384, flex: 'none', opacity: landed, transform: `scale(${cardW / HUB.w})` }} />
-                    <div style={{ position: 'absolute', top: 0, bottom: 0, left: `${shine}%`, width: '22%', background: 'linear-gradient(100deg, transparent, rgba(255,255,255,0.3), transparent)', transform: 'skewX(-18deg)' }} />
-                  </div>
-                )}
-              </AbsoluteFill>
-            </AbsoluteFill>
-          )}
-
-          {/* El borde del iris: un aro rojo que nace en la ficha */}
-          {iris > 0 && iris < 1 && (
-            <div style={{ position: 'absolute', left: HUB.cx - iris * R, top: HUB.cy - iris * R, width: iris * R * 2, height: iris * R * 2, borderRadius: '50%', border: `14px solid ${C.red}`, boxSizing: 'border-box', opacity: 1 - iris * iris }} />
-          )}
+          {/* ── El nodo de SellNode ── */}
+          <div style={{ ...glass, position: 'absolute', left: HUB.x - nodeSize / 2, top: nodeY - nodeSize / 2, width: nodeSize, height: nodeSize, borderRadius: nodeSize * 0.27, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${latido})` }}>
+            <Img src={staticFile('brand/sellnode-simbolo.svg')} style={{ width: nodeSize * 0.58, display: 'block' }} />
+            <Beam w={nodeSize} h={nodeSize} r={nodeSize * 0.27} from={-8} frames={46} len={0.22} />
+            <Beam w={nodeSize} h={nodeSize} r={nodeSize * 0.27} from={tSell} frames={40} len={0.24} color={hay ? C.sage : C.ivory} start={0.02} />
+          </div>
         </AbsoluteFill>
-      </Impact>
+      </Stage>
 
-      {/* ── Sonido ── */}
-      {BARS.map((_, k) => <Sfx key={`b${k}`} at={2 + k * 17} name="click" volume={0.14} pitch={1 + k * 0.05} />)}
-      <Sfx at={tBel} name="click" volume={0.3} />
-      <Sfx at={tGulp} name="whoosh" volume={0.12} />
-      <Sfx at={tGulp + 9} name="pop" volume={0.24} />
-      <Sfx at={tIris - 1} name="whoosh" volume={0.18} />
-      {LOGOS.map((_, i) => <Sfx key={`d${i}`} at={dealAt(i) + 8} name="pop" volume={0.2} pitch={1 + i * 0.06} />)}
-      {LOGOS.map((_, i) => <Sfx key={`c${i}`} at={checkAt(i)} name="click" volume={0.22} pitch={1 + (cell(i).c * ROWS + cell(i).r) * 0.06} />)}
-      <Sfx at={tSell - 12} name="riser" volume={0.16} />
-      <Sfx at={tHub + 6} name="ding" volume={0.2} />
+      {/* ── Sonido: un sonido por gesto ── */}
+      <Sfx at={tPaso + 6} name="barrido-s" volume={0.24} />
+      {cells.map((_, i) => (n <= 3 || i % 2 === 0 ? <Sfx key={`p${i}`} at={llega(i) + 7} name="pop" volume={0.22} pitch={[1, 1.122, 1.26, 1.335][Math.min(3, n <= 3 ? i : i / 2)]} /> : null))}
+      <Sfx at={tSell - 1} name="subida-corta" volume={0.26} />
+      <Sfx at={tSell} name="golpe" volume={0.45} />
+      <Sfx at={tSell + 2} name="brillo" volume={0.3} />
     </AbsoluteFill>
   )
 }
