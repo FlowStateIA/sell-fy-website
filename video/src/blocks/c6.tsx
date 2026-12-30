@@ -150,7 +150,7 @@ function Rotulo({ from, to, enter, tile, label, children }: { from: number; to: 
  * Tapa un resto de la cuenta de prueba dentro de la vista, con el color del
  * fondo. Se oscurece igual que el resto cuando un recuadro resalta otra zona.
  */
-function Tapa({ marks, color, style }: { marks: Mark[]; color: string; style: CSSProperties }) {
+function Tapa({ marks, color, style, children }: { marks: Mark[]; color: string; style: CSSProperties; children?: ReactNode }) {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   let clear = 1
@@ -162,12 +162,19 @@ function Tapa({ marks, color, style }: { marks: Mark[]; color: string; style: CS
   }
   return (
     <div style={{ position: 'absolute', backgroundColor: color, ...style }}>
+      {children}
       <div style={{ position: 'absolute', inset: 0, backgroundColor: `rgba(21,23,24,${1 - clear})` }} />
     </div>
   )
 }
 const LINK = { left: '10.5%', top: '9.6%', width: '26%', height: '2.7%' }
 const ORG = { left: '85.2%', top: '25.9%', width: '6.6%', height: '2%' }
+/**
+ * La ficha roja con las siglas de la cuenta de prueba, en el celular (60 px en
+ * 2662, 474 de la captura de 3200 × 1800): en su sitio va una ficha neutra,
+ * 4 px más grande por lado para que no asome el filo rojo.
+ */
+const SIGLAS: CSSProperties = { left: '83.0625%', top: '26.111%', width: '2.125%', height: '3.778%', borderRadius: '22%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }
 
 /** Glifos dibujados para lo que no es una marca: el reparto y el formulario. */
 function SplitGlyph({ size }: { size: number }) {
@@ -330,6 +337,7 @@ export function C6({ words, dur }: BlockProps) {
             <>
               <Tapa marks={marks2} color="#F6F5EE" style={LINK} />
               <Tapa marks={marks2} color="#fff" style={ORG} />
+              <Tapa marks={marks2} color={C.ivory} style={SIGLAS}><LineIcon name="call" size={21} /></Tapa>
             </>
           }
         >

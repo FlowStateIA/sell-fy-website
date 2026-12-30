@@ -176,15 +176,19 @@ function Crm({ t0 }: { t0: number }) {
 
 const DAYS = ['LUN 9', 'MAR 10', 'MIÉ 11', 'JUE 12', 'VIE 13']
 const HOURS = ['10:00', '12:00', '16:00', '21:00']
-const SLOTS: [number, number, string][] = [[1, 0, 'Lucía H.'], [3, 1, 'Andrea Q.'], [2, 2, 'Ricardo P.'], [0, 3, 'Julián M.']]
+const SLOTS: [number, number, string][] = [[1, 0, 'Elena V.'], [3, 1, 'Andrea Q.'], [2, 2, 'Ricardo P.'], [0, 3, 'Julián M.']]
+/** La cita que entra: la de Lucía H., que en el CRM de al lado figura «Agendó» (Carla P. ya está ganada: no agenda ahora). */
+const BOOKED = 'Lucía H.'
+/** Letra de las fichas: «Andrea Q.», la más ancha, queda con 16 px de aire a cada lado en sus 170 px. */
+const SLOT_FONT = 26
 const CAL = { gutter: 130, col: 186, head: 70, row: 118, top: 104 }
 
-/** Calendario: la semana con sus citas. En `t0` se agenda la llamada de Carla. */
+/** Calendario: la semana con sus citas. En `t0` se agenda la llamada de Lucía H. */
 function Calendar({ t0 }: { t0: number }) {
   const frame = useCurrentFrame()
   const booked = ease(frame, t0, 12)
   const slot = (day: number, hour: number, name: string, dark: boolean, p = 1) => (
-    <div key={name} style={{ position: 'absolute', left: CAL.gutter + day * CAL.col + 8, top: CAL.top + CAL.head + hour * CAL.row + 8, width: CAL.col - 16, height: CAL.row - 16, boxSizing: 'border-box', borderRadius: 14, display: 'flex', alignItems: 'center', padding: '0 16px', backgroundColor: dark ? C.ink : C.line, ...sans(29, dark ? '#fff' : INK.strong), opacity: Math.min(1, p * 1.6), transform: `scale(${0.86 + 0.14 * p})` }}>
+    <div key={name} style={{ position: 'absolute', left: CAL.gutter + day * CAL.col + 8, top: CAL.top + CAL.head + hour * CAL.row + 8, width: CAL.col - 16, height: CAL.row - 16, boxSizing: 'border-box', borderRadius: 14, display: 'flex', alignItems: 'center', padding: '0 16px', backgroundColor: dark ? C.ink : C.line, ...sans(SLOT_FONT, dark ? '#fff' : INK.strong), opacity: Math.min(1, p * 1.6), transform: `scale(${0.86 + 0.14 * p})` }}>
       {name}
     </div>
   )
@@ -208,7 +212,7 @@ function Calendar({ t0 }: { t0: number }) {
         <div key={d} style={{ position: 'absolute', left: CAL.gutter + i * CAL.col, top: CAL.top + CAL.head, width: 1, bottom: 0, backgroundColor: C.line }} />
       ))}
       {SLOTS.map(([day, hour, name]) => slot(day, hour, name, false))}
-      {booked > 0 && slot(4, 3, 'Carla P.', true, booked)}
+      {booked > 0 && slot(4, 3, BOOKED, true, booked)}
     </>
   )
 }
@@ -292,7 +296,8 @@ function Sheet({ hl, pasteAt, t0, up }: { hl: number; pasteAt: number; t0: numbe
             return (
               <div key={k} style={{ ...cell, width: XLS.cols[k], ...mono(40, i === 0 ? INK.soft : INK.strong), outline: active && !up ? `5px solid ${C.ink}` : undefined, outlineOffset: -5 }}>
                 {text}
-                {active && (caret || (!done && typed > 0)) && <span style={{ width: 4, height: 48, marginLeft: text ? 3 : 0, backgroundColor: C.ink }} />}
+                {/* Con el cuadro de edición levantado, el cursor lo dibuja el `Lift`: aquí habría dos a la vez mientras vuela. */}
+                {active && !up && (caret || (!done && typed > 0)) && <span style={{ width: 4, height: 48, marginLeft: text ? 3 : 0, backgroundColor: C.ink }} />}
               </div>
             )
           })}
@@ -444,15 +449,17 @@ function Tag({ n, label, p, x, y }: { n: number; label: string; p: number; x: nu
  * Detalle de la ventana que está al frente, levantado `lift` px por delante de ella (hermano de la ventana dentro del
  * `Tilt`): repite la pieza que tiene debajo, así nace sin salto, y con el giro que le queda a la ventana da paralaje.
  * `grow`: cuánto crece al levantarse, para que su texto se lea también en un celular (`origin`: desde dónde crece).
+ * `solid`: sigue opaca hasta posarse. Para las que crecen desde un borde: a media opacidad su texto se vería doble,
+ * corrido respecto del de la pieza de debajo.
  */
-function Lift({ x, y, w, h, p, lift = 84, r = 16, grow = 1, origin = '50% 50%', style, children }: { x: number; y: number; w: number; h: number; p: number; lift?: number; r?: number; grow?: number; origin?: string; style?: CSSProperties; children?: ReactNode }) {
+function Lift({ x, y, w, h, p, lift = 84, r = 16, grow = 1, origin = '50% 50%', solid, style, children }: { x: number; y: number; w: number; h: number; p: number; lift?: number; r?: number; grow?: number; origin?: string; solid?: boolean; style?: CSSProperties; children?: ReactNode }) {
   if (p <= 0.01) return null
   // La perspectiva empuja hacia fuera lo que se acerca: se compensa para que la pieza quede justo encima de la que repite.
   const z = lift * p
   const dx = -((x + w / 2 - DW / 2) * z) / PERSP
   const dy = -((y + h / 2 - DH / 2) * z) / PERSP
   return (
-    <Float lift={z} style={{ left: x, top: y, width: w, height: h, boxSizing: 'border-box', borderRadius: r, opacity: Math.min(1, p * 5), boxShadow: `0 ${20 * p}px ${32 * p}px rgba(21,23,24,${0.3 * p})`, color: C.ink, fontFamily: FONT, transformOrigin: origin, transform: `translate3d(${dx}px, ${dy}px, ${z}px) scale(${mix(1, grow, p)})`, ...style }}>
+    <Float lift={z} style={{ left: x, top: y, width: w, height: h, boxSizing: 'border-box', borderRadius: r, opacity: Math.min(1, p * (solid ? 40 : 5)), boxShadow: `0 ${20 * p}px ${32 * p}px rgba(21,23,24,${0.3 * p})`, color: C.ink, fontFamily: FONT, transformOrigin: origin, transform: `translate3d(${dx}px, ${dy}px, ${z}px) scale(${mix(1, grow, p)})`, ...style }}>
       {children}
     </Float>
   )
@@ -917,12 +924,12 @@ export function C1({ words }: BlockProps) {
                 </Lift>
               )}
               {h > 0.01 && i === 1 && (
-                <Lift x={CAL.gutter + 4 * CAL.col + 8} y={BAR + CAL.top + CAL.head + 3 * CAL.row + 8} w={CAL.col - 16} h={CAL.row - 16} r={14} grow={1.8} origin="62% 62%" p={h * ease(frame, t.cal + 8, 10)} style={{ backgroundColor: C.ink, display: 'flex', alignItems: 'center', padding: '0 16px', ...sans(29, '#fff') }}>
-                  Carla P.
+                <Lift x={CAL.gutter + 4 * CAL.col + 8} y={BAR + CAL.top + CAL.head + 3 * CAL.row + 8} w={CAL.col - 16} h={CAL.row - 16} r={14} grow={1.9} origin="100% 100%" solid p={h * ease(frame, t.cal + 8, 10)} style={{ backgroundColor: C.ink, display: 'flex', alignItems: 'center', padding: '0 16px', ...sans(SLOT_FONT, '#fff') }}>
+                  {BOOKED}
                 </Lift>
               )}
               {h > 0.01 && i === 2 && (
-                <Lift x={440 + 44} y={DH - 44 - 116} w={DW - 440 - 88} h={116} r={18} grow={1.22} p={h * ease(frame, t.chk + 6, 12)} style={{ backgroundColor: C.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', ...sans(46, '#fff') }}>
+                <Lift x={440 + 44} y={DH - 44 - 116} w={DW - 440 - 88} h={116} r={18} grow={1.22} origin="100% 50%" solid p={h * ease(frame, t.chk + 6, 12)} style={{ backgroundColor: C.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', ...sans(46, '#fff') }}>
                   Pagar $4,000
                 </Lift>
               )}
@@ -931,7 +938,7 @@ export function C1({ words }: BlockProps) {
                 const e = ease(frame, st.tDone, 8)
                 const text = st.done ? '' : st.typing.slice(0, st.typed)
                 return (
-                  <Lift x={mix(XLS.gutter + XLS.cols[0], XLS.gutter + XLS.cols[0] + XLS.cols[1], e)} y={mix(BAR + XLS.head + 3 * XLS.row, BAR + XLS.head + XLS.row, e)} w={mix(XLS.cols[1], XLS.cols[2], e)} h={XLS.row} r={0} grow={1.26} origin={`${mix(12, 88, e)}% 50%`} p={h * ease(frame, t.xls - 3, 10)} style={{ backgroundColor: '#fff', border: `5px solid ${C.ink}`, display: 'flex', alignItems: 'center', padding: '0 19px', ...mono(40, INK.strong) }}>
+                  <Lift x={mix(XLS.gutter + XLS.cols[0], XLS.gutter + XLS.cols[0] + XLS.cols[1], e)} y={mix(BAR + XLS.head + 3 * XLS.row, BAR + XLS.head + XLS.row, e)} w={mix(XLS.cols[1], XLS.cols[2], e)} h={XLS.row} r={0} grow={mix(1.26, 1.2, e)} origin={`${mix(12, 125, e)}% 50%`} p={h * ease(frame, t.xls - 3, 10)} style={{ backgroundColor: '#fff', border: `5px solid ${C.ink}`, display: 'flex', alignItems: 'center', padding: '0 19px', ...mono(40, INK.strong) }}>
                     {text}
                     {(st.caret || (!st.done && st.typed > 0)) && <span style={{ width: 4, height: 48, marginLeft: text ? 3 : 0, backgroundColor: C.ink }} />}
                   </Lift>
@@ -1052,7 +1059,17 @@ export function C1({ words }: BlockProps) {
               <div style={{ ...mono(190, C.ivory), lineHeight: 1 }}>
                 {(() => {
                   const n = LIT.filter(f => frame >= f).length
-                  return n <= 1 ? <Roll key="a" text="1" from={LIT[0]} frames={8} /> : <Roll key={n} text={String(n)} start={String(n - 1)} turns={0} from={LIT[n - 1]} frames={7} />
+                  if (n > 1) return <Roll key={n} text={String(n)} start={String(n - 1)} turns={0} from={LIT[n - 1]} frames={7} />
+                  // El primero nace ya en «1»: sube por la ranura desde abajo, como los siguientes, pero sin rodar antes por el 9 y el 0.
+                  const p = interpolate(frame, [LIT[0], LIT[0] + 8], [0, 1], { ...clamp, easing: Easing.out(Easing.exp) })
+                  const mask = p < 1 ? 'linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%)' : undefined
+                  return (
+                    <span key="a" style={{ display: 'inline-flex', height: '1em', overflow: 'hidden', verticalAlign: 'top', maskImage: mask, WebkitMaskImage: mask }}>
+                      <span style={{ display: 'inline-flex', transform: `translateY(${1 - p}em)` }}>
+                        <Roll text="1" start="1" turns={0} from={LIT[0]} />
+                      </span>
+                    </span>
+                  )
                 })()}
               </div>
               <div style={{ ...mono(44, PAPER.soft), letterSpacing: '0.14em', marginTop: 20, opacity: ease(frame, LIT[0], 12) }}>HERRAMIENTAS</div>

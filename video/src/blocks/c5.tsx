@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion'
 
 import { AppShot, Count, Impact, MaskUp, Reveal, Say, Scene, Sfx, clamp, indexOf, type BlockProps, type Word } from '../kit'
+import { LineIcon } from '../logos'
 import { C, FONT, GRID, INK, PAPER, TYPE } from '../theme'
 
 /**
@@ -315,6 +316,12 @@ export function C5({ words, dur }: BlockProps) {
                 <>
                   {/* Restos de la marca de ejemplo: se tapan con el color de su fondo */}
                   {frame < tPag + 2 && <div style={{ position: 'absolute', left: '4.7%', top: '23.0%', width: '6%', height: '1.9%', backgroundColor: '#fff' }} />}
+                  {/* La ficha roja con sus siglas (64 px en 76, 422 de la captura de 3200 × 1800): en su sitio va una ficha neutra, 4 px más grande por lado para que no asome el filo rojo */}
+                  {frame < tPag + 2 && (
+                    <div style={{ position: 'absolute', left: '2.25%', top: '23.222%', width: '2.25%', height: '4%', borderRadius: '22%', backgroundColor: C.ivory, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <LineIcon name="webinar" size={22} />
+                    </div>
+                  )}
                   {frame >= tPag + 2 && frame < tAsis + 2 && (
                     <>
                       <div style={{ position: 'absolute', left: '71.6%', top: '22.0%', width: '14.6%', height: '2.1%', backgroundColor: 'rgb(246,246,246)' }} />
@@ -463,7 +470,10 @@ export function C5({ words, dur }: BlockProps) {
             until={tShut + 8}
             segs={[
               { from: tRev - 6, start: 0.1 },
-              { from: tResc + 5, start: 6.0, rate: 3.5 },
+              // El cuadro 180 de la captura (6,0 s) trae «Rescate» abierta con la tabla aún sin pintar: se entra en el 181.
+              // Dos cuadros después se retoma la cuenta de antes (180 + 3,5 × 2 = 187), para que el estado siga cambiando en tFlip.
+              { from: tResc + 5, start: 181 / fps, rate: 3.5 },
+              { from: tResc + 7, start: 187 / fps, rate: 3.5 },
               { from: tFlip + 1, start: 11.15, rate: 0.25 },
             ]}
             keys={[

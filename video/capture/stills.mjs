@@ -19,11 +19,13 @@
 //   PROPS='{"from":3,"to":4,"subs":false,"music":false}' node capture/stills.mjs Vsl out/t 700 704
 import { bundle } from '@remotion/bundler'
 import { renderStill, selectComposition } from '@remotion/renderer'
-import { readFileSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import path from 'node:path'
 
 const [id, out, ...frames] = process.argv.slice(2)
 const serveUrl = await bundle({ entryPoint: path.resolve(process.env.ENTRY ?? 'src/index.ts') })
+// El empaquetado copia public/ entera (unos 220 MB) a la carpeta temporal: se borra al salir, o el disco se llena.
+process.on('exit', () => rmSync(serveUrl, { recursive: true, force: true }))
 const scale = Number(process.env.SCALE ?? 0.5)
 const browserExecutable = process.env.REMOTION_CHROME || undefined
 
